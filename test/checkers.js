@@ -378,6 +378,58 @@ module.exports = {
     return [...svar][0];
   },
 
+  'xyz-hastighet'(p) {
+    if (p.typ === 'stracka') return p.v * p.t;
+    if (p.typ === 'tid') return p.s / p.v;
+    if (p.typ === 'hastighet') return p.s / p.t;
+    if (p.typ === 'minuter') return p.s / (p.m / 60);
+    const tid = p.D / p.a + p.D / p.b;
+    return (2 * p.D) / tid;
+  },
+
+  'xyz-hastighet-mote'(p) {
+    // Simulera i steg om 15 sekunder (1/240 h).
+    for (let i = 0; i <= 240 * 20; i++) {
+      const t = i / 240;
+      if (p.typ === 'ikapp') {
+        if (p.v2 * t >= p.v1 * (t + p.t0) - 1e-9) return t;
+      } else if (p.v1 * t >= p.D - p.v2 * t - 1e-9) {
+        return p.typ === 'motVarandra' ? t : p.v1 * t;
+      }
+    }
+    throw new Error('möts aldrig');
+  },
+
+  'xyz-blandningar'(p) {
+    if (p.typ === 'halt') return (p.salt / p.total) * 100;
+    if (p.typ === 'mangd') return (p.total * p.pct) / 100;
+    if (p.typ === 'blanda') {
+      const salt = (p.A * p.p) / 100 + (p.B * p.q) / 100;
+      return (salt / (p.A + p.B)) * 100;
+    }
+    const salt = (p.X * p.p) / 100;
+    for (let W = 0; W <= 20000; W++) if (Math.abs((salt / (p.X + W)) * 100 - p.q) < 1e-9) return W;
+    throw new Error('ingen vattenmängd passar');
+  },
+
+  'xyz-pris-rabatt'(p) {
+    if (p.typ === 'jamforpris') return p.pris / (p.g / 1000);
+    if (p.typ === 'kopK') return (1 - (p.k - 1) / p.k) * 100;
+    if (p.typ === 'dubbel') {
+      const slut = 100 * (1 - p.p / 100) * (1 - p.q / 100);
+      return 100 - slut;
+    }
+    // Pris utan moms x uppfyller x + 0,25x = P.
+    const utan = p.P / (1 + 0.25);
+    return p.typ === 'utanMoms' ? utan : p.P - utan;
+  },
+
+  'xyz-proportionalitet'(p) {
+    if (p.typ === 'direkt') return (p.y / p.x) * p.z;
+    if (p.typ === 'omvand') return (p.p * p.t) / p.q;
+    return (p.N1 / (p.m1 * p.h1)) * p.m2 * p.h2;
+  },
+
   'xyz-potenser'(p, niva) {
     if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
     if (niva === 2) {
