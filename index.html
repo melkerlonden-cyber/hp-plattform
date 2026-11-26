@@ -14,6 +14,7 @@
       <nav class="nav" aria-label="Huvudmeny">
         <button type="button" class="nav-btn" data-goto="start">Träna</button>
         <button type="button" class="nav-btn" data-goto="prov-start">Prov</button>
+        <button type="button" class="nav-btn" data-goto="genomgangar">Lär</button>
         <button type="button" class="nav-btn" data-goto="statistik">Statistik</button>
       </nav>
     </div>
@@ -113,6 +114,28 @@
       <div id="prov-resultat-innehall"></div>
     </section>
 
+    <!-- ============ Genomgångar ============ -->
+    <section data-view="genomgangar" hidden>
+      <h1>Genomgångar</h1>
+      <p class="lead">Korta genomgångar, ett steg i taget. Börja med ett exempel, avsluta med en regel och några egna försök.</p>
+      <div id="gg-lista"></div>
+    </section>
+
+    <section data-view="genomgang" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="genomgangar">← Alla genomgångar</button>
+        <span class="session" id="gg-raknare"></span>
+      </div>
+      <div class="gg-framsteg" aria-hidden="true"><span id="gg-framsteg-fyll"></span></div>
+      <article class="card gg-kort" id="gg-kort" aria-live="polite"></article>
+      <div class="prov-nav gg-nav">
+        <button type="button" class="btn" id="gg-forra">← Föregående</button>
+        <span></span>
+        <button type="button" class="btn btn-primary" id="gg-nasta">Nästa →</button>
+      </div>
+      <p class="hint center kbd-hint">Tangentbord: <kbd>←</kbd> <kbd>→</kbd> för att bläddra.</p>
+    </section>
+
     <!-- ============ Statistik ============ -->
     <section data-view="statistik" hidden>
       <h1>Din progression</h1>
@@ -130,6 +153,7 @@
   <script src="js/core/nog.js"></script>
   <script src="js/core/diagram.js"></script>
   <script src="js/core/dtk.js"></script>
+  <script src="js/core/genomgang.js"></script>
 
   <!-- Mallar: XYZ -->
   <script src="js/templates/xyz/procent-forandring.js"></script>
@@ -190,6 +214,10 @@
   <script src="js/templates/dtk/karta-vagar.js"></script>
   <script src="js/templates/dtk/tidtabell.js"></script>
 
+  <!-- Genomgångar -->
+  <script src="js/genomgangar/sannolikhet.js"></script>
+  <script src="js/genomgangar/kva-strategi.js"></script>
+
   <!-- Smart träning -->
   <script src="js/adaptiv.js"></script>
 
@@ -200,5 +228,6 @@
   <script src="js/progress.js" data-ui></script>
   <script src="js/app.js" data-ui></script>
   <script src="js/prov.js" data-ui></script>
+  <script src="js/genomgang-ui.js" data-ui></script>
 </body>
 </html>

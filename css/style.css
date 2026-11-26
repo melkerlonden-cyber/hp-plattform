@@ -279,6 +279,237 @@ legend {
   cursor: not-allowed;
 }
 
+/* ---------- Genomgångar ---------- */
+.gg-grid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gg-val {
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  cursor: pointer;
+  color: var(--text);
+  margin: 0;
+}
+
+.gg-val-titel {
+  font-weight: 650;
+}
+
+.gg-val.last {
+  border-color: color-mix(in srgb, var(--ok) 50%, var(--border));
+}
+
+.gg-last {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+
+.gg-framsteg {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.8rem;
+}
+
+.gg-framsteg span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.2s;
+}
+
+.gg-kort {
+  font-size: 1.05rem;
+  min-height: 14rem;
+}
+
+.gg-kort p {
+  margin: 0 0 0.75rem;
+}
+
+.gg-typ {
+  font-size: 0.75rem !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin: 0 0 0.2rem !important;
+}
+
+.gg-titel {
+  font-size: 1.3rem;
+  margin: 0 0 0.7rem;
+}
+
+.gg-rubrik {
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.gg-kort mark {
+  background: var(--warn-soft);
+  color: var(--text);
+  padding: 0 0.15em;
+  margin: 0 0.05em;
+  border-radius: 4px;
+  font-weight: 650;
+}
+
+.regel-ruta {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.regel-ruta p:last-child {
+  margin-bottom: 0;
+}
+
+.fall-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.fall-lista li {
+  border-left: 3px solid var(--warn);
+  background: var(--warn-soft);
+  border-radius: 0 10px 10px 0;
+  padding: 0.6rem 0.8rem 0.1rem;
+}
+
+.testa {
+  border: 1.5px dashed var(--accent);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+}
+
+.testa-fraga {
+  font-weight: 600;
+}
+
+.testa-svar {
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.se-genomgang {
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+}
+
+.lank-knapp {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gg-figur {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  margin: 0.4rem auto 0.8rem;
+  color: var(--text);
+}
+
+.gg-figur text {
+  fill: currentColor;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+.gg-figur .gg-tal {
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.gg-figur .gg-tal.liten {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gg-figur .gg-namn {
+  font-weight: 650;
+  text-anchor: middle;
+}
+
+.gg-figur .gg-ram {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.gg-figur .gg-mangd {
+  fill-opacity: 0.22;
+  stroke-width: 2;
+}
+
+.gg-figur .gg-mangd.a { fill: var(--s0); stroke: var(--s0); }
+.gg-figur .gg-mangd.b { fill: var(--s1); stroke: var(--s1); }
+.gg-figur .gg-linje { stroke: var(--muted); stroke-width: 2; }
+.gg-figur .gg-streck { stroke: var(--muted); stroke-width: 1.5; }
+.gg-figur .gg-punkt { fill: var(--s0); }
+.gg-figur .gg-punkt.falla { fill: var(--s1); }
+.gg-figur .gg-stapel.a { fill: var(--s0); }
+.gg-figur .gg-stapel.b { fill: var(--s1); }
+.gg-figur .gg-person { fill: var(--surface-2); stroke: var(--muted); stroke-width: 1.5; }
+.gg-figur .gg-person.neutral { fill: var(--accent-soft); stroke: var(--accent); }
+.gg-figur .gg-person.a { fill: var(--s0); stroke: none; }
+.gg-figur .gg-person.b { fill: var(--s1); stroke: none; }
+.gg-figur .gg-person.c { fill: var(--s2); stroke: none; }
+
+.gg-prickar .gg-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.9rem;
+  padding: 0;
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+}
+
+.gg-sw {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  margin-right: 0.3rem;
+  vertical-align: -1px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+}
+
+.gg-sw.a { background: var(--s0); border: 0; }
+.gg-sw.b { background: var(--s1); border: 0; }
+.gg-sw.c { background: var(--s2); border: 0; }
+
+.nav-btn {
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+}
+
 /* ---------- Smart träning ---------- */
 .smart-kort {
   border-color: var(--accent);

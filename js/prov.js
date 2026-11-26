@@ -413,6 +413,7 @@
             ${status === 'fel' && vald.misstag ? `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>` : ''}
             <h3>Lösning</h3>
             <ol class="losning">${t.losning.map((x) => `<li>${x}</li>`).join('')}</ol>
+            ${status === 'ratt' ? '' : A.genomgangLankar(t)}
           </div>
         </details>`;
       })

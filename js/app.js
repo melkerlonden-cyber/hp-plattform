@@ -55,7 +55,8 @@
       const aktiv =
         b.dataset.goto === view ||
         (view === 'traning' && b.dataset.goto === 'start') ||
-        (view.startsWith('prov') && b.dataset.goto === 'prov-start');
+        (view.startsWith('prov') && b.dataset.goto === 'prov-start') ||
+        (view === 'genomgang' && b.dataset.goto === 'genomgangar');
       if (aktiv) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     }
@@ -210,6 +211,22 @@
       .join('');
   }
 
+  /** Länkar "Se genomgången" för en uppgift (områdets genomgång och delprovets strategi). */
+  function genomgangLankar(t) {
+    const lista = HP.genomgang ? HP.genomgang.forUppgift(t) : [];
+    if (!lista.length) return '';
+    return `<p class="se-genomgang">Se genomgången: ${lista
+      .map((g) => `<button type="button" class="lank-knapp" data-visa-genomgang="${g.id}">${g.titel}</button>`)
+      .join(' · ')}</p>`;
+  }
+
+  /** Startar träning direkt på ett område (från en genomgång). */
+  function tranaPa(filter = {}) {
+    state.filter = { delprov: filter.delprov || '', omrade: filter.omrade || '', niva: 0 };
+    saveSettings();
+    startaTraning();
+  }
+
   function nextTask() {
     if (state.smart) return nextSmart();
     state.skal = null;
@@ -296,6 +313,7 @@
       ${!ok && vald.misstag ? `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>` : ''}
       <h3>Lösning</h3>
       <ol class="losning">${t.losning.map((s) => `<li>${s}</li>`).join('')}</ol>
+      ${ok ? '' : genomgangLankar(t)}
       <p class="tid">Tid: ${Math.round(tid / 1000)} s</p>`;
     fb.hidden = false;
     const nasta = $('#nasta');
@@ -322,6 +340,7 @@
           .map(
             (o) => `<li><span><strong>${HP.OMRADEN[o.omrade]}</strong> <span class="hint">(${o.delprov}, ${o.antal} uppgifter)</span></span>
             <span><span class="pct">${pct(o.andel)}</span>
+            ${HP.genomgang && HP.genomgang.forOmrade(o.omrade).length ? `<button type="button" class="btn btn-small btn-ghost" data-visa-genomgang="${HP.genomgang.forOmrade(o.omrade)[0].id}">Genomgång</button>` : ''}
             <button type="button" class="btn btn-small" data-trana="${o.delprov}|${o.omrade}">Träna</button></span></li>`
           )
           .join('')}</ul>`
@@ -416,6 +435,8 @@
   });
 
   HP.app = {
+    tranaPa,
+    genomgangLankar,
     show,
     vyer,
     uppgiftHtml,

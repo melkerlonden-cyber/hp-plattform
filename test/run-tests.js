@@ -41,7 +41,7 @@ function listFiles(dir) {
     e.isDirectory() ? listFiles(path.join(dir, e.name)) : [path.join(dir, e.name)]
   );
 }
-for (const f of listFiles(path.join(ROOT, 'js', 'templates'))) {
+for (const f of [...listFiles(path.join(ROOT, 'js', 'templates')), ...listFiles(path.join(ROOT, 'js', 'genomgangar'))]) {
   const rel = path.relative(ROOT, f).split(path.sep).join('/');
   if (!scripts.includes(rel)) problems.push(`${rel} finns inte med i index.html`);
 }
@@ -606,6 +606,106 @@ function testaAdaptiv() {
 if (!FILTER || 'adaptiv'.includes(FILTER)) {
   const fel = testaAdaptiv();
   rows.push({ id: 'smart träning', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
+// ---------- Genomgångar ----------
+/**
+ * För varje genomgång:
+ *  - alla räknade värden kontrolleras oberoende (test/genomgang-kontroller.js)
+ *  - varje tal i texten (även dolda svar och figurer) måste vara indata, ett
+ *    kontrollerat värde eller uttryckligen fritt – inga handskrivna tal
+ *  - stilen: högst 3 meningar och 300 tecken per stycke, struktur enligt mallen
+ */
+function testaGenomgangar() {
+  const fel = [];
+  const kontroller = require('./genomgang-kontroller.js');
+  const F = HP.Frac;
+  const lika = (a, b) => {
+    const tal = (x) => (x instanceof F ? x.toNumber() : x);
+    if (typeof tal(a) === 'number' && typeof tal(b) === 'number') return Math.abs(tal(a) - tal(b)) < 1e-9;
+    return a === b;
+  };
+
+  const varianter = [];
+  for (const g0 of HP.genomgangar) {
+    if (!g0.variant) fel.push(`${g0.id}: saknar variant (andra uppsättning indata)`);
+    varianter.push([g0, '']);
+    if (g0.variant) varianter.push([{ ...g0, indata: { ...g0.indata, ...g0.variant } }, ' (variant)']);
+  }
+  for (const [g, namn] of varianter) {
+    const f = (msg) => fel.push(`${g.id}${namn}: ${msg}`);
+    let b;
+    try {
+      b = HP.genomgang.bygg(g);
+    } catch (e) {
+      f('kraschade: ' + e.message);
+      continue;
+    }
+
+    // 1. Räknade värden
+    const k = kontroller[g.id];
+    if (!k) f('saknar oberoende kontroll i test/genomgang-kontroller.js');
+    else {
+      const vantat = k(g.indata);
+      const a = Object.keys(b.v).sort(), c = Object.keys(vantat).sort();
+      for (const n of a) if (!c.includes(n)) f(`värdet ${n} kontrolleras inte`);
+      for (const n of c) if (!a.includes(n)) f(`kontrollen har ${n} men genomgången inte`);
+      for (const n of a) if (c.includes(n) && !lika(b.v[n], vantat[n])) f(`${n}: genomgången säger ${b.v[n]}, kontrollen ${vantat[n] instanceof F ? vantat[n].toNumber() : vantat[n]}`);
+    }
+
+    // 2. Inga okontrollerade tal i texten
+    const tillatna = new Set();
+    const lagg = (x) => {
+      if (x instanceof F) {
+        lagg(Math.abs(x.n));
+        lagg(x.d);
+        lagg(x.toNumber());
+        return;
+      }
+      if (Array.isArray(x)) return x.forEach(lagg);
+      if (x && typeof x === 'object') return Object.values(x).forEach(lagg);
+      if (typeof x !== 'number') return;
+      // Bara exakta skrivsätt (talet och talet i procent). Avrundade tal måste finnas som egna kontrollerade värden.
+      for (const y of [Math.abs(x), Math.abs(x) * 100]) for (let dec = 0; dec <= 4; dec++) if (HP.engine.isNice(y, dec)) tillatna.add(HP.fmt.num(y, dec));
+    };
+    lagg(g.indata);
+    lagg(b.v);
+    lagg(g.fria || []);
+    const allHtml = b.kort.map((x) => x.rubrik + ' ' + x.html).join(' ') + ' ' + g.titel + ' ' + g.ingress;
+    const text = allHtml.replace(/<[^>]+>/g, ' ').replace(/(\d) (\d)/g, '$1$2');
+    for (const tok of new Set(text.match(/\d+(?:,\d+)?/g) || [])) if (!tillatna.has(tok)) f(`talet ${tok} i texten är inte kontrollerat`);
+
+    // 3. Stil och struktur
+    for (const kort of b.kort) {
+      for (const m of kort.html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
+        const s = m[1].replace(/<[^>]+>/g, '').trim();
+        const meningar = s.split(/[.!?](?=\s|$)/).filter((x) => x.trim()).length;
+        if (meningar > 3) f(`stycket har ${meningar} meningar (max 3): "${s.slice(0, 60)}…"`);
+        if (s.length > 300) f(`stycket är ${s.length} tecken (max 300): "${s.slice(0, 60)}…"`);
+      }
+      const delar = kort.typ === 'fallor' ? [...kort.html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]) : ['exempel', 'steg'].includes(kort.typ) ? [kort.html] : [];
+      for (const del of delar) if ((del.match(/<p[^>]*>/g) || []).length > 4) f(`kortet "${kort.rubrik}" har för många stycken`);
+    }
+    const typer = b.kort.map((x) => x.typ);
+    if (typer[0] !== 'exempel') f('börjar inte med ett vardagsexempel');
+    if (typer.filter((t) => t === 'steg').length < 2) f('färre än 2 stegkort');
+    if (!typer.includes('testa')) f('saknar "Testa själv" mitt i genomgången');
+    if (typer.filter((t) => t === 'testa-slut').length !== 3) f('ska ha exakt 3 "Testa själv" i slutet');
+    const regel = b.inn.regel.length;
+    if (regel < 1 || regel > 3) f(`regeln har ${regel} rader (1–3)`);
+    if (!b.inn.fallor.length) f('saknar vanliga fällor');
+    for (const t of [...b.inn.testa, ...b.inn.steg.filter((s) => s.testa).map((s) => s.testa)]) if (!t.svar) f('en fråga saknar svar');
+    if (!HP.findVariants(g.trana || {}).length) f('"Träna på det här området" hittar inga uppgifter');
+    for (const o of g.omraden || []) if (!HP.OMRADEN[o]) f(`okänt område ${o}`);
+    if (!g.ingress) f('saknar ingress');
+  }
+  return fel;
+}
+
+if (!FILTER || 'genomgang'.includes(FILTER)) {
+  const fel = testaGenomgangar();
+  rows.push({ id: `genomgångar (${HP.genomgangar.length} st)`, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
   failed += fel.length;
 }
 
