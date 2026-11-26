@@ -519,6 +519,234 @@ sup {
   line-height: 0;
 }
 
+/* ---------- DTK-diagram ----------
+   Kategorisk palett i fast ordning (validerad: CVD-avstånd och kontrast,
+   ljust och mörkt läge). I ljust läge ligger flera färger under 3:1 mot ytan,
+   därför har staplar och sektorer alltid synliga värden och en förklaring. */
+:root {
+  --s0: #257de0;
+  --s1: #f47230;
+  --s2: #00b894;
+  --s3: #f2a600;
+  --s4: #ee7fac;
+  --s5: #008a17;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --s0: #338ced;
+    --s1: #e76624;
+    --s2: #00a888;
+    --s3: #d28e05;
+    --s4: #e24d8b;
+    --s5: #0aac23;
+  }
+}
+
+.dtk-diagram {
+  margin: 0 0 1rem;
+}
+
+.dtk {
+  margin: 0 0 0.9rem;
+  padding: 0.75rem 0.75rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.dtk figcaption {
+  font-weight: 650;
+  font-size: 0.92rem;
+  margin-bottom: 0.4rem;
+}
+
+.dtk-fotnot {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0.3rem 0 0;
+}
+
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.diagram text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.diagram text.tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.diagram text.kat {
+  font-size: 11.5px;
+}
+
+.diagram text.varde {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.diagram .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.diagram .axis {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+
+.diagram .bar {
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.diagram .linje {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.diagram .punkt {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.diagram .sektor {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.diagram text.sektor-text {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 2px;
+}
+
+.diagram .s0 { fill: var(--s0); }
+.diagram .s1 { fill: var(--s1); }
+.diagram .s2 { fill: var(--s2); }
+.diagram .s3 { fill: var(--s3); }
+.diagram .s4 { fill: var(--s4); }
+.diagram .s5 { fill: var(--s5); }
+.diagram .linje.s0 { fill: none; stroke: var(--s0); }
+.diagram .linje.s1 { fill: none; stroke: var(--s1); }
+.diagram .linje.s2 { fill: none; stroke: var(--s2); }
+
+.diagram .vag {
+  stroke: var(--muted);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.diagram .km-bg {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.diagram text.km {
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.diagram .ort {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.diagram text.ort-namn {
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.dtk-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+.dtk-legend.lodrat {
+  flex-direction: column;
+  justify-content: center;
+}
+
+.dtk-legend .sw {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  margin-right: 0.35rem;
+  vertical-align: -1px;
+}
+
+.sw.s0 { background: var(--s0); }
+.sw.s1 { background: var(--s1); }
+.sw.s2 { background: var(--s2); }
+.sw.s3 { background: var(--s3); }
+.sw.s4 { background: var(--s4); }
+.sw.s5 { background: var(--s5); }
+
+.cirkel-rad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+}
+
+.cirkel-rad .diagram {
+  max-width: 190px;
+  margin: 0;
+}
+
+.tabell-wrap {
+  overflow-x: auto;
+}
+
+.dtk-tabell {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dtk-tabell th,
+.dtk-tabell td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.dtk-tabell th[scope='row'],
+.dtk-tabell thead th:first-child {
+  text-align: left;
+}
+
+.dtk-tabell thead th {
+  color: var(--muted);
+  font-weight: 650;
+  border-bottom-width: 2px;
+}
+
 /* ---------- NOG ---------- */
 .nog-pastaenden {
   list-style: none;

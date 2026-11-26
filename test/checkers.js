@@ -221,6 +221,65 @@ module.exports = {
   _kvaFromSamples: kvaFromSamples,
   _nogFacit: nogFacit,
 
+  // ---------------- DTK (räknas om från diagrammets data) ----------------
+
+  'dtk-tabell-befolkning'(p) {
+    const rader = p.diagram.rader;
+    if (p.typ === 'avlas') return rader[p.r].varden[p.k];
+    if (p.typ === 'forandring') {
+      const [a, , c] = rader[p.r].varden;
+      return Math.round((100 * (c - a)) / a);
+    }
+    if (p.typ === 'andel') {
+      const total = rader.reduce((s, r) => s + r.varden[p.k], 0);
+      return Math.round((100 * rader[p.r].varden[p.k]) / total);
+    }
+    let bast = null;
+    for (const r of rader) {
+      const okning = r.varden[2] / r.varden[0];
+      if (!bast || okning > bast.okning) bast = { namn: r.namn, okning };
+    }
+    return `kat:${bast.namn}`;
+  },
+
+  'dtk-stapel-forsaljning'(p) {
+    const v = p.diagram.serier[0].varden;
+    const LANG = { Jan: 'januari', Feb: 'februari', Mar: 'mars', Apr: 'april', Maj: 'maj', Jun: 'juni' };
+    if (p.typ === 'avlas') return v[p.k];
+    if (p.typ === 'lagst') return `kat:${LANG[p.diagram.kategorier[v.indexOf(Math.min(...v))]]}`;
+    if (p.typ === 'medel') return v.reduce((a, b) => a + b, 0) / v.length;
+    return Math.round((100 * (v[p.j] - v[p.i])) / v[p.i]);
+  },
+
+  'dtk-stapel-grupper'(p) {
+    const [kv, ma] = p.diagram.serier.map((s) => s.varden);
+    if (p.typ === 'avlas') return p.diagram.serier[p.s].varden[p.k];
+    if (p.typ === 'summa') return kv[p.k] + ma[p.k];
+    if (p.typ === 'storstSkillnad') {
+      let bast = 0;
+      kv.forEach((x, i) => {
+        if (Math.abs(x - ma[i]) > Math.abs(kv[bast] - ma[bast])) bast = i;
+      });
+      return `kat:${p.diagram.kategorier[bast]}`;
+    }
+    const K = kv.reduce((a, b) => a + b, 0), Mn = ma.reduce((a, b) => a + b, 0);
+    return Math.round((100 * K) / (K + Mn));
+  },
+
+  'dtk-linje-arbetsloshet'(p) {
+    const [a, b] = p.diagram.serier.map((s) => s.varden);
+    if (p.typ === 'avlas') return p.diagram.serier[p.s].varden[p.k];
+    if (p.typ === 'procentenheter') return Math.abs(b[p.j] - b[p.i]);
+    if (p.typ === 'storstSkillnad') {
+      let bast = 0;
+      a.forEach((x, i) => {
+        if (Math.abs(x - b[i]) > Math.abs(a[bast] - b[bast])) bast = i;
+      });
+      return `kat:${p.diagram.kategorier[bast]}`;
+    }
+    return Math.round((100 * (a[p.j] - a[p.i])) / a[p.i]);
+  },
+
   // ---------------- NOG ----------------
 
   'nog-alder'(p) {

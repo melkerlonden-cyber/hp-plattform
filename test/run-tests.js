@@ -98,8 +98,100 @@ function checkFigure(t, task) {
   return errs;
 }
 
+/**
+ * DTK: diagrammets geometri och texter ska stämma med datan.
+ *  - staplar: höjd i pixlar / (pixlar per enhet) = värdet; värdeetiketter = värdet
+ *  - linjer: punktens y-läge ger värdet; värdena ska ligga på rutnätet (avläsbara)
+ *  - cirkel: sektorns vinkel / 360° = andelen
+ *  - tabell: cellens text = värdet;  karta: sträckans etikett = värdet
+ *  - axlar: skalstrecken ligger på rätt höjd och har rätt text
+ */
+function checkDiagram(task) {
+  const errs = [];
+  if (task.delprov !== 'DTK') return errs;
+  const specs = [].concat(task.params.diagram || []);
+  if (!specs.length || !task.diagram) return ['DTK-uppgift saknar diagram'];
+  const figs = task.diagram.split('<figure').slice(1);
+  if (figs.length !== specs.length) errs.push(`${figs.length} diagram ritade men ${specs.length} i datan`);
+  const fmtNum = (x) => HP.fmt.num(x, 2);
+  const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const parseTal = (s) => Number(s.replace(/[ \s]/g, '').replace('−', '-').replace(',', '.'));
+
+  specs.forEach((spec, i) => {
+    const f = figs[i] || '';
+    const fel = (msg) => errs.push(`diagram ${i + 1} (${spec.typ}): ${msg}`);
+
+    if (spec.typ === 'stapel' || spec.typ === 'linje') {
+      const y0 = Number((f.match(/data-y0="([\d.]+)"/) || [])[1]);
+      const ppu = Number((f.match(/data-ppu="([\d.e-]+)"/) || [])[1]);
+      if (!(y0 > 0 && ppu > 0)) return fel('saknar axelinformation');
+      const tol = 0.15 / ppu + 1e-9;
+      const marker = spec.typ === 'stapel'
+        ? [...f.matchAll(/<path class="dv bar s\d+" data-s="(\d+)" data-k="(\d+)" d="([^"]+)"/g)].map((m) => {
+            const tal = m[3].match(/-?[\d.]+/g).map(Number);
+            const ys = tal.filter((_, j) => j % 2 === 1);
+            return { s: +m[1], k: +m[2], v: (y0 - Math.min(...ys)) / ppu };
+          })
+        : [...f.matchAll(/<circle class="dv punkt s\d+" data-s="(\d+)" data-k="(\d+)" cx="[\d.]+" cy="([\d.]+)"/g)].map((m) => ({ s: +m[1], k: +m[2], v: (y0 - Number(m[3])) / ppu }));
+      const antal = spec.serier.reduce((a, s) => a + s.varden.length, 0);
+      if (marker.length !== antal) fel(`${marker.length} markeringar men ${antal} värden`);
+      for (const mk of marker) {
+        const varde = spec.serier[mk.s].varden[mk.k];
+        if (Math.abs(mk.v - varde) > tol) fel(`serie ${mk.s}, kategori ${mk.k}: ritat ${mk.v.toFixed(2)}, datan säger ${varde}`);
+        if (spec.typ === 'linje' && spec.steg && Math.abs(varde / spec.steg - Math.round(varde / spec.steg)) > 1e-9) fel(`värdet ${varde} ligger inte på rutnätet och kan inte läsas av`);
+      }
+      for (const m of f.matchAll(/<text class="varde"[^>]*data-s="(\d+)" data-k="(\d+)">([^<]*)</g)) {
+        const varde = spec.serier[+m[1]].varden[+m[2]];
+        if (m[3] !== fmtNum(varde)) fel(`värdeetiketten "${m[3]}" stämmer inte med ${varde}`);
+      }
+      for (const m of f.matchAll(/<text class="tick" x="[\d.]+" y="([\d.]+)"[^>]*data-tick="([\d.]+)">([^<]*)</g)) {
+        const v = Number(m[2]);
+        if (Math.abs(Number(m[1]) - (y0 - v * ppu)) > 0.2) fel(`skalstrecket ${v} ligger på fel höjd`);
+        if (m[3] !== fmtNum(v)) fel(`skalstrecket ${v} har texten "${m[3]}"`);
+      }
+      const kat = [...f.matchAll(/<text class="kat"[^>]*>([^<]*)</g)].map((m) => unesc(m[1]));
+      if (JSON.stringify(kat) !== JSON.stringify(spec.kategorier.map(String))) fel('kategorietiketterna stämmer inte');
+    } else if (spec.typ === 'cirkel') {
+      const cx = Number(f.match(/data-cx="([\d.]+)"/)[1]), cy = Number(f.match(/data-cy="([\d.]+)"/)[1]);
+      const total = spec.delar.reduce((a, d) => a + d.varde, 0);
+      const sekt = [...f.matchAll(/<path class="dv sektor s\d+" data-k="(\d+)" d="M[\d.]+,[\d.]+ L([-\d.]+),([-\d.]+) A[\d.]+,[\d.]+ 0 (\d) 1 ([-\d.]+),([-\d.]+) Z"/g)];
+      if (sekt.length !== spec.delar.length) fel(`${sekt.length} sektorer men ${spec.delar.length} delar`);
+      let summa = 0;
+      for (const m of sekt) {
+        const a1 = Math.atan2(+m[3] - cy, +m[2] - cx), a2 = Math.atan2(+m[6] - cy, +m[5] - cx);
+        let sv = a2 - a1;
+        while (sv <= 1e-9) sv += 2 * Math.PI;
+        if ((sv > Math.PI) !== (m[4] === '1')) fel('fel båge (large-arc) i en sektor');
+        const andel = sv / (2 * Math.PI);
+        summa += andel;
+        const ratt = spec.delar[+m[1]].varde / total;
+        if (Math.abs(andel - ratt) > 1e-4) fel(`sektor ${m[1]}: ritad andel ${andel.toFixed(4)}, datan säger ${ratt.toFixed(4)}`);
+      }
+      if (Math.abs(summa - 1) > 1e-3) fel('sektorerna fyller inte cirkeln');
+      for (const m of f.matchAll(/<text class="sektor-text"[^>]*data-k="(\d+)">([^<]*)</g)) {
+        if (m[2] !== `${fmtNum((spec.delar[+m[1]].varde / total) * 100)} %`) fel(`procenttexten "${m[2]}" stämmer inte`);
+      }
+    } else if (spec.typ === 'tabell') {
+      const celler = [...f.matchAll(/<td data-r="(\d+)" data-k="(\d+)">([^<]*)</g)];
+      const antal = spec.rader.reduce((a, r) => a + r.varden.length, 0);
+      if (celler.length !== antal) fel(`${celler.length} celler men ${antal} värden`);
+      for (const m of celler) {
+        const v = spec.rader[+m[1]].varden[+m[2]];
+        const ok = typeof v === 'number' ? parseTal(m[3]) === v : unesc(m[3]) === String(v);
+        if (!ok) fel(`cellen (${m[1]}, ${m[2]}) visar "${m[3]}" men datan säger ${v}`);
+      }
+    } else if (spec.typ === 'karta') {
+      const km = [...f.matchAll(/<text class="km"[^>]*data-e="(\d+)">([^<]*)</g)];
+      if (km.length !== spec.kanter.length) fel(`${km.length} sträckor ritade men ${spec.kanter.length} i datan`);
+      for (const m of km) if (parseTal(m[2]) !== spec.kanter[+m[1]].km) fel(`sträcka ${m[1]} visar ${m[2]} men datan säger ${spec.kanter[+m[1]].km}`);
+      for (const nd of spec.noder) if (!f.includes(`>${nd.namn}<`)) fel(`orten ${nd.namn} saknas`);
+    } else fel('okänd diagramtyp');
+  });
+  return errs;
+}
+
 function checkTask(t, task) {
-  const errs = checkFigure(t, task);
+  const errs = [...checkFigure(t, task), ...checkDiagram(task)];
   const alt = task.alternativ;
 
   const vantatAntal = task.delprov === 'NOG' ? 5 : 4;
