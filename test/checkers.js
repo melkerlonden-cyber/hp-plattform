@@ -40,6 +40,62 @@ function solveByScan(vl, hl) {
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
 
+  'xyz-potenser'(p, niva) {
+    if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
+    if (niva === 2) {
+      // Sätt in x = 2 och läs av exponenten.
+      const x = 2;
+      let v;
+      if (p.typ === 'mulDiv') v = (Math.pow(x, p.m) * Math.pow(x, p.n)) / Math.pow(x, p.k);
+      else if (p.typ === 'potPot') v = Math.pow(Math.pow(x, p.m), p.n) * Math.pow(x, p.k);
+      else v = Math.pow(x, p.m) / Math.pow(x, p.n);
+      const e = Math.round(Math.log2(v));
+      if (Math.pow(2, e) !== v) throw new Error('inte en potens av x');
+      return `x:${e}`;
+    }
+    const v = (Math.pow(p.B ** 3, p.a) * Math.pow(p.B ** 2, p.b)) / Math.pow(p.B, p.c);
+    const e = Math.round(Math.log(v) / Math.log(p.B));
+    if (Math.abs(Math.pow(p.B, e) - v) > 1e-9 * v) throw new Error('inte en potens av basen');
+    return `pow:${p.B}:${e}`;
+  },
+
+  'xyz-geometri-area'(p) {
+    if (p.typ === 'triangel') return (p.b * p.h) / 2;
+    if (p.typ === 'rektOmkrets') return p.a + p.b + p.a + p.b;
+    if (p.typ === 'rektAreaOmkrets') return 2 * p.s + 2 * (p.A / p.s);
+    if (p.typ === 'trapets') return ((p.a + p.b) / 2) * p.h;
+    if (p.typ === 'omkretsTillArea') {
+      const r = p.omkretsKoef / 2; // 2πr = kπ
+      return `pi:${r * r}`;
+    }
+    if (p.typ === 'areaTillOmkrets') return `pi:${2 * Math.sqrt(p.areaKoef)}`;
+  },
+
+  'xyz-geometri-vinklar'(p) {
+    if (p.typ === 'triangel') return 180 - p.a - p.b;
+    if (p.typ === 'sidovinkel') return 180 - p.u;
+    if (p.typ === 'topp') return (180 - p.t) / 2;
+    if (p.typ === 'bas') return 180 - p.b - p.b;
+    if (p.typ === 'polygon') return 180 - 360 / p.k; // innervinkel = 180° − yttervinkel
+    if (p.typ === 'sidovinklarX') return solveByScan((x) => p.p * x + p.q + p.r * x + p.s, () => 180);
+    if (p.typ === 'vertikalvinklar') {
+      const x = solveByScan((x) => p.p * x + p.q, (x) => p.r * x + p.s);
+      return p.r * x + p.s;
+    }
+  },
+
+  'xyz-medelvarde'(p) {
+    const total = (xs) => xs.reduce((a, b) => a + b, 0);
+    if (p.typ === 'medel') return total(p.xs) / p.xs.length;
+    if (p.typ === 'median') {
+      const s = [...p.xs].sort((a, b) => a - b);
+      const L = s.length;
+      return L % 2 === 1 ? s[(L - 1) / 2] : (s[L / 2 - 1] + s[L / 2]) / 2;
+    }
+    if (p.typ === 'saknat') return p.M * p.antal - total(p.givna);
+    if (p.typ === 'grupper') return (p.n1 * p.m1 + p.n2 * p.m2) / (p.n1 + p.n2);
+  },
+
   'xyz-brak-addsub'(p) {
     return p.termer.reduce((acc, t) => acc + (t.s * t.n) / t.d, 0);
   },
