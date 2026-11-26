@@ -664,3 +664,124 @@ Object.assign(module.exports, {
     };
   },
 });
+
+Object.assign(module.exports, {
+  'dtk-tabeller'(d) {
+    const tot = d.ar.map((_, i) => d.vuxna[i] + d.barn[i]);
+    const pct = (a, b) => (100 * (b - a)) / a;
+    return {
+      vuxenOkning: d.vuxna[1] - d.vuxna[0],
+      vuxenPct: pct(d.vuxna[0], d.vuxna[1]),
+      vuxenFel: Math.round((10000 * (d.vuxna[1] - d.vuxna[0])) / d.vuxna[1]) / 100,
+      barnOkning: d.barn[1] - d.barn[0],
+      barnPct: pct(d.barn[0], d.barn[1]),
+      tot,
+      barnAndel: Math.round((100 * d.barn[1]) / tot[1]),
+      totOkning: tot[1] - tot[0],
+      totPct: Math.round(pct(tot[0], tot[1])),
+    };
+  },
+
+  'dtk-stapel'(d) {
+    const x = d.v;
+    const total = x.reduce((a, b) => a + b, 0);
+    return {
+      antal: steg(1, x.length).length,
+      skillnad: x[2] - x[0],
+      ganger: x[2] / x[0],
+      medel: total / x.length,
+      summa: total,
+      upp: Math.round((100 * (x[2] - x[1])) / x[1]),
+      ner: Math.round((100 * (x[2] - x[3])) / x[2]),
+      andelSista: Math.round((100 * x[3]) / total),
+      lagre: Math.round((100 * (x[2] - x[0])) / x[2]),
+    };
+  },
+
+  'dtk-linje'(d) {
+    const x = d.v;
+    const okn = steg(1, x.length - 1).map((i) => x[i] - x[i - 1]);
+    let bast = 0;
+    okn.forEach((o, i) => {
+      if (o > okn[bast]) bast = i;
+    });
+    if (okn.filter((o) => o === okn[bast]).length !== 1) throw new Error('flera lika branta ökningar – "brantast" är tvetydigt');
+    return {
+      okningar: okn,
+      brantFran: d.ar[bast],
+      brantTill: d.ar[bast + 1],
+      brant: okn[bast],
+      pe: x[x.length - 1] - x[0],
+      pct: (100 * (x[x.length - 1] - x[0])) / x[0],
+      oforandratAr: d.ar[okn.findIndex((o) => o === 0) + 1],
+      sista: x[4] - x[3],
+      t3Pct: (100 * (x[2] - x[0])) / x[0],
+    };
+  },
+
+  'dtk-cirkel'(d) {
+    if (d.delar.reduce((a, b) => a + b, 0) !== 100) throw new Error('andelarna summerar inte till 100');
+    const belopp = (p, tot) => (tot / 100) * p;
+    return {
+      mat: belopp(d.delar[1], d.lon),
+      spar: belopp(d.delar[3], d.lon),
+      bo: belopp(d.delar[0], d.lon),
+      boGanger: d.delar[0] / d.delar[1],
+      nojeOvr: d.delar[2] + d.delar[4],
+      matHojd: belopp(d.delar[1], d.hojd),
+    };
+  },
+
+  'dtk-kombinerade'(d) {
+    if (d.andel.reduce((a, b) => a + b, 0) !== 100) throw new Error('andelarna summerar inte till 100');
+    const tot = d.elever[d.elever.length - 1];
+    const antal = (p, t = tot) => (t / 100) * p;
+    return {
+      cykel: antal(d.andel[0]),
+      buss: antal(d.andel[1]),
+      gang: antal(d.andel[3]),
+      felCykel: antal(d.andel[0], d.elever[0]),
+      skillnad: antal(d.andel[0]) - antal(d.andel[2]),
+      skillnadPe: d.andel[0] - d.andel[2],
+      okning: Math.round((100 * (tot - d.elever[0])) / d.elever[0]),
+      okningAntal: tot - d.elever[0],
+    };
+  },
+
+  'dtk-kartor'(d) {
+    // Alla vägar från A till D genom att söka i kartan
+    const kanter = [['A', 'B', d.km.ab], ['B', 'D', d.km.bd], ['A', 'C', d.km.ac], ['C', 'D', d.km.cd]];
+    const vagar = [];
+    const sok = (nod, besokta, km) => {
+      if (nod === 'D') return vagar.push({ via: besokta[1], km });
+      for (const [a, b, l] of kanter) {
+        const n = a === nod ? b : b === nod ? a : null;
+        if (n && !besokta.includes(n)) sok(n, [...besokta, n], km + l);
+      }
+    };
+    sok('A', ['A'], 0);
+    const viaB = vagar.find((v) => v.via === 'B').km, viaC = vagar.find((v) => v.via === 'C').km;
+    const kort = Math.min(...vagar.map((v) => v.km)), lang = Math.max(...vagar.map((v) => v.km));
+    // Restid genom att stega minut för minut från avgång till ankomst
+    const minuter = (fran, till) => {
+      let [h, m] = fran, n = 0;
+      while (h !== till[0] || m !== till[1]) {
+        m++;
+        n++;
+        if (m === 60) [h, m] = [h + 1, 0];
+        if (n > 1440) return NaN;
+      }
+      return n;
+    };
+    return {
+      viaB, viaC, kort, lang,
+      omvag: lang - kort,
+      tid: (kort * 60) / d.hast,
+      tidLang: (lang * 60) / d.hast,
+      restid: minuter(d.avg, d.fram),
+      restidFel: d.fram[0] * 100 + d.fram[1] - (d.avg[0] * 100 + d.avg[1]),
+      t2: (kort * 60) / d.langsam,
+      t3: minuter(d.t3.avg, d.t3.fram),
+    };
+  },
+});

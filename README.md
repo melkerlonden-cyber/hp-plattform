@@ -48,6 +48,22 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 Testet (`node test/run-tests.js adaptiv`) kontrollerar reglerna med egna
 värden och att urvalet statistiskt gynnar svaga områden.
 
+## Genomgångar
+
+En genomgång per område (`js/genomgangar/`) plus strategi för KVA och NOG.
+Varje genomgång har vardagsexempel, korta steg, "Testa själv" mitt i, en regel
+i en ruta, vanliga fällor, tre avslutande frågor och en knapp för att träna.
+
+Testet (`node test/run-tests.js genomgang`) kontrollerar att
+
+- alla räknade värden stämmer (oberoende kontroll i `test/genomgang-kontroller.js`)
+- varje tal i texten – även dolda svar och figurer – är indata eller ett
+  kontrollerat värde i exakt form (inga handskrivna tal)
+- genomgången håller även med en andra datamängd (`variant`), så att
+  handskrivna tal upptäcks
+- stilen följs: högst 3 meningar och 300 tecken per stycke
+- varje område med mallar har en genomgång och varje uppgift får en länk
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
@@ -62,6 +78,7 @@ värden och att urvalet statistiskt gynnar svaga områden.
 - `js/exam.js` – provgenerator (DTK i diagramgrupper)
 - `js/prov.js` – provläget
 - `js/adaptiv.js` – smart träning
+- `js/genomgangar/`, `js/genomgang-ui.js` – genomgångar
 - `js/templates/` – uppgiftsmallar (XYZ, KVA …)
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

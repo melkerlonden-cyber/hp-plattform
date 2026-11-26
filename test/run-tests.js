@@ -668,13 +668,14 @@ function testaGenomgangar() {
       if (x && typeof x === 'object') return Object.values(x).forEach(lagg);
       if (typeof x !== 'number') return;
       // Bara exakta skrivsätt (talet och talet i procent). Avrundade tal måste finnas som egna kontrollerade värden.
-      for (const y of [Math.abs(x), Math.abs(x) * 100]) for (let dec = 0; dec <= 4; dec++) if (HP.engine.isNice(y, dec)) tillatna.add(HP.fmt.num(y, dec));
+      for (const y of [Math.abs(x), Math.abs(x) * 100]) for (let dec = 0; dec <= 4; dec++) if (HP.engine.isNice(y, dec)) tillatna.add(HP.fmt.num(y, dec).replace(/ /g, ''));
     };
     lagg(g.indata);
     lagg(b.v);
     lagg(g.fria || []);
     const allHtml = b.kort.map((x) => x.rubrik + ' ' + x.html).join(' ') + ' ' + g.titel + ' ' + g.ingress;
-    const text = allHtml.replace(/<[^>]+>/g, ' ').replace(/(\d) (\d)/g, '$1$2');
+    // Skalstreck på diagramaxlar ritas av diagrammodulen och kontrolleras av diagramtestet.
+    const text = allHtml.replace(/<text class="tick"[^>]*>[^<]*<\/text>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/(\d) (\d)/g, '$1$2');
     for (const tok of new Set(text.match(/\d+(?:,\d+)?/g) || [])) if (!tillatna.has(tok)) f(`talet ${tok} i texten är inte kontrollerat`);
 
     // 3. Stil och struktur
@@ -703,8 +704,17 @@ function testaGenomgangar() {
     for (const o of g.omraden || []) if (!HP.OMRADEN[o]) f(`okänt område ${o}`);
     if (!g.ingress) f('saknar ingress');
   }
-  return fel;
+
+  // Täckning: varje område med mallar har en genomgång, varje uppgiftstyp får
+  // en länk, och KVA och NOG har var sin strategigenomgång.
+  for (const t of HP.templates) {
+    if (!HP.genomgang.forOmrade(t.omrade).length) fel.push(`området ${t.omrade} (${t.delprov}) saknar genomgång`);
+    if (!HP.genomgang.forUppgift(t).length) fel.push(`mallen ${t.id} får ingen länk till en genomgång`);
+  }
+  for (const d of ['KVA', 'NOG']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
+  return [...new Set(fel)];
 }
+
 
 if (!FILTER || 'genomgang'.includes(FILTER)) {
   const fel = testaGenomgangar();
