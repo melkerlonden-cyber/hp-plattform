@@ -1,0 +1,33 @@
+# HP-träning
+
+Egen träningsplattform för högskoleprovet. Ren HTML/CSS/JS utan ramverk –
+öppna `index.html` direkt i webbläsaren.
+
+## Köra testerna
+
+```
+node test/run-tests.js              # alla mallar, 1000 körningar per nivå
+node test/run-tests.js procent      # bara mallar vars id innehåller "procent"
+node test/run-tests.js -n 200       # färre körningar
+```
+
+Testet kontrollerar för varje körning att facit stämmer (oberoende omräkning i
+`test/checkers.js`), att alternativen är unika, att rätt svar finns med, att
+inga NaN/Infinity/orimliga tal förekommer och att samma seed ger samma uppgift.
+För KVA kontrolleras också att alla fyra svar A–D förekommer.
+
+## Lägga till en mall
+
+1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
+   (se formatet överst i `js/core/engine.js`).
+2. Lägg till en `<script>`-tagg i `index.html` (testet larmar om den saknas).
+3. Skriv en oberoende kontroll i `test/checkers.js` med mallens id som nyckel.
+4. Kör testet och rätta allt som fallerar.
+
+## Struktur
+
+- `js/core/` – slump, bråk, formatering, register, motor
+- `js/templates/` – uppgiftsmallar (XYZ, KVA …)
+- `js/progress.js` – progression i localStorage
+- `js/app.js` – gränssnittet
+- `test/` – kvalitetskontroll

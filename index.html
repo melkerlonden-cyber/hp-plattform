@@ -3,9 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>HP-träning</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" data-goto="start">HP-träning</a>
+      <nav class="nav" aria-label="Huvudmeny">
+        <button type="button" class="nav-btn" data-goto="start">Träna</button>
+        <button type="button" class="nav-btn" data-goto="statistik">Statistik</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ============ Välj träning ============ -->
+    <section data-view="start">
+      <h1>Träningsläge</h1>
+      <p class="lead">Välj vad du vill öva på. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.</p>
+      <p class="idag" id="idag-sammanfattning"></p>
+
+      <div class="card setup">
+        <fieldset>
+          <legend>Delprov</legend>
+          <div class="chips" id="val-delprov"></div>
+          <p class="hint" id="val-delprov-namn"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Område</legend>
+          <div class="chips" id="val-omrade"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Svårighet</legend>
+          <div class="chips" id="val-niva"></div>
+        </fieldset>
+        <button type="button" class="btn btn-primary btn-block" id="starta">Starta träning</button>
+        <p class="hint center" id="val-antal"></p>
+      </div>
+    </section>
+
+    <!-- ============ Uppgift ============ -->
+    <section data-view="traning" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="start">← Avsluta</button>
+        <span class="session" id="session"></span>
+      </div>
+
+      <article class="card task" id="uppgift" aria-live="polite">
+        <div class="tags" id="uppgift-meta"></div>
+        <div class="task-body" id="uppgift-text"></div>
+        <ol class="alternativ" id="uppgift-alternativ"></ol>
+        <div class="feedback" id="uppgift-feedback" hidden></div>
+      </article>
+
+      <div class="task-actions">
+        <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
+        <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> för att svara, <kbd>Enter</kbd> för nästa.</p>
+      </div>
+    </section>
+
+    <!-- ============ Statistik ============ -->
+    <section data-view="statistik" hidden>
+      <h1>Din progression</h1>
+      <div id="statistik-innehall"></div>
+    </section>
+  </main>
+
   <!-- Kärna (laddas även av testskriptet, i samma ordning) -->
   <script src="js/core/random.js"></script>
   <script src="js/core/fraction.js"></script>
@@ -33,5 +98,7 @@
   <script src="js/templates/kva/statistik.js"></script>
 
   <!-- Gränssnitt (bara i webbläsaren) -->
+  <script src="js/progress.js" data-ui></script>
+  <script src="js/app.js" data-ui></script>
 </body>
 </html>
