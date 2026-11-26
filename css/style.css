@@ -490,6 +490,7 @@ legend {
 .gg-figur .gg-del.a { fill: var(--s0); }
 .gg-figur .gg-del.b { fill: var(--s1); }
 .gg-figur .gg-del.c { fill: var(--s2); }
+.gg-figur .gg-kombo { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
 .gg-figur .gg-fot { fill: var(--muted); }
 .gg-figur .gg-balk { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
 .gg-figur .gg-skal { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }

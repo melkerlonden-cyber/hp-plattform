@@ -118,6 +118,17 @@
       </svg>`;
     },
 
+    /** Rutnät rader × kolumner: varje ruta är en kombination (t.ex. tröja × byxa). */
+    rutnat(rader, kolumner, radNamn, kolNamn) {
+      const c = 30, x0 = 100, y0 = 30;
+      let body = '';
+      for (let i = 0; i < rader; i++) for (let j = 0; j < kolumner; j++) body += `<rect class="gg-kombo" x="${x0 + j * c}" y="${y0 + i * c}" width="${c - 4}" height="${c - 4}" rx="5"/>`;
+      body += `<text class="gg-namn" x="${x0 + (kolumner * c) / 2}" y="18">${esc(kolNamn)}</text>`;
+      body += `<text class="gg-namn" x="${x0 - 10}" y="${y0 + (rader * c) / 2}" text-anchor="end">${esc(radNamn)}</text>`;
+      const W = Math.max(280, x0 + kolumner * c + 20), H = y0 + rader * c + 6;
+      return `<svg class="gg-figur" viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="Rutnät med kombinationer">${body}</svg>`;
+    },
+
     /** Våg i jämvikt med text på varje sida (för ekvationer). */
     vag(vanster, hoger) {
       return `<svg class="gg-figur" viewBox="0 0 300 120" role="img" aria-label="Våg i jämvikt">

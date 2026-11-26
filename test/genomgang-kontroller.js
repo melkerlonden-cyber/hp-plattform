@@ -455,3 +455,212 @@ Object.assign(module.exports, {
     };
   },
 });
+
+/** Räknar upp alla ordnade val av k olika ur n. */
+const ordnadeVal = (n, k) => (k === 0 ? [[]] : ordnadeVal(n, k - 1).flatMap((v) => steg(0, n - 1).filter((x) => !v.includes(x)).map((x) => [...v, x])));
+/** Räknar upp alla delmängder av storlek k ur n. */
+const delmangder = (n, k) => {
+  let c = 0;
+  for (let m = 0; m < 1 << n; m++) {
+    let bitar = 0;
+    for (let x = m; x; x &= x - 1) bitar++;
+    if (bitar === k) c++;
+  }
+  return c;
+};
+/** Simulerar en resa minut för minut. */
+const korMinuter = (v, minuter) => (v / 60) * minuter;
+
+Object.assign(module.exports, {
+  kombinatorik(d) {
+    const kombos = rutnat(steg(1, d.trojor), steg(1, d.byxor), (a, b) => [a, b]);
+    return {
+      outfits: kombos.length,
+      fel: d.trojor + d.byxor,
+      medSkor: kombos.length * steg(1, d.skor).length,
+      koFaktorer: steg(1, d.ko).reverse(),
+      ko: ordnadeVal(d.ko, d.ko).length,
+      inlineFaktorer: steg(d.inline.siffror - d.inline.langd + 1, d.inline.siffror).reverse(),
+      inline: ordnadeVal(d.inline.siffror, d.inline.langd).length,
+      gruppOrdnad: ordnadeVal(d.grupp.av, d.grupp.valj).length,
+      gruppOrdningar: ordnadeVal(d.grupp.valj, d.grupp.valj).length,
+      grupp: delmangder(d.grupp.av, d.grupp.valj),
+      handOrdnad: ordnadeVal(d.hand, 2).length,
+      handAndra: d.hand - 1,
+      hand: delmangder(d.hand, 2),
+      handDubbel: ordnadeVal(2, 2).length,
+      t1: rutnat(steg(1, d.t1[0]), steg(1, d.t1[1]), (a, b) => [a, b]).length,
+      t2: ordnadeVal(d.t2, d.t2).length,
+      t2Faktorer: steg(1, d.t2).reverse(),
+      t3Ordnad: ordnadeVal(d.t3.av, d.t3.valj).length,
+      t3Ordningar: ordnadeVal(d.t3.valj, d.t3.valj).length,
+      t3: delmangder(d.t3.av, d.t3.valj),
+    };
+  },
+
+  hastighet(d) {
+    const f = d.fram;
+    const t1 = f.km / f.v[0], t2 = f.km / f.v[1];
+    // Möten: simulera minut för minut tills avståndet är borta
+    const mote = (km, v1, v2) => {
+      for (let m = 0; m < 100000; m++) if (korMinuter(v1, m) + korMinuter(v2, m) >= km - 1e-9) return m / 60;
+      return NaN;
+    };
+    return {
+      cykel: d.cykel.km / d.cykel.h,
+      minH: d.minuter.min / 60,
+      minV: (d.minuter.km * 60) / d.minuter.min,
+      minFel: Math.round((d.minuter.km / (d.minuter.min / 100)) * 100) / 100,
+      minFelH: d.minuter.min / 100,
+      inlineH: d.inline.min / 60,
+      inline: (d.inline.km * 60) / d.inline.min,
+      moteSumma: d.mote.v[0] + d.mote.v[1],
+      mote: mote(d.mote.km, d.mote.v[0], d.mote.v[1]),
+      framT1: t1,
+      framT2: t2,
+      framTid: t1 + t2,
+      framKm: f.km + f.km,
+      fram: (f.km + f.km) / (t1 + t2),
+      framFel: (f.v[0] + f.v[1]) / 2,
+      t1: d.t1.km / d.t1.h,
+      t2H: d.t2.min / 60,
+      t2: korMinuter(d.t2.v, d.t2.min),
+      t3Summa: d.t3.v[0] + d.t3.v[1],
+      t3: mote(d.t3.km, d.t3.v[0], d.t3.v[1]),
+    };
+  },
+
+  blandningar(d) {
+    const gram = (x) => (x.g * x.pct) / 100;
+    const s = d.saft, l = d.losning, b = d.blanda, t3 = d.t3;
+    const t2Salt = (d.t2.total * d.t2.pct) / 100;
+    return {
+      saftDelar: s.koncentrat + s.vatten,
+      saftPct: (100 * s.koncentrat) / (s.koncentrat + s.vatten),
+      halt: (100 * l.salt) / l.total,
+      haltAndel: l.salt / l.total,
+      nyTotal: l.total + d.vatten,
+      nyHalt: (100 * l.salt) / (l.total + d.vatten),
+      inline: gram({ g: d.inline.total, pct: d.inline.pct }),
+      inlineAndel: d.inline.pct / 100,
+      saltB: b.map(gram),
+      saltBSumma: gram(b[0]) + gram(b[1]),
+      totalB: b[0].g + b[1].g,
+      blandHalt: (100 * (gram(b[0]) + gram(b[1]))) / (b[0].g + b[1].g),
+      felHalt: (b[0].pct + b[1].pct) / 2,
+      vattenDel: l.total - l.salt,
+      felVatten: Math.round((1000 * l.salt) / (l.total - l.salt)) / 10,
+      t1: (100 * d.t1.socker) / d.t1.total,
+      t2Salt,
+      t2Ny: (100 * t2Salt) / d.t2.mal,
+      // vattnet som ger rätt halt, genom prövning i hela gram
+      t2: steg(0, 10000).find((w) => Math.abs((100 * t2Salt) / (d.t2.total + w) - d.t2.mal) < 1e-9),
+      saltT3: t3.map(gram),
+      saltT3Summa: gram(t3[0]) + gram(t3[1]),
+      totalT3: t3[0].g + t3[1].g,
+      t3: (100 * (gram(t3[0]) + gram(t3[1]))) / (t3[0].g + t3[1].g),
+    };
+  },
+
+  pris(d) {
+    const kg = (g) => g / 1000;
+    const utan = (pris) => steg(0, 40000).map((x) => x / 4).find((x) => Math.abs(x + (x * d.moms.sats) / 100 - pris) < 1e-9);
+    const ggr = (p) => (100 - p) / 100;
+    return {
+      litetKg: kg(d.litet.g),
+      litetPris: d.litet.kr / kg(d.litet.g),
+      storPris: d.stort.kr / kg(d.stort.g),
+      betala: d.kop - 1,
+      kopRabatt: (100 * 1) / d.kop,
+      fu: (100 + d.moms.sats) / 100,
+      utanMoms: utan(d.moms.pris),
+      moms: d.moms.pris - utan(d.moms.pris),
+      felMoms: (d.moms.sats * d.moms.pris) / 100,
+      inlineKg: kg(d.inline.g),
+      inline: d.inline.kr / kg(d.inline.g),
+      r1: ggr(d.rabatter[0]),
+      r2: ggr(d.rabatter[1]),
+      rProdukt: ggr(d.rabatter[0]) * ggr(d.rabatter[1]),
+      rTotal: 100 - 100 * ggr(d.rabatter[0]) * ggr(d.rabatter[1]),
+      rFel: d.rabatter[0] + d.rabatter[1],
+      t1Kg: kg(d.t1.g),
+      t1: d.t1.kr / kg(d.t1.g),
+      t2Utan: utan(d.t2),
+      t2: d.t2 - utan(d.t2),
+      t3Betala: d.t3 - 1,
+      t3: 100 / d.t3,
+    };
+  },
+
+  proportionalitet(d) {
+    const a = d.apple, i = d.inline, w = d.arbete, t3 = d.t3;
+    const takt = t3.st / t3.maskiner / t3.h;
+    return {
+      perKg: a.kr / a.kg,
+      svar: (a.kr * a.nytt) / a.kg,
+      felAdd: a.kr + a.nytt - a.kg,
+      perLiter: i.kr / i.liter,
+      inline: (i.kr * i.nytt) / i.liter,
+      persondagar: w.personer * w.dagar,
+      nyaDagar: prova((x) => x * w.nya === w.personer * w.dagar)[0],
+      felDagar: Math.round((100 * w.dagar * w.nya) / w.personer) / 100,
+      t1Per: d.t1.kr / d.t1.m,
+      t1: (d.t1.kr * d.t1.nytt) / d.t1.m,
+      t2Tot: d.t2.pumpar * d.t2.h,
+      t2: prova((x) => x * d.t2.nya === d.t2.pumpar * d.t2.h)[0],
+      t3MaskinTimmar: t3.maskiner * t3.h,
+      t3Takt: takt,
+      t3NyaMT: t3.nyaM * t3.nyaH,
+      t3: takt * t3.nyaH * t3.nyaM,
+    };
+  },
+
+  alder(d) {
+    // Hitta åldrarna genom prövning
+    const par = (summa, skillnad) => steg(0, 200).map((y) => [y + skillnad, y]).find(([x, y]) => x + y === summa);
+    const [aldre, yngre] = par(d.summa, d.skillnad);
+    const barn = (skillnad, faktor) => steg(1, 200).find((b) => b * faktor - b === skillnad);
+    return {
+      dubbelSumma: d.summa + d.skillnad,
+      aldre,
+      yngre,
+      aldreSen: aldre + d.framtid,
+      yngreSen: yngre + d.framtid,
+      summaSen: aldre + d.framtid + yngre + d.framtid,
+      okning: d.framtid + d.framtid,
+      dubbelYngre: barn(d.dubbel.skillnad, d.dubbel.faktor),
+      dubbelAldre: barn(d.dubbel.skillnad, d.dubbel.faktor) * d.dubbel.faktor,
+      inlineSumma: d.inline.summa + d.inline.skillnad,
+      inline: par(d.inline.summa, d.inline.skillnad)[0],
+      t1Delar: d.t1.faktor - 1,
+      t1: barn(d.t1.skillnad, d.t1.faktor),
+      t2Diff: d.t2.summa - d.t2.skillnad,
+      t2: par(d.t2.summa, d.t2.skillnad)[1],
+      t3Okning: d.t3.ar + d.t3.ar,
+      t3: d.t3.summaDa - d.t3.ar - d.t3.ar,
+    };
+  },
+
+  heltal(d) {
+    const delbar = (n, k) => Number.isInteger(n / k);
+    const siffersumma = (n) => [...String(n)].reduce((s, c) => s + Number(c), 0);
+    const [p, q] = d.faktorer;
+    const [a, b] = d.falla;
+    return {
+      lagStorlek: d.elever / d.lag[0],
+      kvot: Math.floor(d.elever / d.lag[1]),
+      rest: d.elever - Math.floor(d.elever / d.lag[1]) * d.lag[1],
+      produkt: p * q,
+      produktFalla: a * b,
+      mgm: steg(1, a * b).find((n) => delbar(n, a) && delbar(n, b)),
+      inlineSvar: delbar(d.inline, p * q) ? 'ja' : 'nej',
+      inlineKvot: d.inline / (p * q),
+      t1Svar: delbar(d.t1.tal, d.t1.med) ? 'ja' : 'nej',
+      t1Kvot: d.t1.tal / d.t1.med,
+      t2: steg(1, 1000).find((n) => delbar(n, d.t2[0]) && delbar(n, d.t2[1])),
+      t3Summa: siffersumma(d.t3),
+      t3Svar: delbar(d.t3, 3) ? 'ja' : 'nej',
+      t3Kvot: d.t3 / 3,
+    };
+  },
+});
