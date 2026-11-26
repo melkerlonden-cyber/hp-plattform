@@ -64,6 +64,22 @@ function sampleX(villkor) {
 }
 
 const SWAP = { A: 'B', B: 'A', C: 'C', D: 'D' };
+
+function popcount(m) {
+  let c = 0;
+  for (; m; m &= m - 1) c++;
+  return c;
+}
+
+function* permutations(xs) {
+  if (xs.length <= 1) {
+    yield xs;
+    return;
+  }
+  for (let i = 0; i < xs.length; i++) {
+    for (const rest of permutations([...xs.slice(0, i), ...xs.slice(i + 1)])) yield [xs[i], ...rest];
+  }
+}
 const maybeSwap = (letter, swapped) => (swapped ? SWAP[letter] : letter);
 
 /** Alla icke-avtagande följder av k positiva heltal med summan S. */
@@ -275,6 +291,91 @@ module.exports = {
       if (p.typ === 'minstEnKrona' ? kronor >= 1 : kronor === p.k) g++;
     }
     return g / N;
+  },
+
+  'xyz-kombinatorik-grund'(p) {
+    if (p.typ === 'kombinera') {
+      let antal = 0;
+      for (let i = 0; i < p.a; i++) for (let j = 0; j < p.b; j++) for (let k = 0; k < p.c; k++) antal++;
+      return antal;
+    }
+    if (p.typ === 'koder') {
+      // Räkna upp alla teckenföljder och behåll de tillåtna.
+      let antal = 0;
+      const total = p.N ** p.L;
+      for (let m = 0; m < total; m++) {
+        const tecken = [];
+        for (let i = 0, r = m; i < p.L; i++, r = Math.floor(r / p.N)) tecken.push(r % p.N);
+        if (p.upprepning || new Set(tecken).size === p.L) antal++;
+      }
+      return antal;
+    }
+    // Kö: räkna upp alla permutationer; person 0 = Anna, 1 = Bo.
+    let antal = 0;
+    for (const perm of permutations([...Array(p.antal).keys()])) {
+      const bredvid = Math.abs(perm.indexOf(0) - perm.indexOf(1)) === 1;
+      if (bredvid === p.ihop) antal++;
+    }
+    return antal;
+  },
+
+  'xyz-kombinatorik-urval'(p) {
+    const delmangder = (N, k) => {
+      let antal = 0;
+      for (let m = 0; m < 1 << N; m++) if (popcount(m) === k) antal++;
+      return antal;
+    };
+    if (p.typ === 'allaMotAlla') return delmangder(p.N, 2);
+    if (p.typ === 'kommitte') {
+      if (!p.ordnad) return delmangder(p.N, p.k);
+      let antal = 0;
+      const valj = (kvar, anvanda) => {
+        if (kvar === 0) return antal++;
+        for (let i = 0; i < p.N; i++) if (!anvanda.has(i)) valj(kvar - 1, new Set([...anvanda, i]));
+      };
+      valj(p.k, new Set());
+      return antal;
+    }
+    // Personer 0..b-1 är tjejer, resten killar.
+    let antal = 0;
+    for (let m = 0; m < 1 << (p.b + p.g); m++) {
+      if (popcount(m) !== 3) continue;
+      const tjejer = popcount(m & ((1 << p.b) - 1));
+      if (tjejer === 2) antal++;
+    }
+    return antal;
+  },
+
+  'xyz-kvadreringsregler'(p) {
+    if (['plus', 'minus', 'konjugat'].includes(p.typ)) {
+      // Utvärdera uttrycket i tre punkter och läs av koefficienterna.
+      const f = { plus: (x) => (x + p.a) ** 2, minus: (x) => (x - p.a) ** 2, konjugat: (x) => (x + p.a) * (x - p.a) }[p.typ];
+      const c = f(0);
+      const a = (f(1) + f(-1)) / 2 - c;
+      const b = (f(1) - f(-1)) / 2;
+      return `poly:${a}:${b}:${c}`;
+    }
+    if (p.typ === 'konjugatTal') return p.a * p.b;
+    if (p.typ === 'kvadrat') return p.tal * p.tal;
+    for (let x = -30; x <= 30; x++) {
+      for (let y = -30; y <= 30; y++) {
+        const passar = p.typ === 'summa' ? x + y === p.s && x * y === p.p : x - y === p.d && x * y === p.p;
+        if (passar) return x * x + y * y;
+      }
+    }
+    throw new Error('hittade inga x och y');
+  },
+
+  'xyz-kvadrering-ekvation'(p) {
+    if (p.typ === 'skillnad') return solveByScan((x) => (x + p.a) ** 2 - x * x, () => p.c);
+    if (p.typ === 'likaKvadrater') return solveByScan((x) => (x + p.a) ** 2, (x) => (x - p.b) ** 2);
+    const svar = new Set();
+    for (let x = -60; x <= 60; x++) {
+      const y = p.S - x;
+      if (x * x - y * y === p.P) svar.add(x - y);
+    }
+    if (svar.size !== 1) throw new Error('x − y är inte entydigt');
+    return [...svar][0];
   },
 
   'xyz-potenser'(p, niva) {
