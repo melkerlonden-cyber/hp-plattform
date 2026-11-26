@@ -29,8 +29,37 @@ function kvaFromSamples(pairs, eps = 1e-9) {
   return gt ? 'A' : lt ? 'B' : 'C';
 }
 
+/** Söker det heltal x i [-500, 500] som uppfyller ekvationen (vl(x) = hl(x)). */
+function solveByScan(vl, hl) {
+  const hits = [];
+  for (let x = -500; x <= 500; x++) if (Math.abs(vl(x) - hl(x)) < 1e-9) hits.push(x);
+  if (hits.length !== 1) throw new Error(`ekvationen har ${hits.length} heltalslösningar i sökintervallet`);
+  return hits[0];
+}
+
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
+
+  'xyz-brak-addsub'(p) {
+    return p.termer.reduce((acc, t) => acc + (t.s * t.n) / t.d, 0);
+  },
+
+  'xyz-brak-multdiv'(p) {
+    if (p.op === 'mul') return (p.a / p.b) * (p.c / p.d);
+    if (p.op === 'div') return p.a / p.b / (p.c / p.d);
+    if (p.op === 'text') return p.N / (p.c / p.d);
+    if (p.op === 'dubbel') return (1 / p.p + 1 / p.q) / (1 / p.r);
+  },
+
+  'xyz-ekvation-linjar'(p) {
+    if (p.typ === 'axb') return solveByScan((x) => p.a * x + p.b, () => p.c);
+    return solveByScan((x) => x / p.a + p.b, () => p.c);
+  },
+
+  'xyz-ekvation-parentes'(p) {
+    if (p.typ === 'parentes') return solveByScan((x) => p.a * (x + p.b), (x) => p.c * x + p.d);
+    return solveByScan((x) => (x + p.a) / p.b, (x) => (x - p.c) / p.d);
+  },
 
   // ---------------- XYZ ----------------
 
