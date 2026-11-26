@@ -217,6 +217,66 @@ module.exports = {
     return `linje:${k}:${new F(y1).sub(k.mul(x1))}`;
   },
 
+  'xyz-olikheter'(p) {
+    const cmp = { '<': (a, b) => a < b, '>': (a, b) => a > b, '≤': (a, b) => a <= b, '≥': (a, b) => a >= b };
+    if (p.typ === 'antal') {
+      let antal = 0;
+      for (let x = -200; x <= 200; x++) if (cmp[p.op1](p.p, p.a * x + p.b) && cmp[p.op2](p.a * x + p.b, p.q)) antal++;
+      return antal;
+    }
+    // Pröva x i steg om 0,25 och läs av lösningsmängden.
+    const ok = (x) => cmp[p.op](p.a * x + p.b, p.c);
+    const xs = [];
+    for (let i = -400; i <= 400; i++) xs.push(i / 4);
+    const vansterOk = ok(xs[0]);
+    if (vansterOk === ok(xs[xs.length - 1])) throw new Error('lösningsmängden är inte en halvlinje');
+    const idx = xs.findIndex((x) => ok(x) !== vansterOk); // första x med annat utfall
+    // Gränsen ligger mellan xs[idx - 1] och xs[idx]; den av dem som är ett heltal är gränsvärdet.
+    const grans = Number.isInteger(xs[idx - 1]) ? xs[idx - 1] : xs[idx];
+    if (!Number.isInteger(grans)) throw new Error('gränsen är inte ett heltal');
+    const inkl = ok(grans);
+    const op = vansterOk ? (inkl ? '≤' : '<') : inkl ? '≥' : '>';
+    return `olik:${op}:${grans}`;
+  },
+
+  'xyz-sannolikhet-kulor'(p) {
+    // Lista kulorna och räkna upp alla dragningar.
+    const kulor = [...Array(p.r).fill('r'), ...Array(p.b).fill('b'), ...Array(p.g).fill('g')];
+    const T = kulor.length;
+    if (p.typ === 'en') return kulor.filter((k) => k === 'r').length / T;
+    let gynn = 0, alla = 0;
+    for (let i = 0; i < T; i++) {
+      for (let j = 0; j < T; j++) {
+        if (p.typ !== 'tvaMed' && i === j) continue;
+        alla++;
+        const roda = (kulor[i] === 'r') + (kulor[j] === 'r');
+        if (p.typ === 'minstEn' ? roda >= 1 : roda === 2) gynn++;
+      }
+    }
+    return gynn / alla;
+  },
+
+  'xyz-sannolikhet-tarning'(p) {
+    if (['minst', 'hogst', 'jamnt', 'primtal'].includes(p.typ)) {
+      const arPrimtal = (x) => x > 1 && [...Array(x).keys()].slice(2).every((d) => x % d !== 0);
+      const villkor = { minst: (x) => x >= p.k, hogst: (x) => x <= p.k, jamnt: (x) => x % 2 === 0, primtal: arPrimtal }[p.typ];
+      return [1, 2, 3, 4, 5, 6].filter(villkor).length / 6;
+    }
+    if (p.typ === 'summa' || p.typ === 'summaMinst') {
+      let g = 0;
+      for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (p.typ === 'summa' ? a + b === p.s : a + b >= p.s) g++;
+      return g / 36;
+    }
+    let g = 0;
+    const N = 2 ** p.n;
+    for (let m = 0; m < N; m++) {
+      let kronor = 0;
+      for (let i = 0; i < p.n; i++) kronor += (m >> i) & 1;
+      if (p.typ === 'minstEnKrona' ? kronor >= 1 : kronor === p.k) g++;
+    }
+    return g / N;
+  },
+
   'xyz-potenser'(p, niva) {
     if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
     if (niva === 2) {
