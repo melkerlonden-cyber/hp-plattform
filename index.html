@@ -13,6 +13,7 @@
       <a class="brand" href="#" data-goto="start">HP-träning</a>
       <nav class="nav" aria-label="Huvudmeny">
         <button type="button" class="nav-btn" data-goto="start">Träna</button>
+        <button type="button" class="nav-btn" data-goto="prov-start">Prov</button>
         <button type="button" class="nav-btn" data-goto="statistik">Statistik</button>
       </nav>
     </div>
@@ -62,6 +63,44 @@
         <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
         <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> för att svara, <kbd>Enter</kbd> för nästa.</p>
       </div>
+    </section>
+
+    <!-- ============ Provläge: välj pass ============ -->
+    <section data-view="prov-start" hidden>
+      <h1>Provläge</h1>
+      <p class="lead">Gör ett provpass på tid, som på högskoleprovet. Du får inget facit förrän du lämnar in eller tiden tar slut.</p>
+      <div id="prov-pagaende"></div>
+      <div id="prov-pass"></div>
+    </section>
+
+    <!-- ============ Provläge: pågående prov ============ -->
+    <section data-view="prov" hidden>
+      <div class="prov-bar">
+        <span class="prov-nr" id="prov-nr"></span>
+        <span class="prov-tid" id="prov-tid" role="timer" aria-live="off"></span>
+        <button type="button" class="btn btn-small" id="prov-till-oversikt">Översikt</button>
+      </div>
+
+      <article class="card task" id="prov-uppgift">
+        <div class="tags" id="prov-meta"></div>
+        <div class="task-body" id="prov-text"></div>
+        <ol class="alternativ" id="prov-alternativ"></ol>
+      </article>
+
+      <div class="prov-nav">
+        <button type="button" class="btn" id="prov-forra">← Föregående</button>
+        <button type="button" class="btn" id="prov-markera" aria-pressed="false">⚑ Markera</button>
+        <button type="button" class="btn btn-primary" id="prov-nasta">Nästa →</button>
+      </div>
+
+      <div class="card" id="prov-oversikt"></div>
+      <div class="card bekrafta" id="prov-bekrafta" hidden></div>
+      <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> för att svara, <kbd>←</kbd> <kbd>→</kbd> för att bläddra, <kbd>M</kbd> för att markera.</p>
+    </section>
+
+    <!-- ============ Provläge: resultat ============ -->
+    <section data-view="prov-resultat" hidden>
+      <div id="prov-resultat-innehall"></div>
     </section>
 
     <!-- ============ Statistik ============ -->
@@ -124,5 +163,6 @@
   <!-- Gränssnitt (bara i webbläsaren) -->
   <script src="js/progress.js" data-ui></script>
   <script src="js/app.js" data-ui></script>
+  <script src="js/prov.js" data-ui></script>
 </body>
 </html>

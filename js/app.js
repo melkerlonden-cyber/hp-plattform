@@ -49,14 +49,21 @@
     state.view = view;
     for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== view;
     for (const b of document.querySelectorAll('.nav-btn')) {
-      const aktiv = b.dataset.goto === view || (view === 'traning' && b.dataset.goto === 'start');
+      const aktiv =
+        b.dataset.goto === view ||
+        (view === 'traning' && b.dataset.goto === 'start') ||
+        (view.startsWith('prov') && b.dataset.goto === 'prov-start');
       if (aktiv) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
     }
     if (view === 'start') renderSetup();
     if (view === 'statistik') renderStats();
+    if (vyer[view]) vyer[view]();
     window.scrollTo(0, 0);
   }
+
+  /** Andra moduler (t.ex. provläget) registrerar egna vyer här. */
+  const vyer = {};
 
   // ---------- Välj träning ----------
   function chipGroup(container, options, current, onPick) {
@@ -133,6 +140,31 @@
   }
 
   // ---------- Uppgift ----------
+
+  /** Frågan som HTML (fråga + figur för XYZ, info + figur + kvantiteter för KVA). */
+  function uppgiftHtml(t) {
+    if (t.delprov === 'KVA') {
+      return `
+        ${t.info ? `<p class="kva-info">${t.info}</p>` : ''}
+        ${t.figur}
+        <div class="kva-grid">
+          <div class="kva-cell"><div class="kva-label">Kvantitet I</div><div class="kva-value">${t.kvantitetI}</div></div>
+          <div class="kva-cell"><div class="kva-label">Kvantitet II</div><div class="kva-value">${t.kvantitetII}</div></div>
+        </div>`;
+    }
+    return `<p class="fraga">${t.fraga}</p>${t.figur}`;
+  }
+
+  /** Svarsalternativen som <li>-knappar. klass(i) kan ge extra klasser per alternativ. */
+  function alternativHtml(t, klass = () => '') {
+    return t.alternativ
+      .map(
+        (a, i) => `<li><button type="button" class="alt ${klass(i)}" data-i="${i}">
+          <span class="alt-letter">${BOKSTAV[i]}</span><span class="alt-text">${a.html}</span></button></li>`
+      )
+      .join('');
+  }
+
   function nextTask() {
     const varianter = HP.findVariants(filterArgs());
     if (!varianter.length) return show('start');
@@ -160,25 +192,10 @@
       .map((s) => `<span class="tag">${s}</span>`)
       .join('');
 
-    if (t.delprov === 'KVA') {
-      $('#uppgift-text').innerHTML = `
-        ${t.info ? `<p class="kva-info">${t.info}</p>` : ''}
-        ${t.figur}
-        <div class="kva-grid">
-          <div class="kva-cell"><div class="kva-label">Kvantitet I</div><div class="kva-value">${t.kvantitetI}</div></div>
-          <div class="kva-cell"><div class="kva-label">Kvantitet II</div><div class="kva-value">${t.kvantitetII}</div></div>
-        </div>`;
-    } else {
-      $('#uppgift-text').innerHTML = `<p class="fraga">${t.fraga}</p>${t.figur}`;
-    }
+    $('#uppgift-text').innerHTML = uppgiftHtml(t);
 
     const ol = $('#uppgift-alternativ');
-    ol.innerHTML = t.alternativ
-      .map(
-        (a, i) => `<li><button type="button" class="alt" data-i="${i}">
-          <span class="alt-letter">${BOKSTAV[i]}</span><span class="alt-text">${a.html}</span></button></li>`
-      )
-      .join('');
+    ol.innerHTML = alternativHtml(t);
     for (const b of ol.querySelectorAll('.alt')) b.addEventListener('click', () => answer(Number(b.dataset.i)));
 
     $('#uppgift-feedback').hidden = true;
@@ -229,8 +246,10 @@
   function renderStats() {
     const s = HP.progress.stats();
     const el = $('#statistik-innehall');
+    // Provhistoriken ritas av provmodulen (js/prov.js) och visas skild från träningen.
+    const provHtml = HP.provStatistikHtml ? HP.provStatistikHtml() : '';
     if (!s.totalt.antal) {
-      el.innerHTML = `<div class="card empty">Inga uppgifter gjorda än.<br><br>
+      el.innerHTML = `${provHtml}<h2 class="sektion">Träning</h2><div class="card empty">Inga träningsuppgifter gjorda än.<br><br>
         <button type="button" class="btn btn-primary" data-goto="start">Börja träna</button></div>`;
       return;
     }
@@ -277,7 +296,8 @@
 
     const snittTid = s.totalt.antal ? Math.round(s.totalt.tidMs / s.totalt.antal / 1000) : 0;
 
-    el.innerHTML = `
+    el.innerHTML = `${provHtml}
+      <h2 class="sektion">Träning</h2>
       <div class="stat-grid">
         <div class="stat"><div class="stat-value">${s.totalt.antal}</div><div class="stat-label">uppgifter</div></div>
         <div class="stat"><div class="stat-value">${pct(s.totalt.andel)}</div><div class="stat-label">rätt totalt</div></div>
@@ -291,7 +311,7 @@
         <div class="historik">${histHtml}</div>
         <p class="legend">Stapelhöjd = antal uppgifter<i style="background:var(--accent)"></i>rätt<i style="background:var(--surface-2)"></i>fel</p>
       </div>
-      <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" id="nollstall">Nollställ all statistik</button></p>`;
+      <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" id="nollstall">Nollställ träningsstatistik</button></p>`;
 
     for (const b of el.querySelectorAll('[data-trana]')) {
       b.addEventListener('click', () => {
@@ -302,7 +322,7 @@
       });
     }
     $('#nollstall').addEventListener('click', () => {
-      if (window.confirm('Vill du radera all statistik? Det går inte att ångra.')) {
+      if (window.confirm('Vill du radera all träningsstatistik? Provhistoriken påverkas inte. Det går inte att ångra.')) {
         HP.progress.reset();
         renderStats();
       }
@@ -332,6 +352,19 @@
       nextTask();
     }
   });
+
+  HP.app = {
+    show,
+    vyer,
+    uppgiftHtml,
+    alternativHtml,
+    BOKSTAV,
+    NIVA_NAMN,
+    pct,
+    get view() {
+      return state.view;
+    },
+  };
 
   show('start');
 })();

@@ -192,6 +192,16 @@ h3 {
   transform: translateY(1px);
 }
 
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dag-etikett {
+  text-align: center;
+  line-height: 1.25;
+}
+
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -588,6 +598,359 @@ sup {
 .figur text.tick {
   fill: var(--muted);
   font-size: 11px;
+}
+
+/* ---------- Provläge ---------- */
+h2.sektion {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 1.4rem 0 0.6rem;
+}
+
+.knapprad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.knapprad.center {
+  justify-content: center;
+}
+
+.notis {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.pass-kort {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.pass-kort h2 {
+  margin-bottom: 0.25rem;
+}
+
+.pass-kort .hint {
+  margin-top: 0;
+}
+
+.pass-kort.inaktiv {
+  opacity: 0.6;
+}
+
+.pass-fakta {
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+}
+
+.pass-kort.anpassat {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.falt-rad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.falt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.falt.inaktiv {
+  opacity: 0.45;
+}
+
+.falt input {
+  font: inherit;
+  font-size: 1rem;
+  width: 4.6rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.prov-bar {
+  position: sticky;
+  top: 3.1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--bg);
+  padding: 0.5rem 0;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.prov-nr {
+  font-size: 0.9rem;
+  color: var(--muted);
+  min-width: 7.5rem;
+}
+
+.prov-tid {
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.prov-tid.varning {
+  color: var(--warn);
+}
+
+.prov-tid.kritisk {
+  color: var(--bad);
+}
+
+.prov-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.prov-nav .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#prov-markera[aria-pressed='true'] {
+  border-color: var(--warn);
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.alt.vald {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.alt.vald .alt-letter {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.ov-grupp {
+  margin: 0.6rem 0;
+}
+
+.ov-rubrik {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.ov-ruta {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  height: 2.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  position: relative;
+}
+
+.ov-ruta.besvarad {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.ov-ruta.markerad::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+.ov-ruta.aktuell {
+  outline: 2.5px solid var(--text);
+  outline-offset: 1px;
+}
+
+.lg {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+  border: 1.5px solid var(--border);
+  vertical-align: -2px;
+  margin: 0 0.25rem 0 0.6rem;
+}
+
+.lg.besvarad {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.lg.markerad {
+  border-radius: 50%;
+  background: var(--warn);
+  border-color: var(--warn);
+}
+
+.bekrafta {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.genomgang {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 0.4rem;
+  background: var(--surface);
+}
+
+.genomgang summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.genomgang summary::-webkit-details-marker {
+  display: none;
+}
+
+.g-nr {
+  font-weight: 700;
+  min-width: 1.6rem;
+}
+
+.g-ikon {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex: none;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.genomgang.ratt .g-ikon {
+  background: var(--ok);
+  color: var(--surface);
+}
+
+.genomgang.fel .g-ikon {
+  background: var(--bad);
+  color: var(--surface);
+}
+
+.g-text {
+  flex: 1;
+  color: var(--muted);
+}
+
+.g-tid {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.g-flagga {
+  color: var(--warn);
+}
+
+.g-innehall {
+  padding: 0.2rem 0.9rem 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.g-svar {
+  margin: 0.8rem 0 0.3rem;
+}
+
+.badge.lang {
+  color: var(--warn);
+  background: var(--warn-soft);
+  margin-left: 0;
+}
+
+.prov-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.prov-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.prov-lista li > span:first-child {
+  flex: 1;
+}
+
+.prov-lista li:last-child {
+  border-bottom: 0;
+}
+
+.prov-poang {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prov-poang small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .pass-kort {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .prov-nav .btn {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .g-text {
+    font-size: 0.82rem;
+  }
 }
 
 /* ---------- Statistik ---------- */

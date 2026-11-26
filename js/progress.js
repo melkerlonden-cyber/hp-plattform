@@ -39,6 +39,64 @@
     return { antal: 0, ratt: 0, tidMs: 0, get andel() { return this.antal ? this.ratt / this.antal : 0; } };
   }
 
+  // ---------- Provhistorik (skild från träningen) ----------
+  const PROV_KEY = 'hp-plattform:prov:v1';
+  const PAGAENDE_KEY = 'hp-plattform:prov-pagaende';
+  let provMinne = null;
+
+  function loadProv() {
+    try {
+      const d = JSON.parse(root.localStorage.getItem(PROV_KEY));
+      if (d && d.version === 1 && Array.isArray(d.prov)) return d;
+    } catch (e) {
+      /* faller tillbaka nedan */
+    }
+    return provMinne || { version: 1, prov: [] };
+  }
+
+  function saveProv(d) {
+    provMinne = d;
+    try {
+      root.localStorage.setItem(PROV_KEY, JSON.stringify(d));
+    } catch (e) {
+      console.warn('Kunde inte spara provresultat:', e);
+    }
+  }
+
+  HP.provHistorik = {
+    /** Sparar ett inlämnat prov. */
+    spara(resultat) {
+      const d = loadProv();
+      d.prov.push(resultat);
+      saveProv(d);
+    },
+    alla() {
+      return loadProv().prov;
+    },
+    hamta(id) {
+      return loadProv().prov.find((p) => p.id === id);
+    },
+    radera() {
+      saveProv({ version: 1, prov: [] });
+    },
+    // Ett pågående prov sparas så att det överlever en omladdning av sidan.
+    sparaPagaende(state) {
+      try {
+        if (state) root.localStorage.setItem(PAGAENDE_KEY, JSON.stringify(state));
+        else root.localStorage.removeItem(PAGAENDE_KEY);
+      } catch (e) {
+        /* ignoreras */
+      }
+    },
+    hamtaPagaende() {
+      try {
+        return JSON.parse(root.localStorage.getItem(PAGAENDE_KEY));
+      } catch (e) {
+        return null;
+      }
+    },
+  };
+
   HP.progress = {
     record(task, ratt, tidMs) {
       const d = load();
