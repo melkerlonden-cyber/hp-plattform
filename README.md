@@ -14,7 +14,12 @@ node test/run-tests.js -n 200       # färre körningar
 Testet kontrollerar för varje körning att facit stämmer (oberoende omräkning i
 `test/checkers.js`), att alternativen är unika, att rätt svar finns med, att
 inga NaN/Infinity/orimliga tal förekommer och att samma seed ger samma uppgift.
-För KVA kontrolleras också att alla fyra svar A–D förekommer.
+För KVA kontrolleras också att alla fyra svar A–D förekommer och att ett
+"Svar: …" i lösningen stämmer med facit.
+
+Figurer kontrolleras åt båda hållen: varje tal i en figuretikett måste finnas
+i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
+(cm, °) måste synas i figuren. Geometriuppgifter måste ha en figur.
 
 ## Lägga till en mall
 
@@ -26,7 +31,7 @@ För KVA kontrolleras också att alla fyra svar A–D förekommer.
 
 ## Struktur
 
-- `js/core/` – slump, bråk, formatering, register, motor
+- `js/core/` – slump, bråk, formatering, SVG-figurer, register, motor
 - `js/templates/` – uppgiftsmallar (XYZ, KVA …)
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

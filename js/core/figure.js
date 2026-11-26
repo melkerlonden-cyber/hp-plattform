@@ -245,8 +245,8 @@
   /** Koordinatsystem med rutnät och linjer genom givna punkter. */
   function koordinatsystem(o) {
     const { xmin, xmax, ymin, ymax } = o;
-    const w = W, h = 250;
-    const pad = 22;
+    const w = W, h = 300;
+    const pad = 16;
     const s = Math.min((w - 2 * pad) / (xmax - xmin), (h - 2 * pad) / (ymax - ymin));
     const ox = (w - s * (xmax - xmin)) / 2, oy = (h - s * (ymax - ymin)) / 2;
     const T = (p) => [ox + (p[0] - xmin) * s, oy + (ymax - p[1]) * s];
@@ -258,7 +258,6 @@
     body += text(add(T([0, ymax]), [9, 6]), 'y', { cls: 'tick' });
     for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % (o.steg || 1) === 0) body += text(add(T([x, 0]), [0, 10]), String(x).replace('-', '−'), { cls: 'tick', size: 10 });
     for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % (o.steg || 1) === 0) body += text(add(T([0, y]), [-8, 0]), String(y).replace('-', '−'), { cls: 'tick', anchor: 'end', size: 10 });
-    body += text(add(T([0, 0]), [-7, 9]), '0', { cls: 'tick', anchor: 'end', size: 10 });
     for (const l of o.linjer || []) {
       // Förläng linjen genom punkterna till rutans kanter.
       const [x1, y1] = l.p1, [x2, y2] = l.p2;
