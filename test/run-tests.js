@@ -191,8 +191,33 @@ function checkDiagram(task) {
   return errs;
 }
 
-function checkTask(t, task) {
-  const errs = [...checkFigure(t, task), ...checkDiagram(task)];
+/**
+ * NOG: antaganden om heltal måste stå i texten. Säger texten inte "heltal"
+ * (och mallen inte heller anger ett självklart sammanhang som "antal personer")
+ * räknas facit om med decimaltal – det måste bli samma svar.
+ */
+const DECIMAL_KORNINGAR = 60;
+function checkNogAntaganden(t, task, korning) {
+  if (task.delprov !== 'NOG') return [];
+  const text = [task.fraga, task.info].join(' ').replace(/<[^>]+>/g, ' ');
+  if (/heltal/i.test(text)) return [];
+  if (t.heltalAvSammanhang) {
+    return text.includes(t.heltalAvSammanhang) ? [] : [`mallen hänvisar till sammanhanget "${t.heltalAvSammanhang}", men det står inte i texten`];
+  }
+  if (korning >= DECIMAL_KORNINGAR) return [];
+  const dec = checkers._nogDecimal[t.id];
+  if (!dec) return ['texten säger inte heltal, men det finns ingen decimalkontroll för mallen'];
+  let svar;
+  try {
+    svar = dec(task.params);
+  } catch (e) {
+    return ['decimalkontrollen kraschade: ' + e.message];
+  }
+  return svar === task.rattKey ? [] : [`facit ${task.rattKey} förutsätter heltal (med decimaltal blir svaret ${svar}), men texten säger inte att värdena är heltal`];
+}
+
+function checkTask(t, task, korning = 0) {
+  const errs = [...checkFigure(t, task), ...checkDiagram(task), ...checkNogAntaganden(t, task, korning)];
   const alt = task.alternativ;
 
   const vantatAntal = task.delprov === 'NOG' ? 5 : 4;
@@ -282,7 +307,7 @@ for (const t of HP.templates) {
         fails.push({ seed, errs: ['kraschade: ' + e.message] });
         continue;
       }
-      const errs = checkTask(t, task);
+      const errs = checkTask(t, task, i);
       // Samma seed ska ge samma uppgift
       if (i < 20) {
         const again = HP.generateTask(t, { niva, seed });

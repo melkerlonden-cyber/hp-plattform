@@ -217,9 +217,28 @@ function predikat(tabell) {
   };
 }
 
+/**
+ * NOG med decimaltal: samma påståenden, men de okända får vara decimaltal
+ * (steg 0,25–2,5 i stället för heltal). Används när uppgiftstexten inte
+ * uttryckligen säger att värdena är heltal – då måste facit stämma även här.
+ */
+const NOG_DECIMAL = {
+  'nog-alder': () => nogFacitMed('alder-dec', () => rutnat(intervall(0.25, 120, 0.25), intervall(0.5, 120, 0.5), (a, b) => ({ a, b })).filter((v) => v.a > v.b), NOG_PRED.alder, (v) => v.a),
+  'nog-pris': () => nogFacitMed('pris-dec', () => rutnat(intervall(0.5, 150, 0.5), intervall(0.5, 150, 0.5), (k, b) => ({ k, b })), NOG_PRED.pris, (v) => v.b),
+  'nog-ekvationssystem': () => nogFacitMed('ekv-dec', () => rutnat(intervall(-60, 60, 0.5), intervall(-60, 60, 0.5), (x, y) => ({ x, y })), NOG_PRED.ekv, (v) => v.x),
+  'nog-procent': () => nogFacitMed('procent-dec', () => rutnat(intervall(5, 1500, 5), intervall(0.5, 100, 0.5), (P, r) => ({ P, r })), NOG_PRED.procent, (v) => v.P * (100 + v.r)),
+  'nog-geometri': () => nogFacitMed('geometri-dec', () => rutnat(intervall(0.5, 60, 0.5), intervall(0.5, 60, 0.5), (x, y) => ({ x, y })), NOG_PRED.geometri, (v) => v.x * v.y),
+  'nog-hastighet': () => nogFacitMed('hastighet-dec', () => rutnat(intervall(2.5, 600, 2.5), intervall(0.5, 150, 0.5), (s, v) => ({ s, v })), NOG_PRED.hastighet, (v) => (v.s * 60) / v.v),
+};
+
+function nogFacitMed(domanNamn, skapa, tabell, mal) {
+  return (p) => nogFacit(doman(domanNamn, skapa), p, predikat(tabell), mal);
+}
+
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
   _nogFacit: nogFacit,
+  _nogDecimal: Object.fromEntries(Object.entries(NOG_DECIMAL).map(([id, f]) => [id, f()])),
 
   // ---------------- DTK (räknas om från diagrammets data) ----------------
 

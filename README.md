@@ -21,6 +21,11 @@ NOG-facit avgörs oberoende genom uppräkning: alla tillåtna värden på de ok�
 prövas, och för (1), (2) och (1)+(2) kontrolleras om frågan får ett entydigt
 svar. Alla fem svar (A–E) måste förekomma med minst 10 % var.
 
+Antaganden om heltal måste stå i uppgiftstexten ("n är ett positivt heltal",
+"heltal mellan 0 och 30") eller följa av ett sammanhang som mallen anger
+(`heltalAvSammanhang`, t.ex. "antal personer") och som står i texten. Annars
+räknar testet om facit med decimaltal – och det måste bli samma svar.
+
 DTK-diagram kontrolleras mot datan: testet räknar tillbaka från SVG-geometrin
 (stapelhöjder, punkters läge, sektorvinklar) samt tabellceller, kartsträckor,
 skalstreck och etiketter, och facit räknas om direkt från datan.
