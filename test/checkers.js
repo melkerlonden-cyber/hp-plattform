@@ -186,6 +186,37 @@ module.exports = {
     }
   },
 
+  'xyz-funktion-linjar'(p) {
+    if (p.typ === 'berakna') return p.k * p.a + p.m;
+    if (p.typ === 'losa') return solveByScan((x) => p.k * x + p.m, () => p.c);
+    // Bestäm linjen ur de två punkterna och räkna ut f(c).
+    const k = (p.fb - p.fa) / (p.b - p.a);
+    return p.fa + k * (p.c - p.a);
+  },
+
+  'xyz-rata-linjen'(p) {
+    const F = globalThis.HP.Frac;
+    if (p.typ === 'lutning') return (p.y2 - p.y1) / (p.x2 - p.x1);
+    if (p.typ === 'ekvation') {
+      const k = new F(p.y2 - p.y1, p.x2 - p.x1);
+      const m = new F(p.y1).sub(k.mul(p.x1));
+      // Kontrollera att även den andra punkten ligger på linjen.
+      if (!k.mul(p.x2).add(m).equals(p.y2)) throw new Error('punkten ligger inte på linjen');
+      return `linje:${k}:${m}`;
+    }
+    if (p.typ === 'tvaLinjer') return solveByScan((x) => p.k1 * x + p.m1, (x) => p.k2 * x + p.m2);
+    if (p.typ === 'xAxel') return solveByScan((x) => p.k * x + p.m, () => 0);
+  },
+
+  'xyz-funktion-graf'(p) {
+    const F = globalThis.HP.Frac;
+    const [x1, y1] = p.p1, [x2, y2] = p.p2;
+    const k = new F(y2 - y1, x2 - x1);
+    if (p.typ === 'avlasa') return y1 + ((p.a - x1) * (y2 - y1)) / (x2 - x1);
+    if (p.typ === 'lutning') return k;
+    return `linje:${k}:${new F(y1).sub(k.mul(x1))}`;
+  },
+
   'xyz-potenser'(p, niva) {
     if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
     if (niva === 2) {

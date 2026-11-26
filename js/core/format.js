@@ -74,5 +74,37 @@
     return x < 0 ? `(${num(x)})` : num(x);
   }
 
-  HP.fmt = { MINUS, num, frac, fracRaw, fracHtml, pow, signed, linear, paren };
+  /** Räta linjens ekvation y = kx + m, där k och m kan vara bråk. */
+  function linje(k, m) {
+    const F = HP.Frac;
+    k = F.from(k);
+    m = F.from(m);
+    const absF = (f) => new F(Math.abs(f.n), f.d);
+    let s = '';
+    if (k.n !== 0) {
+      const a = absF(k);
+      s += (k.n < 0 ? MINUS : '') + (a.n === 1 && a.d === 1 ? '' : frac(a)) + 'x';
+    }
+    if (k.n === 0) s += frac(m);
+    else if (m.n !== 0) s += (m.n < 0 ? ` ${MINUS} ` : ' + ') + frac(absF(m));
+    return 'y = ' + s;
+  }
+
+  /** Polynom a·x² + b·x + c (heltal) som HTML, t.ex. "x² − 6x + 9". */
+  function poly(a, b, c, v = 'x') {
+    const termer = [];
+    if (a) termer.push([a, v + '²']);
+    if (b) termer.push([b, v]);
+    if (c || !termer.length) termer.push([c, '']);
+    return termer
+      .map(([k, t], i) => {
+        const abs = Math.abs(k);
+        const coef = abs === 1 && t ? '' : num(abs);
+        const tecken = k < 0 ? (i === 0 ? MINUS : ` ${MINUS} `) : i === 0 ? '' : ' + ';
+        return tecken + coef + t;
+      })
+      .join('');
+  }
+
+  HP.fmt = { MINUS, num, frac, fracRaw, fracHtml, pow, signed, linear, paren, linje, poly };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -16,12 +16,18 @@
     procent: 'Procent',
     brak: 'Bråk',
     ekvationer: 'Ekvationer',
-    algebra: 'Algebra',
+    olikheter: 'Olikheter',
+    algebra: 'Algebra och kvadreringsregler',
     potenser: 'Potenser',
+    funktioner: 'Funktioner och grafer',
     geometri: 'Geometri',
     statistik: 'Medelvärde och statistik',
     sannolikhet: 'Sannolikhet',
-    funktioner: 'Funktioner',
+    kombinatorik: 'Kombinatorik',
+    hastighet: 'Hastighet, sträcka och tid',
+    blandningar: 'Blandningar',
+    pris: 'Pris och rabatt',
+    proportionalitet: 'Proportionalitet',
   };
 
   HP.templates = [];
