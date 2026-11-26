@@ -18,6 +18,7 @@
       const c = 180 - a - b;
       return {
         fraga: `I en triangel är två av vinklarna ${a}° och ${b}°. Hur stor är den tredje vinkeln?`,
+        figur: { typ: 'triangel', vinklar: [a, b], vinkelEtiketter: { vanster: `${a}°`, hoger: `${b}°`, topp: '?' } },
         ratt: c,
         enhet: '°',
         min: 1,
@@ -34,6 +35,7 @@
     const u = rng.int(3, 33) * 5;
     return {
       fraga: `Två vinklar är sidovinklar (de ligger bredvid varandra längs en rät linje). Den ena vinkeln är ${u}°. Hur stor är den andra?`,
+      figur: { typ: 'sidovinklar', hogerVarde: u, hoger: `${u}°`, vanster: '?' },
       ratt: 180 - u,
       enhet: '°',
       min: 1,
@@ -55,6 +57,7 @@
       const b = (180 - t) / 2;
       return {
         fraga: `En likbent triangel har toppvinkeln ${t}°. Hur stor är var och en av basvinklarna?`,
+        figur: { typ: 'triangel', vinklar: [b, b], lika: true, vinkelEtiketter: { vanster: '?', hoger: '?', topp: `${t}°` } },
         ratt: b,
         enhet: '°',
         min: 1,
@@ -73,6 +76,7 @@
       const b = rng.int(10, 85);
       return {
         fraga: `En likbent triangel har basvinklarna ${b}°. Hur stor är toppvinkeln?`,
+        figur: { typ: 'triangel', vinklar: [b, b], lika: true, vinkelEtiketter: { vanster: `${b}°`, hoger: `${b}°`, topp: '?' } },
         ratt: 180 - 2 * b,
         enhet: '°',
         min: 1,
@@ -91,6 +95,7 @@
     const v = ((k - 2) * 180) / k;
     return {
       fraga: `Hur stor är varje vinkel i en regelbunden ${namn}?`,
+      figur: { typ: 'polygon', n: k, etikett: '?' },
       ratt: v,
       enhet: '°',
       maxDecimaler: 0,
@@ -117,6 +122,7 @@
       } while (v1 < 15 || v1 > 165 || Math.abs(s) > 60);
       return {
         fraga: `Två sidovinklar är (${lin(p, q)})° och (${lin(r, s)})°. Vad är x?`,
+        figur: { typ: 'sidovinklar', hogerVarde: v1, hoger: `(${lin(p, q)})°`, vanster: `(${lin(r, s)})°` },
         ratt: x,
         maxDecimaler: 0,
         min: 1,
@@ -144,6 +150,7 @@
     } while (v < 15 || v > 165 || Math.abs(s) > 80 || v === x || v === 180 - v);
     return {
       fraga: `Två vertikalvinklar är (${lin(p, q)})° och (${lin(r, s)})°. Hur stor är var och en av vinklarna?`,
+      figur: { typ: 'vertikalvinklar', varde: v, hoger: `(${lin(p, q)})°`, vanster: `(${lin(r, s)})°` },
       ratt: v,
       enhet: '°',
       maxDecimaler: 0,

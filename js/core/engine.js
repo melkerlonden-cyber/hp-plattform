@@ -176,6 +176,7 @@
       niva,
       seed,
       ...built,
+      figur: raw.figur ? HP.figur.render(raw.figur) : '',
       losning: raw.losning || [],
       params: raw.params || {},
     };

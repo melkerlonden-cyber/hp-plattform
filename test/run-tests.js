@@ -61,8 +61,42 @@ function textsOf(task) {
   ].filter((t) => t !== undefined);
 }
 
-function checkTask(t, task) {
+/**
+ * Figurkontroll åt båda hållen:
+ *  - varje tal i en figuretikett måste finnas i uppgiftstexten
+ *    (figuren får inte visa värden som inte är givna, t.ex. svaret)
+ *  - varje mått i frågan/infon (tal följt av cm eller °) måste finnas i figuren
+ */
+function checkFigure(t, task) {
   const errs = [];
+  if (!task.figur) {
+    if (t.omrade === 'geometri') errs.push('geometriuppgift saknar figur');
+    return errs;
+  }
+  const svgs = (task.figur.match(/<svg/g) || []).length;
+  if (!svgs || svgs !== (task.figur.match(/<\/svg>/g) || []).length) errs.push('trasig SVG');
+  if (/="[^"]*(NaN|Infinity|undefined)/.test(task.figur)) errs.push('ogiltiga koordinater i figuren');
+
+  const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const strip = (s) => (s || '').replace(/<[^>]+>/g, ' ').replace(/ /g, '');
+  const tokens = (s) => s.match(/\d+(?:,\d+)?/g) || [];
+  const labels = [...task.figur.matchAll(/<text class="lbl"[^>]*>([^<]*)<\/text>/g)].map((m) => unesc(m[1]));
+  const labelTokens = new Set(labels.flatMap(tokens));
+  const allText = strip([task.fraga, task.info, task.kvantitetI, task.kvantitetII].join(' '));
+  const textTokens = new Set(tokens(allText));
+
+  for (const tok of labelTokens) {
+    if (!textTokens.has(tok)) errs.push(`figuren visar ${tok}, som inte finns i uppgiftstexten`);
+  }
+  const given = strip([task.fraga, task.info].join(' '));
+  for (const m of given.matchAll(/(\d+(?:,\d+)?)\s*π?\s*(?:cm|°)/g)) {
+    if (!labelTokens.has(m[1])) errs.push(`texten anger ${m[0].trim()}, men det syns inte i figuren`);
+  }
+  return errs;
+}
+
+function checkTask(t, task) {
+  const errs = checkFigure(t, task);
   const alt = task.alternativ;
 
   if (alt.length !== 4) errs.push(`${alt.length} alternativ i stället för 4`);

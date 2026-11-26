@@ -29,6 +29,10 @@
     const v = vand(rng, 'Rektangelns area', 'Kvadratens area', grund);
     return {
       info: `En rektangel har sidorna ${a} cm och ${b} cm. En kvadrat har samma omkrets som rektangeln.`,
+      figur: [
+        { typ: 'rektangel', b: Math.max(a, b), h: Math.min(a, b), bredd: `${Math.max(a, b)} cm`, hojd: `${Math.min(a, b)} cm`, bildtext: 'Rektangel' },
+        { typ: 'rektangel', b: 1, h: 1, kvadrat: true, bredd: '?', bildtext: 'Kvadrat' },
+      ],
       ...v,
       losning: [
         `Rektangelns area: ${a} · ${b} = ${a * b} cm²`,
@@ -51,6 +55,10 @@
     const v = vand(rng, `Arean av en cirkel med radien ${r} cm`, `Arean av en kvadrat med sidan ${s} cm`, grund);
     return {
       info: '',
+      figur: [
+        { typ: 'cirkel', radie: `${r} cm` },
+        { typ: 'rektangel', b: 1, h: 1, kvadrat: true, bredd: `${s} cm` },
+      ],
       ...v,
       losning: [
         `Cirkeln: πr² = π · ${r}² = ${r * r}π ≈ ${r * r} · 3,14 ≈ ${n(3.14 * r * r)} cm²`,
@@ -70,6 +78,7 @@
     const v = vand(rng, 'Den tredje vinkeln', `${varde}°`, grund);
     return {
       info: `I en triangel är två av vinklarna ${a}° och ${b}°.`,
+      figur: { typ: 'triangel', vinklar: [a, b], vinkelEtiketter: { vanster: `${a}°`, hoger: `${b}°`, topp: '?' } },
       ...v,
       losning: [`Vinkelsumman är 180°, så den tredje vinkeln är 180° − ${a}° − ${b}° = ${c}°.`, `Jämför ${c}° med ${varde}°.`, SLUT[v.ratt]],
       params: { variant: 'tredjeVinkel', a, b, varde, swapped: v.swapped },
@@ -89,6 +98,7 @@
     const v = vand(rng, 'Längden av den tredje sidan', `${varde} cm`, grund);
     return {
       info: `En triangel har två sidor som är ${p} cm och ${q} cm långa.`,
+      figur: { typ: 'triangel', vinklar: [rng.int(45, 75), rng.int(40, 70)], sidor: { vanster: `${p} cm`, hoger: `${q} cm`, bas: '?' } },
       ...v,
       losning: [
         'Triangelolikheten: varje sida är kortare än summan av de två andra och längre än deras skillnad.',
@@ -110,6 +120,7 @@
     const v = vand(rng, 'Rektangelns area', `${varde} cm²`, grund);
     return {
       info: `En rektangel har omkretsen ${P} cm.`,
+      figur: { typ: 'rektangel', b: 3, h: 2, bredd: '?', hojd: '?', bildtext: `Omkrets: ${P} cm` },
       ...v,
       losning: [
         `Sidorna är x och ${P / 2} − x. Arean blir störst när rektangeln är en kvadrat: ${k} · ${k} = ${max} cm².`,

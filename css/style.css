@@ -509,6 +509,87 @@ sup {
   line-height: 0;
 }
 
+/* ---------- Figurer ---------- */
+.figurer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.9rem 0;
+}
+
+.figurer:empty {
+  display: none;
+}
+
+.figur {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  color: var(--text);
+}
+
+.figurer .figur:not(:only-child) {
+  max-width: 220px;
+  flex: 1 1 160px;
+}
+
+.figur .shape {
+  fill: var(--accent-soft);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.figur .edge {
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.figur .dash {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+}
+
+.figur .mark {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.3;
+}
+
+.figur .dot {
+  fill: currentColor;
+}
+
+.figur .grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.figur .axis {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.figur .plot {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.figur text {
+  fill: currentColor;
+  font-family: var(--font);
+  font-size: 14px;
+}
+
+.figur text.tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
 /* ---------- Statistik ---------- */
 .stat-grid {
   display: grid;

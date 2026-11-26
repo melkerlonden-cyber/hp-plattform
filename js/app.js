@@ -163,12 +163,13 @@
     if (t.delprov === 'KVA') {
       $('#uppgift-text').innerHTML = `
         ${t.info ? `<p class="kva-info">${t.info}</p>` : ''}
+        ${t.figur}
         <div class="kva-grid">
           <div class="kva-cell"><div class="kva-label">Kvantitet I</div><div class="kva-value">${t.kvantitetI}</div></div>
           <div class="kva-cell"><div class="kva-label">Kvantitet II</div><div class="kva-value">${t.kvantitetII}</div></div>
         </div>`;
     } else {
-      $('#uppgift-text').innerHTML = `<p class="fraga">${t.fraga}</p>`;
+      $('#uppgift-text').innerHTML = `<p class="fraga">${t.fraga}</p>${t.figur}`;
     }
 
     const ol = $('#uppgift-alternativ');
