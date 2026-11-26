@@ -91,6 +91,31 @@
       return `<svg class="gg-figur" viewBox="0 0 300 78" role="img" aria-label="Tallinje">${body}</svg>`;
     },
 
+    /** Cirkel (pizza) delad i n lika delar där de första k är markerade. */
+    pizza(n, k, k2 = 0) {
+      const R = 60, c = 70;
+      let body = '';
+      for (let i = 0; i < n; i++) {
+        const a1 = -Math.PI / 2 + (2 * Math.PI * i) / n, a2 = a1 + (2 * Math.PI) / n;
+        const p1 = [c + R * Math.cos(a1), c + R * Math.sin(a1)], p2 = [c + R * Math.cos(a2), c + R * Math.sin(a2)];
+        const kl = i < k ? 'a' : i < k + k2 ? 'b' : '';
+        body += `<path class="gg-bit ${kl}" d="M${c},${c} L${r1(p1[0])},${r1(p1[1])} A${R},${R} 0 0 1 ${r1(p2[0])},${r1(p2[1])} Z"/>`;
+      }
+      return `<svg class="gg-figur liten" viewBox="0 0 140 140" role="img" aria-label="Pizza i bitar">${body}</svg>`;
+    },
+
+    /** Våg i jämvikt med text på varje sida (för ekvationer). */
+    vag(vanster, hoger) {
+      return `<svg class="gg-figur" viewBox="0 0 300 120" role="img" aria-label="Våg i jämvikt">
+        <polygon class="gg-fot" points="150,70 135,110 165,110"/>
+        <line class="gg-balk" x1="30" y1="70" x2="270" y2="70"/>
+        <rect class="gg-skal" x="20" y="34" width="110" height="34" rx="6"/>
+        <rect class="gg-skal" x="170" y="34" width="110" height="34" rx="6"/>
+        <text class="gg-namn" x="75" y="57">${esc(vanster)}</text>
+        <text class="gg-namn" x="225" y="57">${esc(hoger)}</text>
+      </svg>`;
+    },
+
     /** Stapelpar för att jämföra två storheter. */
     jamfor(a, b, etikettA, etikettB) {
       const max = Math.max(a, b) || 1;

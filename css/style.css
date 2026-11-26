@@ -479,6 +479,42 @@ legend {
 .gg-figur .gg-person.b { fill: var(--s1); stroke: none; }
 .gg-figur .gg-person.c { fill: var(--s2); stroke: none; }
 
+.gg-figur.liten {
+  max-width: 150px;
+}
+
+.gg-figur .gg-bit { fill: var(--surface-2); stroke: var(--surface); stroke-width: 2; }
+.gg-figur .gg-bit.a { fill: var(--s0); }
+.gg-figur .gg-bit.b { fill: var(--s1); }
+.gg-figur .gg-fot { fill: var(--muted); }
+.gg-figur .gg-balk { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.gg-figur .gg-skal { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+
+.gg-tabell {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  margin: 0.3rem 0 0.6rem;
+}
+
+.gg-tabell th,
+.gg-tabell td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+}
+
+.gg-tabell th {
+  background: var(--surface-2);
+  font-weight: 650;
+}
+
+.gg-tabell td:last-child {
+  text-align: center;
+  background: var(--accent-soft);
+  font-size: 1.05rem;
+}
+
 .gg-prickar .gg-legend {
   list-style: none;
   display: flex;

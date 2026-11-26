@@ -122,3 +122,140 @@ module.exports = {
     };
   },
 };
+
+/** NOG-facit genom uppräkning (samma metod som för NOG-mallarna). */
+const { _nogFacit: nogFacit } = require('./checkers.js');
+function nog(punkter, p1, p2, mal) {
+  return nogFacit(punkter, { k: ['a', 'b'], c: [[], []] }, (k, c, v) => (k === 'a' ? p1(v) : p2(v)), mal);
+}
+const rutnat = (xs, ys, f) => xs.flatMap((x) => ys.map((y) => f(x, y)));
+const steg = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+/** Löser en ekvation eller olikhet genom att pröva x i små steg. */
+const prova = (villkor) => {
+  const ut = [];
+  for (let i = -4000; i <= 4000; i++) if (villkor(i / 8)) ut.push(i / 8);
+  return ut;
+};
+
+Object.assign(module.exports, {
+  'nog-strategi'(d) {
+    const ab = rutnat(steg(1, 100), steg(1, 100), (a, b) => ({ a, b })).filter((v) => v.a > v.b);
+    return {
+      anna: d.bo + d.skillnad,
+      exAnna: d.exBo.map((b) => d.skillnad + b),
+      dubbelSumma: d.summa + d.summa,
+      enBulle: d.bullPris / d.bullar,
+      x: prova((x) => prova((y) => x + y === d.ekvSumma && x - y === d.ekvSkillnad).length > 0)[0],
+      k1: d.d1 / d.q,
+      k2: d.d2 / d.q,
+      svarExempel: nog(ab, (v) => v.a - v.b === d.skillnad, (v) => v.b === d.bo, (v) => v.a),
+      svarA: nog(ab, (v) => v.a === 50, (v) => v.b === 3, (v) => v.a),
+      svarBulle: nog(rutnat(steg(1, 200), steg(1, 200), (b, k) => ({ b, k })), (v) => d.bullar * v.b === d.bullPris, (v) => v.b < v.k, (v) => v.b),
+      svarEkv: nog(rutnat(steg(-60, 60), steg(-60, 60), (x, y) => ({ x, y })), (v) => v.x + v.y === d.ekvSumma, (v) => v.x - v.y === d.ekvSkillnad, (v) => v.x),
+      svarDelbar: nog(steg(1, 3000).map((n) => ({ n })), (v) => v.n % d.d1 === 0, (v) => v.n % d.d2 === 0, (v) => v.n % d.q === 0),
+    };
+  },
+
+  procent(d) {
+    const ggr = (tal, p) => tal + (tal * p) / 100; // öka tal med p procent
+    return {
+      andel: d.rabatt / 100,
+      rabattKr: (d.rabatt * d.pris) / 100,
+      nytt: ggr(d.pris, -d.rabatt),
+      betalar: 100 - d.rabatt,
+      faktor: ggr(1, -d.rabatt),
+      jackaFaktor: ggr(1, d.jackaUpp),
+      jackaNy: ggr(d.jacka, d.jackaUpp),
+      pe: d.ranta[1] - d.ranta[0],
+      rantaPct: (100 * (d.ranta[1] - d.ranta[0])) / d.ranta[0],
+      hojFaktor: ggr(1, d.hojning),
+      fore: prova((x) => Math.abs(ggr(x, d.hojning) - d.efter) < 1e-9)[0],
+      felBas: ggr(d.efter, -d.hojning),
+      upp: ggr(1, d.uppNer),
+      ner: ggr(1, -d.uppNer),
+      uppNerProdukt: ggr(ggr(1, d.uppNer), -d.uppNer),
+      uppNerTapp: 100 - 100 * ggr(ggr(1, d.uppNer), -d.uppNer),
+      t1Andel: d.t1.p / 100,
+      t1: (d.t1.av * d.t1.p) / 100,
+      t2Okning: d.t2.till - d.t2.fran,
+      t2Andel: d.t2.till / d.t2.fran - 1,
+      t2: 100 * (d.t2.till / d.t2.fran - 1),
+      t3Pe: d.t3.till - d.t3.fran,
+      t3: 100 * (d.t3.till / d.t3.fran - 1),
+    };
+  },
+
+  brak(d) {
+    const v = (x) => x[0] / x[1];
+    const sgd = (a, b) => (b ? sgd(b, a % b) : a);
+    const mgm = (a, b) => (a * b) / sgd(a, b);
+    const lik = (par) => {
+      const L = mgm(par[0][1], par[1][1]);
+      return [L, (par[0][0] * L) / par[0][1], (par[1][0] * L) / par[1][1], v(par[0]) + v(par[1])];
+    };
+    const [likL, likT1, likT2, likSumma] = lik(d.lik);
+    const [inlL, inlT1, inlT2, inlSumma] = lik(d.inline);
+    const [t1L, t1T1, t1T2, t1Summa] = lik(d.t1);
+    // Delat med ett bråk: hur många gånger ryms bråket i talet?
+    const ryms = (tal, br) => tal / v(br);
+    return {
+      uppatet: d.pizza.du + d.pizza.kompis,
+      likL, likT1, likT2, likSumma,
+      likFel: (d.lik[0][0] + d.lik[1][0]) / (d.lik[0][1] + d.lik[1][1]),
+      inlL, inlT1, inlT2, inlSumma,
+      gang: v(d.gang[0]) * v(d.gang[1]),
+      delaInv: 1 / v(d.dela.glas),
+      dela: ryms(d.dela.liter, d.dela.glas),
+      falla2: ryms(d.falla2.tal, d.falla2.del),
+      falla2Inv: 1 / v(d.falla2.del),
+      t1L, t1T1, t1T2, t1Summa,
+      t2Raw: [d.t2[0][0] * d.t2[1][0], d.t2[0][1] * d.t2[1][1]],
+      t2: v(d.t2[0]) * v(d.t2[1]),
+      t3Inv: 1 / v(d.t3.del),
+      t3: ryms(d.t3.tal, d.t3.del),
+    };
+  },
+
+  ekvationer(d) {
+    const los = (f) => prova(f)[0];
+    return {
+      bokSumma: d.totalt - d.penna,
+      bok: los((x) => d.bocker * x + d.penna === d.totalt),
+      inlineSumma: d.inline.c + d.inline.b,
+      inlineX: los((x) => d.inline.a * x - d.inline.b === d.inline.c),
+      parAb: d.parentes.a * d.parentes.b,
+      parSumma: d.parentes.c - d.parentes.a * d.parentes.b,
+      parX: los((x) => d.parentes.a * (x + d.parentes.b) === d.parentes.c),
+      teckenX: los((x) => x - d.tecken.b === d.tecken.c),
+      teckenFel: d.tecken.c - d.tecken.b,
+      t1Summa: d.t1.c - d.t1.b,
+      t1: los((x) => d.t1.a * x + d.t1.b === d.t1.c),
+      t2Summa: d.t2.c + d.t2.b,
+      t2: los((x) => x / d.t2.n - d.t2.b === d.t2.c),
+      t3Ab: d.t3.a * d.t3.b,
+      t3Koef: d.t3.a - 1,
+      t3Hoger: d.t3.c + d.t3.a * d.t3.b,
+      t3: los((x) => d.t3.a * (x - d.t3.b) === x + d.t3.c),
+    };
+  },
+
+  olikheter(d) {
+    const kant = (losning) => (losning.length ? losning : [NaN]);
+    const heltal = (lo, hi) => steg(-100, 100).filter((x) => lo < x && x <= hi);
+    return {
+      glassGrans: Math.round((100 * d.pengar) / d.glass) / 100,
+      glassAntal: Math.max(...steg(0, 1000).filter((x) => d.glass * x <= d.pengar)),
+      enkelSumma: d.enkel.c - d.enkel.b,
+      enkelX: Math.max(...kant(prova((x) => d.enkel.a * x + d.enkel.b < d.enkel.c))) + 1 / 8,
+      minusX: Math.min(...kant(prova((x) => d.minus.a * x < d.minus.c))) - 1 / 8,
+      inlineX: Math.max(...kant(prova((x) => d.inline.a * x >= d.inline.c))),
+      heltalen: heltal(d.intervall[0], d.intervall[1]),
+      antal: heltal(d.intervall[0], d.intervall[1]).length,
+      t1Summa: d.t1.c + d.t1.b,
+      t1: Math.min(...kant(prova((x) => d.t1.a * x - d.t1.b > d.t1.c))) - 1 / 8,
+      t2: Math.min(...kant(prova((x) => d.t2.a * x <= d.t2.c))),
+      t3: heltal(d.t3[0], d.t3[1]).length,
+      t3Heltal: heltal(d.t3[0], d.t3[1]),
+    };
+  },
+});

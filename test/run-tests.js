@@ -622,6 +622,7 @@ function testaGenomgangar() {
   const kontroller = require('./genomgang-kontroller.js');
   const F = HP.Frac;
   const lika = (a, b) => {
+    if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => lika(x, b[i]));
     const tal = (x) => (x instanceof F ? x.toNumber() : x);
     if (typeof tal(a) === 'number' && typeof tal(b) === 'number') return Math.abs(tal(a) - tal(b)) < 1e-9;
     return a === b;
@@ -678,14 +679,16 @@ function testaGenomgangar() {
 
     // 3. Stil och struktur
     for (const kort of b.kort) {
-      for (const m of kort.html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) {
-        const s = m[1].replace(/<[^>]+>/g, '').trim();
+      // <p> (inte <path>); radbrytningar (<br>) delar ett stycke i separata rader, t.ex. NOG-påståenden.
+      const rader = [...kort.html.matchAll(/<p(?=[\s>])[^>]*>([\s\S]*?)<\/p>/g)].flatMap((m) => m[1].split(/<br\s*\/?>/));
+      for (const rad of rader) {
+        const s = rad.replace(/<[^>]+>/g, '').trim();
         const meningar = s.split(/[.!?](?=\s|$)/).filter((x) => x.trim()).length;
         if (meningar > 3) f(`stycket har ${meningar} meningar (max 3): "${s.slice(0, 60)}…"`);
         if (s.length > 300) f(`stycket är ${s.length} tecken (max 300): "${s.slice(0, 60)}…"`);
       }
       const delar = kort.typ === 'fallor' ? [...kort.html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]) : ['exempel', 'steg'].includes(kort.typ) ? [kort.html] : [];
-      for (const del of delar) if ((del.match(/<p[^>]*>/g) || []).length > 4) f(`kortet "${kort.rubrik}" har för många stycken`);
+      for (const del of delar) if ((del.match(/<p(?=[\s>])[^>]*>/g) || []).length > 4) f(`kortet "${kort.rubrik}" har för många stycken`);
     }
     const typer = b.kort.map((x) => x.typ);
     if (typer[0] !== 'exempel') f('börjar inte med ett vardagsexempel');
