@@ -337,7 +337,9 @@ function testaProv() {
     ...Object.values(HP.PROVPASS).filter((p) => ex.tillganglig(p)),
     { id: 'litet', delar: { XYZ: 1 }, minuter: 2 },
     { id: 'bara-kva', delar: { XYZ: 0, KVA: 4 }, minuter: 6 },
-    { id: 'stort', delar: { XYZ: 40, KVA: 25 }, minuter: 90 }, // fler uppgifter än mallar
+    { id: 'stort', delar: { XYZ: 40, KVA: 25, NOG: 12, DTK: 30 }, minuter: 150 }, // fler uppgifter än mallar
+    { id: 'nog-dtk', delar: { NOG: 6, DTK: 7 }, minuter: 20 },
+    { id: 'en-dtk', delar: { DTK: 1 }, minuter: 2 },
   ];
   let antalProv = 0;
 
@@ -360,18 +362,33 @@ function testaProv() {
       for (let j = 1; j < u.length; j++) {
         const a = ex.ORDNING.indexOf(u[j - 1].delprov), b = ex.ORDNING.indexOf(u[j].delprov);
         if (b < a) f('delproven kommer i fel ordning');
-        if (a === b && u[j].niva < u[j - 1].niva) f(`${u[j].delprov}: svårigheten sjunker vid uppgift ${j + 1}`);
+        const sammaGrupp = u[j].delprov !== 'DTK' || u[j].grupp === u[j - 1].grupp;
+        if (a === b && sammaGrupp && u[j].niva < u[j - 1].niva) f(`${u[j].delprov}: svårigheten sjunker vid uppgift ${j + 1}`);
       }
 
       // Inga dubbletter: varken samma referens eller samma uppgiftstext
-      if (new Set(u.map((x) => `${x.mall}|${x.niva}|${x.seed}`)).size !== u.length) f('samma uppgift förekommer två gånger');
+      if (new Set(u.map((x) => `${x.mall}|${x.niva}|${x.seed}|${x.fraga ?? ""}`)).size !== u.length) f("samma uppgift förekommer två gånger");
       if (new Set(prov.tasks.map(ex.textNyckel)).size !== u.length) f('två uppgifter har identisk text');
 
       // Samma mall används inte två gånger när det finns tillräckligt många mallar
       for (const d of ex.ORDNING) {
-        const mallar = u.filter((x) => x.delprov === d).map((x) => x.mall);
+        // DTK: en mall per diagramgrupp
+        const mallar = d === 'DTK' ? [...new Map(u.filter((x) => x.delprov === d).map((x) => [x.grupp, x.mall])).values()] : u.filter((x) => x.delprov === d).map((x) => x.mall);
         const tillgangliga = HP.templates.filter((t) => t.delprov === d).length;
         if (mallar.length <= tillgangliga && new Set(mallar).size !== mallar.length) f(`${d}: samma mall används flera gånger`);
+      }
+
+      // DTK: grupper som delar diagram
+      const dtk = u.map((x, j) => ({ ...x, j })).filter((x) => x.delprov === 'DTK');
+      const grupper = [...new Set(dtk.map((x) => x.grupp))];
+      for (const g of grupper) {
+        const medlem = dtk.filter((x) => x.grupp === g);
+        if (!medlem.every((x) => x.grupp)) f('DTK-uppgift saknar grupp');
+        if (medlem[medlem.length - 1].j - medlem[0].j !== medlem.length - 1) f(`diagramgruppen ${g} ligger inte i följd`);
+        if (dtk.length >= 2 && (medlem.length < 2 || medlem.length > 4)) f(`diagramgruppen har ${medlem.length} uppgifter`);
+        const diagram = new Set(medlem.map((x) => prov.tasks[x.j].diagram));
+        if (diagram.size !== 1) f(`uppgifterna i gruppen ${g} visar olika diagram`);
+        if (new Set(medlem.map((x) => x.fraga)).size !== medlem.length && medlem.length <= HP.getTemplate(medlem[0].mall).fragor.length) f('samma fråga två gånger i en diagramgrupp');
       }
 
       // Blandad svårighet när delprovet är tillräckligt stort

@@ -747,6 +747,11 @@ sup {
   border-bottom-width: 2px;
 }
 
+.tag-grupp {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 /* ---------- NOG ---------- */
 .nog-pastaenden {
   list-style: none;

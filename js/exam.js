@@ -48,7 +48,7 @@
     return Array.from({ length: antal }, (_, i) => nivaer[Math.floor((nivaer.length * i) / antal)]);
   }
 
-  const textNyckel = (t) => [t.fraga, t.info, t.kvantitetI, t.kvantitetII].join('|');
+  const textNyckel = (t) => [t.fraga, t.info, t.kvantitetI, t.kvantitetII, t.pastaende1, t.pastaende2, t.diagram].join('|');
 
   /**
    * Skapar ett prov.
@@ -65,6 +65,10 @@
     for (const delprov of ORDNING) {
       const antal = pass.delar[delprov] || 0;
       if (!antal) continue;
+      if (delprov === 'DTK') {
+        skapaDTK(rng, antal, uppgifter, tasks, texter);
+        continue;
+      }
       const mallar = rng.shuffle(HP.templates.filter((t) => t.delprov === delprov));
       const nivaer = [...new Set(mallar.flatMap((t) => t.nivaer))].sort();
       const plan = nivaPlan(antal, nivaer);
@@ -103,11 +107,54 @@
     return { pass, seed, uppgifter, tasks };
   }
 
+  /**
+   * DTK: uppgifterna kommer i grupper (som på HP) där flera frågor delar samma
+   * diagram – samma mall och seed, olika fråga. Grupperna har olika mallar och
+   * ordnas från lätt till svår; inom en grupp går frågorna från lätt till svår.
+   */
+  function skapaDTK(rng, antal, uppgifter, tasks, texter) {
+    const GRUPPSTORLEK = 3;
+    const antalGrupper = Math.ceil(antal / GRUPPSTORLEK);
+    const storlekar = Array.from({ length: antalGrupper }, (_, i) => Math.floor(antal / antalGrupper) + (i < antal % antalGrupper ? 1 : 0));
+    const mallar = rng.shuffle(HP.templates.filter((t) => t.delprov === 'DTK'));
+    const perOmrade = {};
+    let anvanda = new Set();
+    const grupper = storlekar.map((storlek) => {
+      if (anvanda.size === mallar.length) anvanda = new Set();
+      const kandidater = mallar.filter((t) => !anvanda.has(t.id)).sort((a, b) => (perOmrade[a.omrade] || 0) - (perOmrade[b.omrade] || 0));
+      const t = kandidater[0];
+      anvanda.add(t.id);
+      perOmrade[t.omrade] = (perOmrade[t.omrade] || 0) + 1;
+      // Välj frågor (olika om möjligt), sorterade på nivå.
+      let index = rng.shuffle(t.fragor.map((_, i) => i));
+      while (index.length < storlek) index = index.concat(rng.shuffle(t.fragor.map((_, i) => i)));
+      index = index.slice(0, storlek).sort((a, b) => t.fragor[a] - t.fragor[b] || a - b);
+      const medel = index.reduce((s, i) => s + t.fragor[i], 0) / storlek;
+      return { t, index, medel, min: Math.min(...index.map((i) => t.fragor[i])) };
+    });
+    grupper.sort((a, b) => a.min - b.min || a.medel - b.medel);
+
+    for (const g of grupper) {
+      let s, gruppTasks;
+      for (let forsok = 0; forsok < 50; forsok++) {
+        s = rng.int(0, 4294967295);
+        gruppTasks = g.index.map((fraga) => HP.generateTask(g.t, { niva: g.t.fragor[fraga], seed: s, fraga }));
+        const nycklar = gruppTasks.map(textNyckel);
+        if (new Set(nycklar).size === nycklar.length && !nycklar.some((k) => texter.has(k))) break;
+      }
+      gruppTasks.forEach((task, j) => {
+        texter.add(textNyckel(task));
+        uppgifter.push({ mall: g.t.id, niva: g.t.fragor[g.index[j]], seed: s, fraga: g.index[j], grupp: `${g.t.id}:${s}`, delprov: 'DTK', omrade: g.t.omrade });
+        tasks.push(task);
+      });
+    }
+  }
+
   /** Återskapar en uppgift från en sparad referens. */
   function bygg(ref) {
     const t = HP.getTemplate(ref.mall);
     if (!t) throw new Error(`Mallen ${ref.mall} finns inte längre`);
-    return HP.generateTask(t, { niva: ref.niva, seed: ref.seed });
+    return HP.generateTask(t, { niva: ref.niva, seed: ref.seed, fraga: ref.fraga });
   }
 
   HP.exam = { ORDNING, saknade, standardTid, nivaPlan, skapa, bygg, textNyckel, tillganglig: (pass) => saknade(pass.delar).length === 0 };

@@ -17,6 +17,14 @@ inga NaN/Infinity/orimliga tal förekommer och att samma seed ger samma uppgift.
 För KVA kontrolleras också att alla fyra svar A–D förekommer och att ett
 "Svar: …" i lösningen stämmer med facit.
 
+NOG-facit avgörs oberoende genom uppräkning: alla tillåtna värden på de okända
+prövas, och för (1), (2) och (1)+(2) kontrolleras om frågan får ett entydigt
+svar. Alla fem svar (A–E) måste förekomma med minst 10 % var.
+
+DTK-diagram kontrolleras mot datan: testet räknar tillbaka från SVG-geometrin
+(stapelhöjder, punkters läge, sektorvinklar) samt tabellceller, kartsträckor,
+skalstreck och etiketter, och facit räknas om direkt från datan.
+
 Figurer kontrolleras åt båda hållen: varje tal i en figuretikett måste finnas
 i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 (cm, °) måste synas i figuren. Geometriuppgifter måste ha en figur.
@@ -31,7 +39,9 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 
 ## Struktur
 
-- `js/core/` – slump, bråk, formatering, SVG-figurer, register, motor
+- `js/core/` – slump, bråk, formatering, SVG-figurer, diagram, NOG/DTK-stöd, register, motor
+- `js/exam.js` – provgenerator (DTK i diagramgrupper)
+- `js/prov.js` – provläget
 - `js/templates/` – uppgiftsmallar (XYZ, KVA …)
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

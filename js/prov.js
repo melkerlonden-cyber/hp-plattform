@@ -190,7 +190,14 @@
     const iDelprov = P.refs.filter((r, j) => j <= i && r.delprov === t.delprov).length;
     const antalDelprov = P.refs.filter((r) => r.delprov === t.delprov).length;
     $('#prov-nr').textContent = `Uppgift ${i + 1} av ${n}`;
-    $('#prov-meta').innerHTML = `<span class="tag">${t.delprov} – ${HP.DELPROV[t.delprov]}</span><span class="tag">${iDelprov} av ${antalDelprov}</span>`;
+    // DTK: visa vilka uppgifter som hör till samma diagram.
+    const ref = P.refs[i];
+    let gruppTag = '';
+    if (ref.grupp) {
+      const idx = P.refs.map((r, j) => (r.grupp === ref.grupp ? j + 1 : 0)).filter(Boolean);
+      gruppTag = `<span class="tag tag-grupp">Uppgift ${idx[0]}–${idx[idx.length - 1]} hör till diagrammet</span>`;
+    }
+    $('#prov-meta').innerHTML = `<span class="tag">${t.delprov} – ${HP.DELPROV[t.delprov]}</span><span class="tag">${iDelprov} av ${antalDelprov}</span>${gruppTag}`;
     $('#prov-text').innerHTML = A.uppgiftHtml(t);
     renderAlternativ();
     const m = $('#prov-markera');
