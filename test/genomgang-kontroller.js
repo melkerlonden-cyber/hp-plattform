@@ -259,3 +259,199 @@ Object.assign(module.exports, {
     };
   },
 });
+
+/** Potens genom upprepad multiplikation (oberoende av **). */
+const pot = (b, e) => {
+  let r = 1;
+  for (let i = 0; i < Math.abs(e); i++) r *= b;
+  return e < 0 ? 1 / r : r;
+};
+/** Exponent x så att b^x = tal, genom prövning. */
+const exponent = (tal, b) => steg(-20, 40).find((x) => Math.abs(pot(b, x) - tal) < 1e-9);
+/** Kvadratens fyra delar räknade var för sig. */
+const delar = (a, b) => ({ aa: a * a, ab: a * b, bb: b * b, total: (a + b) * (a + b) });
+
+Object.assign(module.exports, {
+  algebra(d) {
+    const dd = delar(d.a, d.b);
+    const pl = delar(d.nara, d.ett);
+    return {
+      sida: d.a + d.b,
+      a2: dd.aa,
+      ab: dd.ab,
+      b2: dd.bb,
+      dubbelAb: dd.ab + dd.ab,
+      kvadrat: dd.total,
+      felKvadrat: dd.aa + dd.bb,
+      plus: d.nara + d.ett,
+      minus: d.nara - d.ett,
+      N2: pl.aa,
+      dubbelN: pl.ab * 2,
+      e2: pl.bb,
+      plusKvadrat: pot(d.nara + d.ett, 2),
+      minusKvadrat: pot(d.nara - d.ett, 2),
+      konjugat: (d.nara + d.ett) * (d.nara - d.ett),
+      fallaDubbel: d.falla + d.falla,
+      fallaKvadrat: pot(d.falla, 2),
+      t1Tal: d.t1[0] + d.t1[1],
+      t1A2: pot(d.t1[0], 2),
+      t1Ab: 2 * d.t1[0] * d.t1[1],
+      t1B2: pot(d.t1[1], 2),
+      t1: pot(d.t1[0] + d.t1[1], 2),
+      t2Lag: d.t2[0] - d.t2[1],
+      t2Hog: d.t2[0] + d.t2[1],
+      t2A2: pot(d.t2[0], 2),
+      t2B2: pot(d.t2[1], 2),
+      t2: (d.t2[0] - d.t2[1]) * (d.t2[0] + d.t2[1]),
+      t3S2: pot(d.t3.s, 2),
+      t3P2: d.t3.p * 2,
+      // Hitta x och y med x + y = s och xy = p genom prövning (x, y heltal här)
+      t3: (() => {
+        for (const x of steg(-50, 50)) {
+          const y = d.t3.s - x;
+          if (x * y === d.t3.p) return x * x + y * y;
+        }
+        return NaN;
+      })(),
+    };
+  },
+
+  potenser(d) {
+    const B = d.bas;
+    const o = d.omskriv;
+    const vx = (tal) => exponent(tal, B);
+    return {
+      efter: pot(B, d.delningar),
+      gangE: vx(pot(B, d.gang[0]) * pot(B, d.gang[1])),
+      gangV: pot(B, d.gang[0]) * pot(B, d.gang[1]),
+      gangFel: d.gang[0] * d.gang[1],
+      delaE: vx(pot(B, d.dela[0]) / pot(B, d.dela[1])),
+      delaV: pot(B, d.dela[0]) / pot(B, d.dela[1]),
+      potPotE: vx(pot(pot(B, d.potPot[0]), d.potPot[1])),
+      potPotV: pot(pot(B, d.potPot[0]), d.potPot[1]),
+      inlineE: exponent(pot(d.inline.bas, d.inline.e[0]) * pot(d.inline.bas, d.inline.e[1]), d.inline.bas),
+      inlineV: pot(d.inline.bas, d.inline.e[0]) * pot(d.inline.bas, d.inline.e[1]),
+      nollV: pot(d.noll.bas, d.noll.e),
+      negV: pot(d.neg.bas, d.neg.e),
+      eStor: vx(o.stor),
+      eLiten: vx(o.liten),
+      omskrivE1: vx(pot(o.stor, o.e[0])),
+      omskrivE2: vx(pot(o.liten, o.e[1])),
+      omskrivE: vx(pot(o.stor, o.e[0]) * pot(o.liten, o.e[1])),
+      t1E: exponent(pot(d.t1.bas, d.t1.e[0]) / pot(d.t1.bas, d.t1.e[1]), d.t1.bas),
+      t1: pot(d.t1.bas, d.t1.e[0]) / pot(d.t1.bas, d.t1.e[1]),
+      t2E: exponent(pot(pot(d.t2.bas, d.t2.e[0]), d.t2.e[1]), d.t2.bas),
+      t2: pot(pot(d.t2.bas, d.t2.e[0]), d.t2.e[1]),
+      t3Ett: exponent(d.t3.tal, d.t3.bas),
+      t3: exponent(pot(d.t3.tal, d.t3.e), d.t3.bas),
+    };
+  },
+
+  funktioner(d) {
+    // Pris genom att lägga till kilometer för kilometer
+    const pris = (km) => {
+      let p = d.start;
+      for (let i = 0; i < km; i++) p += d.perKm;
+      return p;
+    };
+    const lutning = (a, b) => (b[1] - a[1]) / (b[0] - a[0]);
+    const k = lutning(d.p1, d.p2);
+    return {
+      perKmGanger: pris(d.km) - pris(0),
+      pris: pris(d.km),
+      inlineProd: d.inline.x * d.inline.k,
+      inline: d.inline.x * d.inline.k + d.inline.m,
+      dy: d.p2[1] - d.p1[1],
+      dx: d.p2[0] - d.p1[0],
+      k,
+      kx1: d.p1[0] * k,
+      m: prova((m) => k * d.p2[0] + m === d.p2[1])[0],
+      f1: pris(d.falla[0]),
+      f2: pris(d.falla[1]),
+      felDubbel: pris(d.falla[0]) * d.falla[1],
+      t1Prod: d.t1.x * d.t1.k,
+      t1: d.t1.x * d.t1.k + d.t1.m,
+      t2Dy: d.t2[1][1] - d.t2[0][1],
+      t2Dx: d.t2[1][0] - d.t2[0][0],
+      t2: lutning(d.t2[0], d.t2[1]),
+      t3: prova((x) => d.t3.k * x + d.t3.m === 0)[0],
+    };
+  },
+
+  geometri(d) {
+    // Area genom att räkna rutor, okända sidor och vinklar genom prövning
+    const rutor = (b, h) => steg(1, b).length * steg(1, h).length;
+    const g = d.golv;
+    const r = d.diameter / 2;
+    const sida2 = prova((x) => x * d.t1.sida === d.t1.area)[0];
+    const t2R = prova((x) => 2 * x === d.t2.omkretsKoef)[0];
+    return {
+      area: rutor(g.b, g.h),
+      omkrets: g.b + g.h + g.b + g.h,
+      rektTri: rutor(d.triangel.bas, d.triangel.hojd),
+      triArea: rutor(d.triangel.bas, d.triangel.hojd) / 2,
+      inlineRekt: rutor(d.inline.bas, d.inline.hojd),
+      inline: rutor(d.inline.bas, d.inline.hojd) / 2,
+      r2: d.cirkel.r * d.cirkel.r,
+      cirkOmkrets: d.cirkel.r + d.cirkel.r,
+      tredje: prova((x) => d.vinklar[0] + d.vinklar[1] + x === 180)[0],
+      radie: r,
+      rattArea: r * r,
+      felArea: d.diameter * d.diameter,
+      t1Sida: sida2,
+      t1: d.t1.sida + sida2 + d.t1.sida + sida2,
+      t2R,
+      t2: t2R * t2R,
+      t3Kvar: 180 - d.t3.topp,
+      t3: prova((x) => d.t3.topp + x + x === 180)[0],
+    };
+  },
+
+  statistik(d) {
+    const summa = (xs) => xs.reduce((a, b) => a + b, 0);
+    // Median: ta bort minsta och största tills ett eller två tal återstår
+    const median = (xs) => {
+      const s = [...xs];
+      while (s.length > 2) {
+        s.splice(s.indexOf(Math.min(...s)), 1);
+        s.splice(s.indexOf(Math.max(...s)), 1);
+      }
+      return summa(s) / s.length;
+    };
+    const sort = (xs) => {
+      const s = [...xs], ut = [];
+      while (s.length) ut.push(s.splice(s.indexOf(Math.min(...s)), 1)[0]);
+      return ut;
+    };
+    const g = d.grupper;
+    const inSort = sort(d.inline);
+    return {
+      antalVanner: d.fickor.length,
+      summa: summa(d.fickor),
+      medel: summa(d.fickor) / d.fickor.length,
+      median: median(d.fickor),
+      inlineSort: inSort,
+      inlineMitt: inSort.slice(inSort.length / 2 - 1, inSort.length / 2 + 1),
+      inline: median(d.inline),
+      saknasSumma: d.saknas.medel * d.saknas.antal,
+      saknasGivna: summa(d.saknas.givna),
+      saknas: prova((x) => (summa(d.saknas.givna) + x) / d.saknas.antal === d.saknas.medel)[0],
+      g1: g.n1 * g.m1,
+      g2: g.n2 * g.m2,
+      gN: g.n1 + g.n2,
+      gTot: g.n1 * g.m1 + g.n2 * g.m2,
+      gMedel: summa([...Array(g.n1).fill(g.m1), ...Array(g.n2).fill(g.m2)]) / (g.n1 + g.n2),
+      gFel: (g.m1 + g.m2) / 2,
+      osorteradMedian: median(d.osorterad),
+      osorteradMitt: d.osorterad[1],
+      t1Summa: summa(d.t1),
+      t1Antal: d.t1.length,
+      t1: summa(d.t1) / d.t1.length,
+      t2Sort: sort(d.t2),
+      t2: median(d.t2),
+      t3Summa: d.t3.medel * d.t3.antal,
+      t3Givna: summa(d.t3.givna),
+      t3: prova((x) => (summa(d.t3.givna) + x) / d.t3.antal === d.t3.medel)[0],
+    };
+  },
+});

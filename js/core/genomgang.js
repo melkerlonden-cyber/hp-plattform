@@ -104,6 +104,20 @@
       return `<svg class="gg-figur liten" viewBox="0 0 140 140" role="img" aria-label="Pizza i bitar">${body}</svg>`;
     },
 
+    /** Kvadrat med sidan a + b uppdelad i a², ab, ab och b² (etiketter som text). */
+    kvadratDelad(a, b, etiketter) {
+      const S = 150, x = 70, y = 10;
+      const A = (a / (a + b)) * S;
+      const del = (x0, y0, w, h, kl, t) =>
+        `<rect class="gg-del ${kl}" x="${r1(x0)}" y="${r1(y0)}" width="${r1(w)}" height="${r1(h)}"/><text class="gg-namn" x="${r1(x0 + w / 2)}" y="${r1(y0 + h / 2 + 5)}">${esc(t)}</text>`;
+      return `<svg class="gg-figur" viewBox="0 0 290 175" role="img" aria-label="Kvadrat uppdelad i fyra delar">
+        ${del(x, y, A, A, 'a', etiketter[0])}${del(x + A, y, S - A, A, 'c', etiketter[1])}
+        ${del(x, y + A, A, S - A, 'c', etiketter[2])}${del(x + A, y + A, S - A, S - A, 'b', etiketter[3])}
+        <text class="gg-namn" x="${r1(x + A / 2)}" y="172">${esc(etiketter[4])}</text>
+        <text class="gg-namn" x="${r1(x + A + (S - A) / 2)}" y="172">${esc(etiketter[5])}</text>
+      </svg>`;
+    },
+
     /** Våg i jämvikt med text på varje sida (för ekvationer). */
     vag(vanster, hoger) {
       return `<svg class="gg-figur" viewBox="0 0 300 120" role="img" aria-label="Våg i jämvikt">

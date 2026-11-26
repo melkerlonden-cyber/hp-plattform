@@ -486,6 +486,10 @@ legend {
 .gg-figur .gg-bit { fill: var(--surface-2); stroke: var(--surface); stroke-width: 2; }
 .gg-figur .gg-bit.a { fill: var(--s0); }
 .gg-figur .gg-bit.b { fill: var(--s1); }
+.gg-figur .gg-del { stroke: var(--surface); stroke-width: 2; fill-opacity: 0.35; }
+.gg-figur .gg-del.a { fill: var(--s0); }
+.gg-figur .gg-del.b { fill: var(--s1); }
+.gg-figur .gg-del.c { fill: var(--s2); }
 .gg-figur .gg-fot { fill: var(--muted); }
 .gg-figur .gg-balk { stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
 .gg-figur .gg-skal { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
