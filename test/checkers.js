@@ -37,8 +37,154 @@ function solveByScan(vl, hl) {
   return hits[0];
 }
 
+/** Deterministisk pseudoslump för stickprov i kontrollerna. */
+function makeLcg(seed) {
+  let s = seed >>> 0;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+/** Stickprov av x-värden som uppfyller ett villkor (inklusive värden nära gränserna). */
+function sampleX(villkor) {
+  const r = makeLcg(12345);
+  const out = [];
+  for (let i = 0; i < 3000; i++) {
+    const u = r();
+    const big = Math.pow(10, -6 + 9 * r()); // 1e-6 … 1e3
+    switch (villkor) {
+      case 'gt1': out.push(1 + big); break;
+      case '0to1': out.push(1e-6 + u * (1 - 2e-6)); break;
+      case 'ltm1': out.push(-1 - big); break;
+      case 'm1to0': out.push(-(1e-6 + u * (1 - 2e-6))); break;
+      case 'pos': out.push(big); break;
+      case 'nonzero': out.push(r() < 0.5 ? big : -big); break;
+      default: throw new Error('okänt villkor ' + villkor);
+    }
+  }
+  return out;
+}
+
+const SWAP = { A: 'B', B: 'A', C: 'C', D: 'D' };
+const maybeSwap = (letter, swapped) => (swapped ? SWAP[letter] : letter);
+
+/** Alla icke-avtagande följder av k positiva heltal med summan S. */
+function compositions(k, S, min = 1) {
+  if (k === 1) return S >= min ? [[S]] : [];
+  const out = [];
+  for (let first = min; first * k <= S; first++) {
+    for (const rest of compositions(k - 1, S - first, first)) out.push([first, ...rest]);
+  }
+  return out;
+}
+
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
+
+  // ---------------- KVA ----------------
+
+  'kva-algebra-x'(p) {
+    // Egen tabell över uttrycken, utvärderade med vanliga flyttal.
+    const exprs = [
+      [(x) => x, (x) => x * x],
+      [(x) => x * x, (x) => x * x * x],
+      [(x) => x, (x) => 1 / x],
+      [(x) => x, (x) => -x],
+      [(x) => (x + 1) * (x + 1), (x) => x * x + 1],
+      [(x) => x * x - 1, (x) => (x - 1) * (x + 1)],
+    ];
+    const [f, g] = exprs[p.par];
+    const pairs = sampleX(p.villkor).map((x) => [f(x), g(x)]);
+    return maybeSwap(kvaFromSamples(pairs, 1e-9), p.swapped);
+  },
+
+  'kva-procent'(p) {
+    if (p.variant === 'procentAv') return kvaFromSamples([[(p.p / 100) * p.a, (p.q / 100) * p.b]]);
+    if (p.variant === 'brakProcent') {
+      return maybeSwap(kvaFromSamples([[p.t / p.d, p.pct / 100]]), p.swapped);
+    }
+    if (p.variant === 'stegvis') {
+      const f = (x) => 1 + x / 100;
+      let pair;
+      if (p.typ === 'uppNer') pair = [p.S * f(p.p) * f(-p.p), p.S];
+      if (p.typ === 'ordning') pair = [p.S * f(p.p) * f(-p.q), p.S * f(-p.q) * f(p.p)];
+      if (p.typ === 'dubbel') pair = [p.S * f(p.p) * f(p.p), p.S * f(2 * p.p)];
+      return maybeSwap(kvaFromSamples([pair]), p.swapped);
+    }
+    if (p.variant === 'medX') {
+      const xs = { pos: sampleX('pos'), neg: sampleX('pos').map((x) => -x), okand: [...sampleX('nonzero'), 0] }[p.tecken];
+      return kvaFromSamples(xs.map((x) => [(p.p / 100) * x, x / p.k]));
+    }
+  },
+
+  'kva-potenser'(p) {
+    if (p.variant === 'olikaBaser') {
+      const I = BigInt(p.a) ** BigInt(p.ea);
+      const II = BigInt(p.b) ** BigInt(p.eb);
+      return maybeSwap(I > II ? 'A' : I < II ? 'B' : 'C', p.swapped);
+    }
+    if (p.variant === 'lagar') {
+      const a = BigInt(p.a);
+      const I = a ** BigInt(p.p) * a ** BigInt(p.q);
+      const II = (a ** BigInt(p.s)) ** BigInt(p.t);
+      return maybeSwap(I > II ? 'A' : I < II ? 'B' : 'C', p.swapped);
+    }
+    const F = {
+      minus1: [(n) => (-1) ** n, () => 1],
+      'n2-2n': [(n) => n * n, (n) => 2 ** n],
+      'n3-3n': [(n) => n ** 3, (n) => 3 ** n],
+      '2n1-2n2n': [(n) => 2 ** (n + 1), (n) => 2 ** n + 2 ** n],
+      '3x2n': [(n) => 3 * 2 ** n, (n) => 2 ** (n + 1) + 2 ** n],
+      '4n-22n': [(n) => 4 ** n, (n) => 2 ** (2 * n)],
+      '2n-2n1': [(n) => 2 ** n, (n) => 2 ** (n + 1)],
+      '3n-2n': [(n) => 3 ** n, (n) => 2 ** n],
+      '2n2-3x2n': [(n) => 2 ** (n + 2), (n) => 3 * 2 ** n],
+      half: [(n) => 0.5 ** n, () => 1],
+      minus2: [(n) => (-2) ** n, (n) => 2 ** n],
+    }[p.id];
+    const pairs = [];
+    for (let n = 1; n <= 25; n++) pairs.push([F[0](n), F[1](n)]);
+    return maybeSwap(kvaFromSamples(pairs), p.swapped);
+  },
+
+  'kva-geometri'(p) {
+    let pairs;
+    if (p.variant === 'rektKvadrat') {
+      const sida = (2 * p.a + 2 * p.b) / 4;
+      pairs = [[p.a * p.b, sida * sida]];
+    } else if (p.variant === 'cirkelKvadrat') {
+      pairs = [[Math.PI * p.r ** 2, p.s ** 2]];
+    } else if (p.variant === 'tredjeVinkel') {
+      pairs = [[180 - p.a - p.b, p.varde]];
+    } else if (p.variant === 'triangelolikhet') {
+      // Prova tredje sidor strikt mellan |p − q| och p + q.
+      const lo = Math.abs(p.p - p.q), hi = p.p + p.q;
+      pairs = [];
+      for (let i = 1; i < 2000; i++) pairs.push([lo + ((hi - lo) * i) / 2000, p.varde]);
+      pairs.push([lo + 1e-7, p.varde], [hi - 1e-7, p.varde]);
+    } else if (p.variant === 'rektOmkrets') {
+      // Prova sidor x i (0, P/2), inklusive kvadraten.
+      const half = p.P / 2;
+      pairs = [];
+      for (let i = 1; i < 2000; i++) {
+        const x = (half * i) / 2000;
+        pairs.push([x * (half - x), p.varde]);
+      }
+    }
+    return maybeSwap(kvaFromSamples(pairs), p.swapped);
+  },
+
+  'kva-statistik'(p) {
+    if (p.variant === 'medelMedian') {
+      const s = [...p.xs].sort((a, b) => a - b);
+      return maybeSwap(kvaFromSamples([[p.xs.reduce((a, b) => a + b, 0) / p.xs.length, s[2]]]), p.swapped);
+    }
+    if (p.variant === 'saknat') return maybeSwap(kvaFromSamples([[3 * p.M - p.a - p.b, p.varde]]), p.swapped);
+    if (p.variant === 'extremvarde') {
+      // Räkna upp alla möjliga uppsättningar av positiva heltal.
+      const sets = compositions(p.antal, p.antal * p.M);
+      const vals = sets.map((xs) => (p.storsta ? Math.max(...xs) : Math.min(...xs)));
+      return maybeSwap(kvaFromSamples(vals.map((v) => [v, p.varde])), p.swapped);
+    }
+  },
 
   'xyz-potenser'(p, niva) {
     if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
