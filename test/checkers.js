@@ -173,6 +173,40 @@ const NOG_PRED = {
     mindre: (c, { n }) => n < c[0],
     stor: (c, { n }) => n > c[0],
   },
+  procent: {
+    gammalt: (c, { P }) => P === c[0],
+    procent: (c, { r }) => r === c[0],
+    okning: (c, { P, r }) => P * r === 100 * c[0],
+    komb1: (c, { P, r }) => P * r === 100 * c[0] && r === c[1],
+    komb2: (c, { P, r }) => P === c[0] && P * r === 100 * c[1],
+    dyr: (c, { P }) => P > c[0],
+  },
+  geometri: {
+    omkrets: (c, { x, y }) => 2 * (x + y) === c[0],
+    sida: (c, { x, y }) => x === c[0] || y === c[0],
+    dubbel: (c, { x, y }) => x === 2 * y || y === 2 * x,
+    skillnad: (c, { x, y }) => Math.abs(x - y) === c[0],
+    komb: (c, { x, y }) => 2 * (x + y) === c[0] && (x === c[1] || y === c[1]),
+    kvadrat: (c, { x, y }) => x * y === c[0] * c[0],
+    ejKvadrat: (c, { x, y }) => x !== y,
+  },
+  medel: {
+    ab: (c, { a, b }) => a + b === c[0],
+    ac: (c, { a, c: cc }) => a + cc === c[0],
+    c: (c, { c: cc }) => cc === c[0],
+    b: (c, { b }) => b === c[0],
+    summa: (c, { a, b, c: cc }) => a + b + cc === c[0],
+    plusEtt: (c, { a, b, c: cc }) => a + 1 + (b + 1) + (cc + 1) === c[0],
+    storst: (c, { a, b, c: cc }) => cc > a && cc > b,
+  },
+  hastighet: {
+    stracka: (c, { s }) => s === c[0],
+    hastighet: (c, { v }) => v === c[0],
+    klockslag: (c, { s, v }) => s * 60 === c[0] * v,
+    halva: (c, { s, v }) => (s / 2) * 60 === c[0] * v,
+    kombSuff: (c, { s, v }) => s === c[0] && v === c[1],
+    grans: (c, { v }) => v <= c[0],
+  },
 };
 
 function predikat(tabell) {
@@ -202,6 +236,30 @@ module.exports = {
   'nog-ekvationssystem'(p) {
     const punkter = doman('ekv', () => rutnat(intervall(-60, 60), intervall(-60, 60), (x, y) => ({ x, y })));
     return nogFacit(punkter, p, predikat(NOG_PRED.ekv), (v) => v.x);
+  },
+
+  'nog-procent'(p) {
+    const punkter = doman('procent', () => rutnat(intervall(10, 3000, 10), intervall(1, 100), (P, r) => ({ P, r })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.procent), (v) => v.P * (100 + v.r));
+  },
+
+  'nog-geometri'(p) {
+    const punkter = doman('geometri', () => rutnat(intervall(1, 80), intervall(1, 80), (x, y) => ({ x, y })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.geometri), (v) => v.x * v.y);
+  },
+
+  'nog-medelvarde'(p) {
+    const punkter = doman('medel', () => {
+      const out = [];
+      for (let a = 0; a <= 30; a++) for (let b = 0; b <= 30; b++) for (let c = 0; c <= 30; c++) out.push({ a, b, c });
+      return out;
+    });
+    return nogFacit(punkter, p, predikat(NOG_PRED.medel), (v) => (v.a + v.b + v.c) / 3);
+  },
+
+  'nog-hastighet'(p) {
+    const punkter = doman('hastighet', () => rutnat(intervall(5, 900, 5), intervall(1, 150), (s, v) => ({ s, v })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.hastighet), (v) => (v.s * 60) / v.v);
   },
 
   'nog-delbarhet'(p) {
