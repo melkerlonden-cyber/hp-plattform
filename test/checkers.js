@@ -280,6 +280,78 @@ module.exports = {
     return Math.round((100 * (a[p.j] - a[p.i])) / a[p.i]);
   },
 
+  'dtk-cirkel-budget'(p) {
+    const T = p.diagram.total;
+    const sum = p.diagram.delar.reduce((a, d) => a + d.varde, 0);
+    const andel = (k) => (100 * p.diagram.delar[k].varde) / sum;
+    if (p.typ === 'andel') return andel(p.k);
+    if (p.typ === 'belopp') return (T * andel(p.k)) / 100;
+    if (p.typ === 'skillnad') return (T * (andel(p.i) - andel(p.j))) / 100;
+    const nu = (T * andel(p.k)) / 100;
+    return nu * 1.1 - nu;
+  },
+
+  'dtk-kombinerad-resor'(p) {
+    const [stapel, cirkel] = p.diagram;
+    const tot = stapel.serier[0].varden;
+    const sista = tot[tot.length - 1];
+    const sum = cirkel.delar.reduce((a, d) => a + d.varde, 0);
+    const andel = (f) => cirkel.delar[f].varde / sum;
+    if (p.typ === 'avlas') return tot[p.k];
+    if (p.typ === 'fardmedel') return sista * andel(p.f);
+    if (p.typ === 'okning') return Math.round((100 * (sista - tot[0])) / tot[0]);
+    return sista * (andel(p.i) - andel(p.j));
+  },
+
+  'dtk-karta-vagar'(p) {
+    const { kanter } = p.diagram;
+    const km = (x, y) => {
+      const e = kanter.find((k) => (k.a === x && k.b === y) || (k.a === y && k.b === x));
+      if (!e) throw new Error(`ingen väg ${x}–${y}`);
+      return e.km;
+    };
+    if (p.typ === 'via') return km(p.start, p.via) + km(p.via, p.mal);
+    if (p.typ === 'skillnad' && p.vag) {
+      let langd = 0;
+      for (let i = 1; i < p.vag.length; i++) langd += km(p.vag[i - 1], p.vag[i]);
+      p = { ...p, _vagLangd: langd };
+    }
+    // Kortaste väg A → F genom att pröva alla enkla vägar (djupet först).
+    let kortast = Infinity;
+    const sok = (nod, besokta, langd) => {
+      if (nod === 'F') return (kortast = Math.min(kortast, langd));
+      for (const e of kanter) {
+        const nasta = e.a === nod ? e.b : e.b === nod ? e.a : null;
+        if (nasta && !besokta.has(nasta)) sok(nasta, new Set([...besokta, nasta]), langd + e.km);
+      }
+    };
+    sok('A', new Set(['A']), 0);
+    if (p.typ === 'kortast') return kortast;
+    if (p.typ === 'tid') return (kortast / p.hast) * 60;
+    return p._vagLangd - kortast;
+  },
+
+  'dtk-tidtabell'(p) {
+    // Läs tiderna ur tabellens text ("7.05" → minuter efter midnatt).
+    const min = (s) => (s === '–' ? null : Number(s.split('.')[0]) * 60 + Number(s.split('.')[1]));
+    const turer = p.diagram.kolumner.map((_, t) => p.diagram.rader.map((r) => min(r.varden[t])));
+    const restid = (t) => turer[t][4] - turer[t][0];
+    if (p.typ === 'restid') return restid(p.t);
+    if (p.typ === 'senast') {
+      let bast = null;
+      turer.forEach((tt, t) => {
+        if (tt[4] <= p.senast) bast = t;
+      });
+      return `kat:Tur ${bast + 1}`;
+    }
+    if (p.typ === 'express') {
+      const e = turer.findIndex((tt) => tt.includes(null));
+      return restid(0) - restid(e);
+    }
+    const nasta = turer.map((tt) => tt[1]).filter((x) => x !== null && x >= p.ankomst).sort((a, b) => a - b)[0];
+    return nasta - p.ankomst;
+  },
+
   // ---------------- NOG ----------------
 
   'nog-alder'(p) {

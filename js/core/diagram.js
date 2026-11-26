@@ -63,7 +63,7 @@
 
   // ---------- Stapeldiagram ----------
   function stapel(spec) {
-    const H = 230, padL = 44, padT = 16, padB = 30;
+    const H = 238, padL = 44, padT = 26, padB = 30;
     const max = Math.max(...spec.serier.flatMap((s) => s.varden));
     const ax = axlar(spec, max, H, padL, padT, padB);
     const nKat = spec.kategorier.length, nSer = spec.serier.length;
@@ -94,7 +94,7 @@
 
   // ---------- Linjediagram ----------
   function linje(spec) {
-    const H = 240, padL = 44, padT = 16, padB = 30;
+    const H = 248, padL = 44, padT = 26, padB = 30;
     const max = Math.max(...spec.serier.flatMap((s) => s.varden));
     const ax = axlar(spec, max, H, padL, padT, padB);
     const nKat = spec.kategorier.length;
@@ -152,8 +152,8 @@
 
   // ---------- Karta / schema ----------
   function karta(spec) {
-    const H = 240, pad = 26;
-    const X = (x) => pad + (x / 100) * (W - 2 * pad);
+    const H = 240, pad = 26, padX = 64;
+    const X = (x) => padX + (x / 100) * (W - 2 * padX);
     const Y = (y) => pad + (y / 100) * (H - 2 * pad);
     const pos = Object.fromEntries(spec.noder.map((nd) => [nd.id, [X(nd.x), Y(nd.y)]]));
     let body = '';
@@ -170,8 +170,10 @@
     spec.noder.forEach((nd) => {
       const [x, y] = pos[nd.id];
       body += `<circle class="ort" cx="${r1(x)}" cy="${r1(y)}" r="6"/>`;
-      const under = nd.y < 50;
-      body += text(x, y + (under ? -15 : 16), nd.namn, { cls: 'ort-namn' });
+      // Orter längst ut får namnet vid sidan, övriga ovanför/under punkten.
+      if (nd.x < 20) body += text(x - 11, y, nd.namn, { cls: 'ort-namn', anchor: 'end' });
+      else if (nd.x > 80) body += text(x + 11, y, nd.namn, { cls: 'ort-namn', anchor: 'start' });
+      else body += text(x, y + (nd.y < 50 ? -15 : 16), nd.namn, { cls: 'ort-namn' });
     });
     const svg = `<svg class="diagram karta" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(spec.rubrik || 'Karta')}">${body}</svg>`;
     return figure(spec, svg);

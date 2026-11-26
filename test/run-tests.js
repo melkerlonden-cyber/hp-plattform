@@ -168,6 +168,7 @@ function checkDiagram(task) {
         if (Math.abs(andel - ratt) > 1e-4) fel(`sektor ${m[1]}: ritad andel ${andel.toFixed(4)}, datan säger ${ratt.toFixed(4)}`);
       }
       if (Math.abs(summa - 1) > 1e-3) fel('sektorerna fyller inte cirkeln');
+      if (spec.total != null && !f.includes(fmtNum(spec.total))) fel(`totalen ${spec.total} som frågorna bygger på syns inte`);
       for (const m of f.matchAll(/<text class="sektor-text"[^>]*data-k="(\d+)">([^<]*)</g)) {
         if (m[2] !== `${fmtNum((spec.delar[+m[1]].varde / total) * 100)} %`) fel(`procenttexten "${m[2]}" stämmer inte`);
       }
