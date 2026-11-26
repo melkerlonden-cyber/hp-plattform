@@ -112,6 +112,150 @@ module.exports = {
     return maybeSwap(kvaFromSamples(pairs, 1e-9), p.swapped);
   },
 
+  'kva-funktioner'(p) {
+    const r = makeLcg(777);
+    const tal = (lo, hi) => lo + (hi - lo) * r();
+    const pairs = [];
+    if (p.variant === 'tecken' || p.variant === 'okandK') {
+      for (let i = 0; i < 2000; i++) {
+        let k = tal(0.001, 10);
+        if (p.variant === 'tecken' ? p.neg : r() < 0.5) k = -k;
+        const m = tal(-20, 20);
+        pairs.push([k * p.a + m, k * p.b + m]);
+      }
+    } else if (p.variant === 'enPunkt') {
+      for (const k of [-3, -0.5, 0, 0.5, 3]) pairs.push([k * p.x + p.m, -k * p.x + p.m]);
+    } else if (p.variant === 'lutningar') {
+      pairs.push([(p.y2 - p.y1) / (p.x2 - p.x1), p.k2n / p.k2d]);
+    } else if (p.variant === 'symmetri') {
+      pairs.push([p.b * p.b - p.c, p.a * p.a - p.c]);
+    } else {
+      const xs = { gt2: sampleX('gt1').map((x) => x + 1), '0to2': sampleX('0to1').map((x) => 2 * x), pos: sampleX('pos'), eq2: [2] }[p.typ];
+      for (const x of xs) pairs.push([x * x, 2 * x]);
+    }
+    return maybeSwap(kvaFromSamples(pairs), p.swapped);
+  },
+
+  'kva-olikheter'(p) {
+    if (p.variant === 'heltal') {
+      const pairs = [];
+      for (let x = p.lo + 1; x < p.hi; x++) pairs.push([x, p.k]);
+      return maybeSwap(kvaFromSamples(pairs), p.swapped);
+    }
+    const f = [
+      (a, b) => [a * a, b * b],
+      (a, b) => [1 / a, 1 / b],
+      (a, b) => [-a, -b],
+      (a, b) => [a / b, 1],
+      (a, b) => [a * b, 0],
+      (a, b) => [a + b, 2 * b],
+    ][p.par];
+    const r = makeLcg(4242);
+    const pairs = [];
+    for (let i = 0; i < 4000; i++) {
+      let a = (r() - 0.5) * 40, b = (r() - 0.5) * 40;
+      if (a > b) [a, b] = [b, a];
+      const ok = { neg: b < 0, pos: a > 0, fri: true, olika: a < 0 && b > 0 }[p.villkor];
+      if (ok && a < b) pairs.push(f(a, b));
+    }
+    return maybeSwap(kvaFromSamples(pairs), p.swapped);
+  },
+
+  'kva-sannolikhet'(p) {
+    let I, II;
+    if (p.variant === 'summor') {
+      let a = 0, b = 0;
+      for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) {
+        if (x + y === p.s1) a++;
+        if (x + y === p.s2) b++;
+      }
+      [I, II] = [a / 36, b / 36];
+    } else if (p.variant === 'aterlaggning') {
+      const T = p.r + p.b;
+      let med = 0, utan = 0, alla = 0, allaUtan = 0;
+      for (let i = 0; i < T; i++) for (let j = 0; j < T; j++) {
+        alla++;
+        if (i < p.r && j < p.r) med++;
+        if (i !== j) {
+          allaUtan++;
+          if (i < p.r && j < p.r) utan++;
+        }
+      }
+      [I, II] = [med / alla, utan / allaUtan];
+    } else if (p.variant === 'binom') {
+      const cnt = (k) => {
+        let c = 0;
+        for (let m = 0; m < 1 << p.N; m++) if (popcount(m) === k) c++;
+        return c;
+      };
+      [I, II] = [cnt(p.k), cnt(p.k2)];
+    } else if (p.variant === 'minstEnSexa') {
+      let g = 0;
+      const N = 6 ** p.kast;
+      for (let m = 0; m < N; m++) {
+        let sexa = false;
+        for (let i = 0, rr = m; i < p.kast; i++, rr = Math.floor(rr / 6)) if (rr % 6 === 5) sexa = true;
+        if (sexa) g++;
+      }
+      [I, II] = [g / N, p.jamfor === 'halv' ? 0.5 : p.kast / 6];
+    } else {
+      // Låt P(A och B) = x variera över alla möjliga värden.
+      const lo = Math.max(0, p.pA + p.pB - 1), hi = Math.min(p.pA, p.pB);
+      const pairs = [];
+      for (let i = 0; i <= 1000; i++) {
+        const x = lo + ((hi - lo) * i) / 1000;
+        pairs.push([p.sn === 'och' ? x : p.pA + p.pB - x, p.varde]);
+      }
+      return maybeSwap(kvaFromSamples(pairs, 1e-9), p.swapped);
+    }
+    return maybeSwap(kvaFromSamples([[I, II]], 1e-12), p.swapped);
+  },
+
+  'kva-kvadreringsregler'(p) {
+    if (p.variant === 'medTal') {
+      const { N, d } = p;
+      const par = { kvadrat: [(N + d) * (N + d), N * N + d * d], konjugat: [(N + d) * (N - d), N * N - d * d], konjugatFel: [(N + d) * (N - d), N * N] }[p.typ];
+      return maybeSwap(kvaFromSamples([par]), p.swapped);
+    }
+    const f = [
+      (a, b) => [(a + b) ** 2, a * a + b * b],
+      (a, b) => [(a - b) ** 2, (b - a) ** 2],
+      (a, b) => [a * a + b * b, 2 * a * b],
+      (a, b) => [(a + b) * (a - b), a * a - b * b],
+      (a, b) => [(a + b) ** 2, (a - b) ** 2],
+    ][p.par];
+    const r = makeLcg(99);
+    const pairs = [];
+    for (let i = 0; i < 4000; i++) {
+      let a = (r() - 0.5) * 20, b = (r() - 0.5) * 20;
+      if (p.villkor === 'abPos') [a, b] = [Math.abs(a) + 1e-3, Math.abs(b) + 1e-3];
+      if (p.villkor === 'abNeg') [a, b] = [-Math.abs(a) - 1e-3, Math.abs(b) + 1e-3];
+      if (p.villkor === 'aNoll') a = 0;
+      if (p.villkor === 'lika') b = a;
+      if (p.villkor === 'olika' && a === b) continue;
+      pairs.push(f(a, b));
+    }
+    if (p.villkor === 'inget') pairs.push(f(0, 0), f(1, 1), f(0, 2)); // gränsfall
+    return maybeSwap(kvaFromSamples(pairs, 1e-9), p.swapped);
+  },
+
+  'kva-hastighet'(p) {
+    if (p.variant === 'stracka') return maybeSwap(kvaFromSamples([[(p.v1 * p.m1) / 60, (p.v2 * p.m2) / 60]]), p.swapped);
+    if (p.variant === 'tid') return maybeSwap(kvaFromSamples([[p.D1 / p.V1, p.D2 / p.V2]]), p.swapped);
+    if (p.variant === 'medel') {
+      const s = 100;
+      return maybeSwap(kvaFromSamples([[(2 * s) / (s / p.v1 + s / p.v2), (p.v1 + p.v2) / 2]]), p.swapped);
+    }
+    const r = makeLcg(5);
+    const pairs = [];
+    for (let i = 0; i < 2000; i++) {
+      const vBo = 10 + 100 * r(), vAnna = vBo + 1 + 50 * r();
+      const sAnna = 10 + 200 * r(), sBo = p.samma ? sAnna : 10 + 200 * r();
+      pairs.push([sAnna / vAnna, sBo / vBo]);
+    }
+    return maybeSwap(kvaFromSamples(pairs), p.swapped);
+  },
+
   'kva-procent'(p) {
     if (p.variant === 'procentAv') return kvaFromSamples([[(p.p / 100) * p.a, (p.q / 100) * p.b]]);
     if (p.variant === 'brakProcent') {

@@ -121,6 +121,15 @@ function checkTask(t, task) {
     }
   }
 
+  // KVA: ett "Svar: …" i lösningen måste stämma med facit (fångar t.ex. glömda byten av I och II)
+  if (task.delprov === 'KVA') {
+    const SVAR = { A: 'I är större', B: 'II är större', C: 'I är lika med II', D: 'informationen är otillräcklig' };
+    for (const rad of task.losning) {
+      const m = /Svar: (.*?)\.?$/.exec(rad.replace(/<[^>]+>/g, ''));
+      if (m && m[1] !== SVAR[task.rattKey]) errs.push(`lösningen säger "${m[1]}" men facit är ${task.rattKey}`);
+    }
+  }
+
   // Oberoende omräkning av rätt svar
   const checker = checkers[t.id];
   if (!checker) errs.push('ingen oberoende kontroll i test/checkers.js');
