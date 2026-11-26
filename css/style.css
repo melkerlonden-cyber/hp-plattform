@@ -519,6 +519,36 @@ sup {
   line-height: 0;
 }
 
+/* ---------- NOG ---------- */
+.nog-pastaenden {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.nog-pastaenden li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.nog-nr {
+  font-weight: 700;
+  color: var(--muted);
+  flex: none;
+}
+
+.nog-rubrik {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
 /* ---------- Figurer ---------- */
 .figurer {
   display: flex;

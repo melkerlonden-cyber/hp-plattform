@@ -61,7 +61,7 @@
 
       <div class="task-actions">
         <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
-        <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> för att svara, <kbd>Enter</kbd> för nästa.</p>
+        <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>Enter</kbd> för nästa.</p>
       </div>
     </section>
 
@@ -95,7 +95,7 @@
 
       <div class="card" id="prov-oversikt"></div>
       <div class="card bekrafta" id="prov-bekrafta" hidden></div>
-      <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> för att svara, <kbd>←</kbd> <kbd>→</kbd> för att bläddra, <kbd>M</kbd> för att markera.</p>
+      <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>←</kbd> <kbd>→</kbd> för att bläddra, <kbd>M</kbd> för att markera.</p>
     </section>
 
     <!-- ============ Provläge: resultat ============ -->
@@ -117,6 +117,7 @@
   <script src="js/core/registry.js"></script>
   <script src="js/core/figure.js"></script>
   <script src="js/core/engine.js"></script>
+  <script src="js/core/nog.js"></script>
 
   <!-- Mallar: XYZ -->
   <script src="js/templates/xyz/procent-forandring.js"></script>
@@ -156,6 +157,12 @@
   <script src="js/templates/kva/sannolikhet.js"></script>
   <script src="js/templates/kva/kvadreringsregler.js"></script>
   <script src="js/templates/kva/hastighet.js"></script>
+
+  <!-- Mallar: NOG -->
+  <script src="js/templates/nog/alder.js"></script>
+  <script src="js/templates/nog/pris.js"></script>
+  <script src="js/templates/nog/ekvationssystem.js"></script>
+  <script src="js/templates/nog/delbarhet.js"></script>
 
   <!-- Provgenerator -->
   <script src="js/exam.js"></script>

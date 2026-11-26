@@ -55,6 +55,9 @@ function textsOf(task) {
     task.info,
     task.kvantitetI,
     task.kvantitetII,
+    task.pastaende1,
+    task.pastaende2,
+    task.diagram,
     ...task.alternativ.map((a) => a.html),
     ...task.alternativ.map((a) => a.misstag || ''),
     ...task.losning,
@@ -99,7 +102,8 @@ function checkTask(t, task) {
   const errs = checkFigure(t, task);
   const alt = task.alternativ;
 
-  if (alt.length !== 4) errs.push(`${alt.length} alternativ i stället för 4`);
+  const vantatAntal = task.delprov === 'NOG' ? 5 : 4;
+  if (alt.length !== vantatAntal) errs.push(`${alt.length} alternativ i stället för ${vantatAntal}`);
   if (new Set(alt.map((a) => a.key)).size !== alt.length) errs.push('dubbletter bland alternativen (värde)');
   if (new Set(alt.map((a) => a.html)).size !== alt.length) errs.push('dubbletter bland alternativen (text)');
   if (!(task.rattIndex >= 0 && task.rattIndex < alt.length)) errs.push('rätt svar saknas bland alternativen');
@@ -130,6 +134,14 @@ function checkTask(t, task) {
     }
   }
 
+  // NOG: lösningens "Svar: X" måste vara facit
+  if (task.delprov === 'NOG') {
+    for (const rad of task.losning) {
+      const m = /Svar: ([A-E])/.exec(rad.replace(/<[^>]+>/g, ''));
+      if (m && m[1] !== task.rattKey) errs.push(`lösningen säger ${m[1]} men facit är ${task.rattKey}`);
+    }
+  }
+
   // Oberoende omräkning av rätt svar
   const checker = checkers[t.id];
   if (!checker) errs.push('ingen oberoende kontroll i test/checkers.js');
@@ -142,7 +154,7 @@ function checkTask(t, task) {
     }
     if (expected !== undefined) {
       const expKey =
-        task.delprov === 'KVA' || typeof expected === 'string'
+        task.delprov === 'KVA' || task.delprov === 'NOG' || typeof expected === 'string'
           ? String(expected)
           : HP.engine.toOption(expected, 9).key;
       if (expKey !== task.rattKey) {
@@ -160,10 +172,13 @@ let failed = 0;
 
 for (const t of HP.templates) {
   if (FILTER && !t.id.includes(FILTER)) continue;
-  const letters = { A: 0, B: 0, C: 0, D: 0 };
+  const bokstavsMall = t.delprov === 'KVA' || t.delprov === 'NOG';
+  const letters = t.delprov === 'NOG' ? { A: 0, B: 0, C: 0, D: 0, E: 0 } : { A: 0, B: 0, C: 0, D: 0 };
+  let antalKorningar = 0;
   for (const niva of t.nivaer) {
     const fails = [];
     const positions = [0, 0, 0, 0];
+    antalKorningar += RUNS;
     for (let i = 0; i < RUNS; i++) {
       const seed = (niva * 1000003 + i * 7919 + 17) >>> 0;
       total++;
@@ -182,18 +197,23 @@ for (const t of HP.templates) {
       }
       if (errs.length) fails.push({ seed, errs, task });
       positions[task.rattIndex]++;
-      if (t.delprov === 'KVA') letters[task.rattKey]++;
+      if (bokstavsMall) letters[task.rattKey]++;
     }
-    if (t.delprov !== 'KVA' && positions.some((p) => p === 0)) {
+    if (!bokstavsMall && positions.some((p) => p === 0)) {
       fails.push({ seed: '-', errs: [`rätt svar hamnar aldrig på någon av positionerna: ${positions}`] });
     }
     failed += fails.length;
     rows.push({ id: t.id, niva, fails });
   }
-  if (t.delprov === 'KVA') {
+  if (bokstavsMall) {
     const missing = Object.keys(letters).filter((k) => letters[k] === 0);
     if (missing.length) {
       problems.push(`${t.id}: svaret ${missing.join(', ')} förekommer aldrig (fördelning ${JSON.stringify(letters)})`);
+    }
+    // NOG: alla fem svar ska förekomma med rimlig spridning (minst 10 % var).
+    if (t.delprov === 'NOG') {
+      const lag = Object.keys(letters).filter((k) => letters[k] < 0.1 * antalKorningar);
+      if (lag.length) problems.push(`${t.id}: för ovanliga svar ${lag.join(', ')} (fördelning ${JSON.stringify(letters)})`);
     }
     rows.push({ id: t.id, niva: 'fördelning', info: JSON.stringify(letters) });
   }

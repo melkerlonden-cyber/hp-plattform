@@ -5,7 +5,7 @@
   'use strict';
   const HP = window.HP;
   const $ = (s) => document.querySelector(s);
-  const BOKSTAV = ['A', 'B', 'C', 'D'];
+  const BOKSTAV = ['A', 'B', 'C', 'D', 'E'];
   const NIVA_NAMN = { 1: 'Lätt', 2: 'Medel', 3: 'Svår' };
   const SETTINGS_KEY = 'hp-plattform:installningar';
   const pct = (x) => `${Math.round(x * 100)} %`;
@@ -152,7 +152,22 @@
           <div class="kva-cell"><div class="kva-label">Kvantitet II</div><div class="kva-value">${t.kvantitetII}</div></div>
         </div>`;
     }
+    if (t.delprov === 'NOG') {
+      return `<p class="fraga">${t.fraga}</p>${t.info ? `<p class="kva-info">${t.info}</p>` : ''}${t.figur}
+        <ol class="nog-pastaenden">
+          <li><span class="nog-nr">(1)</span> ${t.pastaende1}</li>
+          <li><span class="nog-nr">(2)</span> ${t.pastaende2}</li>
+        </ol>
+        <p class="nog-rubrik">Tillräcklig information för lösningen erhålls</p>`;
+    }
+    if (t.diagram) return `${t.diagram}<p class="fraga">${t.fraga}</p>`;
     return `<p class="fraga">${t.fraga}</p>${t.figur}`;
+  }
+
+  /** Index för tangent 1–5 / A–E, eller undefined. */
+  function tangentIndex(key, antal) {
+    const i = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, a: 0, b: 1, c: 2, d: 3, e: 4 }[key];
+    return i !== undefined && i < antal ? i : undefined;
   }
 
   /** Svarsalternativen som <li>-knappar. klass(i) kan ge extra klasser per alternativ. */
@@ -343,7 +358,7 @@
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'traning' || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    const idx = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[k];
+    const idx = state.task ? tangentIndex(k, state.task.alternativ.length) : undefined;
     if (idx !== undefined && !state.svarat) {
       e.preventDefault();
       answer(idx);
@@ -358,6 +373,7 @@
     vyer,
     uppgiftHtml,
     alternativHtml,
+    tangentIndex,
     BOKSTAV,
     NIVA_NAMN,
     pct,

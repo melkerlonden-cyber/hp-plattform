@@ -92,8 +92,123 @@ function compositions(k, S, min = 1) {
   return out;
 }
 
+/**
+ * NOG-facit genom uppräkning. För varje tillåtet värde (punkt) avgörs om
+ * påstående (1) och (2) är sanna. Sedan kontrolleras om (1) ensamt, (2) ensamt
+ * och (1)+(2) tillsammans ger ett entydigt svar på frågan (mal).
+ */
+function nogFacit(punkter, p, pred, mal) {
+  const s1 = [], s2 = [], s12 = [];
+  for (const v of punkter) {
+    const a = pred(p.k[0], p.c[0], v);
+    const b = pred(p.k[1], p.c[1], v);
+    if (a) s1.push(v);
+    if (b) s2.push(v);
+    if (a && b) s12.push(v);
+  }
+  if (!s12.length) throw new Error('påståendena kan inte vara sanna samtidigt');
+  const entydig = (S) => new Set(S.map((v) => String(mal(v)))).size === 1;
+  const d1 = entydig(s1), d2 = entydig(s2);
+  if (d1 && d2) return 'D';
+  if (d1) return 'A';
+  if (d2) return 'B';
+  return entydig(s12) ? 'C' : 'E';
+}
+
+const DOMAN = {};
+function doman(namn, skapa) {
+  return (DOMAN[namn] ||= skapa());
+}
+function rutnat(xs, ys, f) {
+  const out = [];
+  for (const x of xs) for (const y of ys) out.push(f(x, y));
+  return out;
+}
+const intervall = (a, b, steg = 1) => Array.from({ length: Math.floor((b - a) / steg) + 1 }, (_, i) => a + i * steg);
+
+function okandPred(k) {
+  throw new Error(`kontrollen saknar påståendetypen ${k}`);
+}
+
+
+/** Predikat för varje påståendetyp: (konstanter, värden) → sant/falskt. Skrivna separat från mallarna. */
+const NOG_PRED = {
+  alder: {
+    summa: (c, { a, b }) => a + b === c[0],
+    skillnad: (c, { a, b }) => a - b === c[0],
+    dubbelt: (c, { a, b }) => a === 2 * b,
+    forr: (c, { a }) => a - c[0] === c[1],
+    framtid: (c, { a }) => a + c[0] === c[1],
+    bo: (c, { b }) => b === c[0],
+    framtidSumma: (c, { a, b }) => a + c[0] + b + c[0] === c[1],
+    aldreAn: (c, { a }) => a > c[0],
+  },
+  pris: {
+    t1: (c, { k, b }) => 2 * k + b === c[0],
+    t2: (c, { k, b }) => k + 3 * b === c[0],
+    dyrare: (c, { k, b }) => b - k === c[0],
+    direkt: (c, { b }) => 4 * b === c[0],
+    direkt2: (c, { k, b }) => k === c[0] && k + b === c[1],
+    t1dubbel: (c, { k, b }) => 4 * k + 2 * b === c[0],
+    billigare: (c, { k, b }) => k < b,
+  },
+  ekv: {
+    summa: (c, { x, y }) => x + y === c[0],
+    skillnad: (c, { x, y }) => x - y === c[0],
+    dubbelSumma: (c, { x, y }) => 2 * x + 2 * y === c[0],
+    yVarde: (c, { y }) => y === c[0],
+    tredubbel: (c, { x }) => 3 * x === c[0],
+    plus: (c, { x }) => x + c[0] === c[1],
+    kvadrat: (c, { x }) => x * x === c[0],
+    tecken: (c, { x }) => Math.sign(x) === c[0],
+    relation: (c, { x, y }) => y === c[0] * x,
+  },
+  delbarhet: {
+    dp1: (c, { n }) => n % c[0] === 0,
+    dp2: (c, { n }) => n % c[0] === 0,
+    dp1sq: (c, { n }) => n % c[0] === 0,
+    d2q: (c, { n }) => n % c[0] === 0,
+    d3q: (c, { n }) => n % c[0] === 0,
+    plus1: (c, { n }) => (n + c[0]) % c[1] === 0,
+    mindre: (c, { n }) => n < c[0],
+    stor: (c, { n }) => n > c[0],
+  },
+};
+
+function predikat(tabell) {
+  return (k, c, v) => {
+    const f = tabell[k];
+    if (!f) okandPred(k);
+    return f(c, v);
+  };
+}
+
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
+  _nogFacit: nogFacit,
+
+  // ---------------- NOG ----------------
+
+  'nog-alder'(p) {
+    const punkter = doman('alder', () => rutnat(intervall(1, 120), intervall(1, 120), (a, b) => ({ a, b })).filter((v) => v.a > v.b));
+    return nogFacit(punkter, p, predikat(NOG_PRED.alder), (v) => v.a);
+  },
+
+  'nog-pris'(p) {
+    const punkter = doman('pris', () => rutnat(intervall(1, 150), intervall(1, 150), (k, b) => ({ k, b })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.pris), (v) => v.b);
+  },
+
+  'nog-ekvationssystem'(p) {
+    const punkter = doman('ekv', () => rutnat(intervall(-60, 60), intervall(-60, 60), (x, y) => ({ x, y })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.ekv), (v) => v.x);
+  },
+
+  'nog-delbarhet'(p) {
+    const punkter = doman('delbarhet', () => intervall(1, 3000).map((n) => ({ n })));
+    return nogFacit(punkter, p, predikat(NOG_PRED.delbarhet), (v) => v.n % p.q === 0);
+  },
+
 
   // ---------------- KVA ----------------
 

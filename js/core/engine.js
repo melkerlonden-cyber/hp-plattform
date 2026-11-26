@@ -30,6 +30,15 @@
     'informationen är otillräcklig',
   ];
 
+  const NOG_BOKSTAVER = ['A', 'B', 'C', 'D', 'E'];
+  HP.NOG_ALTERNATIV = [
+    'i (1) men ej i (2)',
+    'i (2) men ej i (1)',
+    'i (1) tillsammans med (2)',
+    'i (1) och (2) var för sig',
+    'ej genom de båda påståendena',
+  ];
+
   function numKey(x) {
     return 'n:' + Math.round(x * 1e9) / 1e9;
   }
@@ -137,6 +146,24 @@
     };
   }
 
+  /**
+   * NOG: en fråga och två påståenden. Mallen returnerar
+   *   { fraga, pastaende1, pastaende2, ratt: 'A'..'E', losning, params, figur? }
+   */
+  function buildNOG(raw) {
+    const idx = NOG_BOKSTAVER.indexOf(raw.ratt);
+    if (idx < 0) throw new Error(`ogiltigt NOG-svar ${raw.ratt}`);
+    return {
+      fraga: raw.fraga,
+      info: raw.info || '',
+      pastaende1: raw.pastaende1,
+      pastaende2: raw.pastaende2,
+      alternativ: HP.NOG_ALTERNATIV.map((html, i) => ({ key: NOG_BOKSTAVER[i], html, misstag: null })),
+      rattIndex: idx,
+      rattKey: raw.ratt,
+    };
+  }
+
   function buildKVA(raw) {
     const idx = BOKSTAVER.indexOf(raw.ratt);
     if (idx < 0) throw new Error(`ogiltigt KVA-svar ${raw.ratt}`);
@@ -154,16 +181,18 @@
   /**
    * Skapar en uppgift. Samma (mall, nivå, seed) ger alltid samma uppgift.
    * @param {object} template
-   * @param {{niva?: number, seed?: number}} opt
+   * @param {{niva?: number, seed?: number, fraga?: number}} opt
+   *   fraga: för DTK – vilken av diagrammets frågor (samma seed ger samma diagram)
    */
   HP.generateTask = function (template, opt = {}) {
     const niva = opt.niva ?? template.nivaer[0];
     const seed = opt.seed ?? HP.randomSeed();
     const rng = HP.createRng(seed);
-    const raw = template.generate(rng, niva);
+    const raw = template.generate(rng, niva, { fraga: opt.fraga });
     let built;
     try {
-      built = template.delprov === 'KVA' ? buildKVA(raw) : buildXYZ(raw, rng);
+      built =
+        template.delprov === 'KVA' ? buildKVA(raw) : template.delprov === 'NOG' ? buildNOG(raw) : buildXYZ(raw, rng);
     } catch (e) {
       e.message = `Mall ${template.id} (nivå ${niva}, seed ${seed}): ${e.message}`;
       throw e;
@@ -177,10 +206,13 @@
       seed,
       ...built,
       figur: raw.figur ? HP.figur.render(raw.figur) : '',
+      diagram: raw.diagram ? HP.diagram.render(raw.diagram) : '',
+      grupp: raw.grupp != null ? `${template.id}:${seed}` : null,
+      fragaIndex: raw.grupp != null ? raw.grupp : null,
       losning: raw.losning || [],
       params: raw.params || {},
     };
   };
 
-  HP.engine = { toOption, numKey, isNice, BOKSTAVER };
+  HP.engine = { toOption, numKey, isNice, BOKSTAVER, NOG_BOKSTAVER };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

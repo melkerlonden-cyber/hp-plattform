@@ -514,7 +514,7 @@
     if (A.view !== 'prov' || !P || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('input, textarea')) return;
     const k = e.key.toLowerCase();
-    const idx = { 1: 0, 2: 1, 3: 2, 4: 3, a: 0, b: 1, c: 2, d: 3 }[k];
+    const idx = A.tangentIndex(k, P.tasks[P.aktuell].alternativ.length);
     if (idx !== undefined) {
       e.preventDefault();
       valj(idx);

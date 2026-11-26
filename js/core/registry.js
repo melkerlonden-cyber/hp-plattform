@@ -28,6 +28,14 @@
     blandningar: 'Blandningar',
     pris: 'Pris och rabatt',
     proportionalitet: 'Proportionalitet',
+    alder: 'Ålder',
+    heltal: 'Delbarhet och heltal',
+    tabeller: 'Tabeller',
+    stapeldiagram: 'Stapeldiagram',
+    linjediagram: 'Linjediagram',
+    cirkeldiagram: 'Cirkeldiagram',
+    kombinerade: 'Kombinerade diagram',
+    kartor: 'Kartor och scheman',
   };
 
   HP.templates = [];
