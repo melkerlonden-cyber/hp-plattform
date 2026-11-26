@@ -31,4 +31,19 @@ function kvaFromSamples(pairs, eps = 1e-9) {
 
 module.exports = {
   _kvaFromSamples: kvaFromSamples,
+
+  // ---------------- XYZ ----------------
+
+  'xyz-procent-forandring'(p) {
+    if (p.typ === 'enkel') return p.start * (1 + p.p / 100);
+    if (p.typ === 'tvaSteg') return p.start * (1 + p.a / 100) * (1 + p.b / 100);
+    if (p.typ === 'baklanges') return p.nytt / (1 + p.p / 100);
+  },
+
+  'xyz-procent-andel'(p) {
+    if (p.typ === 'del') return p.B * (p.p / 100);
+    if (p.typ === 'andel') return (p.a / p.b) * 100;
+    if (p.typ === 'helhet') return p.A / (p.p / 100);
+    if (p.typ === 'procentenheter') return ((p.p2 - p.p1) / p.p1) * 100;
+  },
 };
