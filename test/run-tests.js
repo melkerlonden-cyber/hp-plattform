@@ -442,6 +442,156 @@ if (!FILTER || 'prov'.includes(FILTER)) {
   failed += fel.length;
 }
 
+// ---------- Smart träning (adaptiv) ----------
+function testaAdaptiv() {
+  const fel = [];
+  const A = HP.adaptiv;
+  // De överenskomna reglerna skrivs ut här – testet ska inte läsa dem från modulen,
+  // annars följer det med om någon ändrar dem.
+  const R = { hojEfterRatt: 3, sankEfterFel: 2, repIntervall: [3, 10], svagGrans: 0.6 };
+  const LANGSAM_XYZ = 200000; // 200 s – klart långsammare än HP-takten för XYZ
+  const SNABB_XYZ = 20000;
+  const xyz = HP.templates.filter((t) => t.delprov === 'XYZ');
+  const mk = (t, ratt, tidMs = 20000 /* snabbt */, niva = t.nivaer[0]) => ({ mall: t.id, delprov: t.delprov, omrade: t.omrade, niva, ratt, tidMs });
+
+  // A. Urvalet gynnar svaga områden statistiskt (men starka väljs ibland)
+  {
+    const omr = A.omradesVikter([], { delprov: 'XYZ' });
+    const andelar = [0.1, 0.3, 0.5, 0.7, 0.9];
+    const hist = [];
+    omr.forEach((o, i) => {
+      if (i === omr.length - 1) return; // sista området lämnas orört = nytt
+      const r = andelar[i % andelar.length];
+      for (let j = 0; j < 12; j++) hist.push(mk(o.mallar[j % o.mallar.length], (j * 7) % 10 < r * 10));
+    });
+    const vikter = A.omradesVikter(hist, { delprov: 'XYZ' });
+    const antal = Object.fromEntries(vikter.map((o) => [o.nyckel, 0]));
+    const N = 6000;
+    const rng = HP.createRng(123);
+    for (let i = 0; i < N; i++) antal[A.valj(hist, rng, { delprov: 'XYZ' }, { repetition: false }).omrade.nyckel]++;
+    const testade = vikter.filter((o) => o.kategori !== 'nytt').sort((a, b) => a.beharskning - b.beharskning);
+    const tredjedel = Math.floor(testade.length / 3);
+    const snitt = (lista) => lista.reduce((a, o) => a + antal[o.nyckel], 0) / lista.length / N;
+    const svaga = snitt(testade.slice(0, tredjedel)), starka = snitt(testade.slice(-tredjedel));
+    if (!(svaga > 2 * starka)) fel.push(`svaga områden väljs inte tillräckligt oftare (svagaste tredjedelen ${(svaga * 100).toFixed(1)} %, starkaste ${(starka * 100).toFixed(1)} % per område)`);
+    for (const o of testade.slice(-tredjedel)) if (antal[o.nyckel] / N < 0.01) fel.push(`starkt område ${o.nyckel} repeteras nästan aldrig (${antal[o.nyckel]} av ${N})`);
+    // Parvis: ett klart svagare område ska väljas oftare än ett klart starkare
+    for (const a of testade) for (const b of testade) {
+      if (b.beharskning - a.beharskning > 0.3 && antal[a.nyckel] <= antal[b.nyckel]) fel.push(`${a.nyckel} (${a.beharskning.toFixed(2)}) väljs inte oftare än ${b.nyckel} (${b.beharskning.toFixed(2)})`);
+    }
+    const nytt = vikter.find((o) => o.kategori === 'nytt');
+    if (!nytt || antal[nytt.nyckel] / N < 0.02) fel.push('nya områden prioriteras inte');
+  }
+
+  // B. Nivåjustering enligt reglerna
+  {
+    const t = xyz.find((x) => x.nivaer.length === 3);
+    const ratt = (k, tid) => Array.from({ length: k }, () => mk(t, true, tid));
+    const felx = (k) => Array.from({ length: k }, () => mk(t, false));
+    const langsam = mk(t, true, LANGSAM_XYZ);
+    const fall = [
+      ['ingen historik', [], 1, null],
+      [`${R.hojEfterRatt} rätt i rad`, ratt(R.hojEfterRatt), 2, 'hojd'],
+      [`${R.hojEfterRatt - 1} rätt`, ratt(R.hojEfterRatt - 1), 1, null],
+      [`${2 * R.hojEfterRatt} rätt i rad`, ratt(2 * R.hojEfterRatt), 3, 'hojd'],
+      ['tak vid nivå 3', ratt(3 * R.hojEfterRatt), 3, null],
+      [`höjning och sedan ${R.sankEfterFel} fel`, [...ratt(R.hojEfterRatt), ...felx(R.sankEfterFel)], 1, 'sankt'],
+      ['golv vid nivå 1', felx(2 * R.sankEfterFel), 1, null],
+      ['långsamt rätt bryter serien', [...ratt(R.hojEfterRatt - 1), langsam, mk(t, true)], 1, null],
+      ['fel bryter serien av rätt', [...ratt(R.hojEfterRatt - 1), mk(t, false), mk(t, true)], 1, null],
+      ['rätt bryter serien av fel', [...ratt(2 * R.hojEfterRatt), mk(t, false), mk(t, true), mk(t, false)], 3, null],
+    ];
+    for (const [namn, hist, vantad, andring] of fall) {
+      const r = A.niva(hist, [1, 2, 3]);
+      if (r.niva !== vantad) fel.push(`nivå: "${namn}" gav nivå ${r.niva}, väntat ${vantad}`);
+      if (r.andring !== andring) fel.push(`nivå: "${namn}" gav ändring ${r.andring}, väntat ${andring}`);
+    }
+    if (A.niva(felx(5), [2, 3]).niva !== 2) fel.push('nivå: lägsta tillgängliga nivå respekteras inte');
+    // valj använder områdets nivå
+    const omr = xyz.filter((x) => x.omrade === t.omrade);
+    const hist = Array.from({ length: R.hojEfterRatt }, (_, i) => mk(omr[i % omr.length], true));
+    const rng = HP.createRng(5);
+    let traffar = 0, felaktiga = 0;
+    for (let i = 0; i < 300; i++) {
+      const v = A.valj(hist, rng, { delprov: 'XYZ' }, { repetition: false });
+      if (v.omrade.omrade !== t.omrade) continue;
+      if (v.niva === 2 && v.skal.text.includes('Nivån höjd')) traffar++;
+      else felaktiga++;
+    }
+    if (!traffar || felaktiga) fel.push(`valj använder inte områdets höjda nivå (${traffar} rätt, ${felaktiga} fel)`);
+  }
+
+  // C. Repetition med mellanrum
+  {
+    const X = xyz[0];
+    const Y = xyz.find((t) => t.omrade !== X.omrade);
+    const neutral = (k) => Array.from({ length: k }, () => mk(Y, true));
+    const rng = HP.createRng(9);
+    const ar = (hist) => {
+      const v = A.valj(hist, rng, {});
+      return v.skal.typ === 'repetition' && v.template.id === X.id;
+    };
+    const [i1, i2] = R.repIntervall;
+    let hist = [...neutral(5), mk(X, false)];
+    for (let k = 0; k < i1; k++) {
+      if (ar(hist)) fel.push(`repetition kommer för tidigt (efter ${k} uppgifter)`);
+      hist = [...hist, ...neutral(1)];
+    }
+    if (!ar(hist)) fel.push(`felbesvarad uppgiftstyp kommer inte tillbaka efter ${i1} uppgifter`);
+    hist = [...hist, mk(X, true)];
+    for (let k = 0; k < i2; k++) {
+      if (ar(hist)) fel.push(`kontrollrepetition kommer för tidigt (efter ${k} uppgifter)`);
+      hist = [...hist, ...neutral(1)];
+    }
+    if (!ar(hist)) fel.push(`kontrollrepetition kommer inte efter ${i2} uppgifter`);
+    hist = [...hist, mk(X, true)];
+    for (let k = 0; k < 15; k++) {
+      if (ar(hist)) fel.push('uppgiftstypen repeteras fast den klarats två gånger');
+      hist = [...hist, ...neutral(1)];
+    }
+    const v = A.valj([...neutral(3), mk(X, false), ...neutral(i1)], rng, {});
+    if (!/Repetition/.test(v.skal.text)) fel.push('repetitionen förklaras inte');
+  }
+
+  // D. Tid vägs in
+  {
+    const t = xyz[0];
+    const snabb = Array.from({ length: 8 }, () => mk(t, true, 10000));
+    const langsam = Array.from({ length: 8 }, () => mk(t, true, LANGSAM_XYZ));
+    const felx = Array.from({ length: 8 }, () => mk(t, false));
+    const [b1, b2, b3] = [snabb, langsam, felx].map(A.beharskning);
+    if (!(b1 > b2 && b2 > b3)) fel.push(`tid vägs inte in: snabbt rätt ${b1.toFixed(2)}, långsamt rätt ${b2.toFixed(2)}, fel ${b3.toFixed(2)}`);
+    if (A.poang(langsam[0]) !== 0.5) fel.push('rätt men långsamt ska ge halv poäng');
+    if (A.niva(langsam, [1, 2, 3]).niva !== 1) fel.push('långsamma rätt svar ska inte höja nivån');
+    if (A.beharskning(langsam) >= R.svagGrans) fel.push('ett område med bara långsamma rätt svar räknas inte som (delvis) svagt');
+  }
+
+  // E. Valen är alltid giltiga och förklarade
+  {
+    const rng = HP.createRng(77);
+    for (let i = 0; i < 400; i++) {
+      const filter = rng.pick([{}, { delprov: 'XYZ' }, { delprov: 'KVA' }, { delprov: 'NOG' }, { delprov: 'DTK' }]);
+      const hist = Array.from({ length: rng.int(0, 60) }, () => {
+        const t = rng.pick(HP.templates);
+        return mk(t, rng.chance(0.6), rng.int(5, 200) * 1000, rng.pick(t.nivaer));
+      });
+      const v = A.valj(hist, rng, filter);
+      if (filter.delprov && v.template.delprov !== filter.delprov) fel.push('valet följer inte filtret');
+      if (!v.template.nivaer.includes(v.niva)) fel.push(`ogiltig nivå ${v.niva} för ${v.template.id}`);
+      if (!v.skal || !v.skal.text) fel.push('valet saknar förklaring');
+      else if (v.skal.typ !== 'repetition' && !v.skal.text.includes(HP.OMRADEN[v.template.omrade])) fel.push('förklaringen nämner inte området');
+      HP.generateTask(v.template, { niva: v.niva, seed: i });
+    }
+  }
+  return [...new Set(fel)];
+}
+
+if (!FILTER || 'adaptiv'.includes(FILTER)) {
+  const fel = testaAdaptiv();
+  rows.push({ id: 'smart träning', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
 // ---------- Rapport ----------
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`\nKör varje mall ${RUNS} gånger per nivå (${HP.templates.length} mallar laddade)\n`);
