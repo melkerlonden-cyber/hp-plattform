@@ -1,0 +1,185 @@
+/*
+ * Motorn: kör en mall och bygger en färdig uppgift med svarsalternativ.
+ *
+ * XYZ-mallar returnerar från generate(rng, niva):
+ *   { fraga, ratt, distraktorer: [{ varde, misstag }], fyllnad?, losning: [],
+ *     params, enhet?, maxDecimaler?, min?, max? }
+ *
+ * KVA-mallar returnerar:
+ *   { info, kvantitetI, kvantitetII, ratt: 'A'|'B'|'C'|'D', losning: [], params }
+ *
+ * Ett värde (ratt/varde) kan vara:
+ *   - ett tal (number), som avrundas och måste vara "snyggt"
+ *   - ett bråk (HP.Frac)
+ *   - ett objekt { key, html, num? } för uttryck som 2⁵ eller 25π
+ *   - en funktion som returnerar något av ovanstående (körs i try/catch,
+ *     så att t.ex. division med 0 i en distraktor bara hoppas över)
+ */
+(function (root) {
+  'use strict';
+  const HP = (root.HP = root.HP || {});
+  const { Frac, fmt } = HP;
+
+  const ANTAL_ALTERNATIV = 4;
+  const BOKSTAVER = ['A', 'B', 'C', 'D'];
+
+  HP.KVA_ALTERNATIV = [
+    'I är större än II',
+    'II är större än I',
+    'I är lika med II',
+    'informationen är otillräcklig',
+  ];
+
+  function numKey(x) {
+    return 'n:' + Math.round(x * 1e9) / 1e9;
+  }
+
+  function isNice(x, maxDec) {
+    if (!Number.isFinite(x)) return false;
+    const s = x * 10 ** maxDec;
+    return Math.abs(s - Math.round(s)) < 1e-6;
+  }
+
+  /** Gör om ett värde till { key, html, num, needsNice }. */
+  function toOption(v, maxDec) {
+    if (typeof v === 'function') v = v();
+    if (v instanceof Frac) {
+      return { key: numKey(v.toNumber()), html: fmt.frac(v), num: v.toNumber(), needsNice: false };
+    }
+    if (typeof v === 'number') {
+      return { key: numKey(v), html: fmt.num(v, maxDec), num: v, needsNice: true };
+    }
+    if (v && typeof v === 'object' && 'key' in v && 'html' in v) {
+      return { key: String(v.key), html: v.html, num: v.num, needsNice: false };
+    }
+    throw new Error('Okänt värdeformat: ' + String(v));
+  }
+
+  /** Avrundar till 1, 2 eller 5 gånger en tiopotens. */
+  function niceStep(x) {
+    if (x <= 1) return 1;
+    const p = 10 ** Math.floor(Math.log10(x));
+    const m = x / p;
+    return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
+  }
+
+  /** Reservkandidater när mallens egna distraktorer inte räcker. */
+  function defaultFill(ratt, maxDec) {
+    if (typeof ratt === 'function') ratt = ratt();
+    if (ratt instanceof Frac) {
+      const c = [ratt.add(1), ratt.sub(1), ratt.mul(2), ratt.neg()];
+      if (ratt.n !== 0) c.push(ratt.inv());
+      c.push(ratt.add(new Frac(1, ratt.d)), ratt.sub(new Frac(1, ratt.d)), ratt.add(2));
+      return c;
+    }
+    if (typeof ratt === 'number') {
+      let step;
+      if (Number.isInteger(ratt)) step = niceStep(Math.abs(ratt) / 10);
+      else {
+        let dec = 0;
+        while (dec < maxDec && !isNice(ratt, dec)) dec++;
+        step = 10 ** -dec;
+      }
+      return [1, -1, 2, -2, 3, -3, 4, 5].map((k) => ratt + k * step);
+    }
+    return [];
+  }
+
+  function buildXYZ(raw, rng) {
+    const maxDec = raw.maxDecimaler ?? 2;
+    const maxAbs = raw.maxAbs ?? 1e6;
+    const enhet = raw.enhet || '';
+    const opts = [];
+    const keys = new Set();
+    const htmls = new Set();
+
+    const correct = toOption(raw.ratt, maxDec);
+    correct.misstag = null;
+    opts.push(correct);
+    keys.add(correct.key);
+    htmls.add(correct.html);
+
+    function accept(value, misstag) {
+      if (opts.length >= ANTAL_ALTERNATIV) return;
+      let o;
+      try {
+        o = toOption(value, maxDec);
+      } catch (e) {
+        return; // t.ex. division med 0 i en distraktor
+      }
+      if (o.num !== undefined) {
+        if (!Number.isFinite(o.num) || Math.abs(o.num) > maxAbs) return;
+        if (o.needsNice && !isNice(o.num, maxDec)) return;
+        if (raw.min !== undefined && o.num < raw.min) return;
+        if (raw.max !== undefined && o.num > raw.max) return;
+      }
+      if (keys.has(o.key) || htmls.has(o.html)) return;
+      o.misstag = misstag || null;
+      opts.push(o);
+      keys.add(o.key);
+      htmls.add(o.html);
+    }
+
+    for (const d of raw.distraktorer || []) accept(d.varde, d.misstag);
+    for (const v of raw.fyllnad || []) accept(v);
+    if (opts.length < ANTAL_ALTERNATIV) for (const v of defaultFill(raw.ratt, maxDec)) accept(v);
+    if (opts.length < ANTAL_ALTERNATIV) {
+      throw new Error(`gav bara ${opts.length} svarsalternativ`);
+    }
+
+    const shuffled = rng.shuffle(opts).map((o) => ({ ...o, html: o.html + enhet }));
+    return {
+      fraga: raw.fraga,
+      alternativ: shuffled,
+      rattIndex: shuffled.findIndex((o) => o.key === correct.key),
+      rattKey: correct.key,
+      maxDecimaler: maxDec,
+    };
+  }
+
+  function buildKVA(raw) {
+    const idx = BOKSTAVER.indexOf(raw.ratt);
+    if (idx < 0) throw new Error(`ogiltigt KVA-svar ${raw.ratt}`);
+    return {
+      fraga: raw.fraga || '',
+      info: raw.info || '',
+      kvantitetI: raw.kvantitetI,
+      kvantitetII: raw.kvantitetII,
+      alternativ: HP.KVA_ALTERNATIV.map((html, i) => ({ key: BOKSTAVER[i], html, misstag: null })),
+      rattIndex: idx,
+      rattKey: raw.ratt,
+    };
+  }
+
+  /**
+   * Skapar en uppgift. Samma (mall, nivå, seed) ger alltid samma uppgift.
+   * @param {object} template
+   * @param {{niva?: number, seed?: number}} opt
+   */
+  HP.generateTask = function (template, opt = {}) {
+    const niva = opt.niva ?? template.nivaer[0];
+    const seed = opt.seed ?? HP.randomSeed();
+    const rng = HP.createRng(seed);
+    const raw = template.generate(rng, niva);
+    let built;
+    try {
+      built = template.delprov === 'KVA' ? buildKVA(raw) : buildXYZ(raw, rng);
+    } catch (e) {
+      e.message = `Mall ${template.id} (nivå ${niva}, seed ${seed}): ${e.message}`;
+      throw e;
+    }
+    return {
+      mall: template.id,
+      titel: template.titel,
+      delprov: template.delprov,
+      omrade: template.omrade,
+      niva,
+      seed,
+      ...built,
+      losning: raw.losning || [],
+      params: raw.params || {},
+    };
+  };
+
+  HP.engine = { toOption, numKey, isNice, BOKSTAVER };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

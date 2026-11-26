@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+/*
+ * Kvalitetskontroll av alla uppgiftsmallar.
+ *
+ *   node test/run-tests.js            kör alla mallar 1000 gånger per nivå
+ *   node test/run-tests.js procent    kör bara mallar vars id innehåller "procent"
+ *   node test/run-tests.js -n 200     annat antal körningar
+ *
+ * Skripten läses in i samma ordning som i index.html (utom de som är märkta
+ * data-ui), så testet kör exakt samma kod som webbläsaren.
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const args = process.argv.slice(2);
+let RUNS = 1000;
+const nIdx = args.indexOf('-n');
+if (nIdx >= 0) {
+  RUNS = parseInt(args[nIdx + 1], 10);
+  args.splice(nIdx, 2);
+}
+const FILTER = args[0] || '';
+
+// ---------- Ladda skripten från index.html ----------
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const scripts = [...html.matchAll(/<script\s+src="([^"]+)"([^>]*)><\/script>/g)]
+  .filter((m) => !/data-ui/.test(m[2]))
+  .map((m) => m[1]);
+for (const src of scripts) require(path.join(ROOT, src));
+const HP = globalThis.HP;
+const checkers = require('./checkers.js');
+
+const problems = [];
+
+// Alla mallfiler måste vara inkluderade i index.html.
+function listFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? listFiles(path.join(dir, e.name)) : [path.join(dir, e.name)]
+  );
+}
+for (const f of listFiles(path.join(ROOT, 'js', 'templates'))) {
+  const rel = path.relative(ROOT, f).split(path.sep).join('/');
+  if (!scripts.includes(rel)) problems.push(`${rel} finns inte med i index.html`);
+}
+
+// ---------- Kontroller ----------
+const BAD_TEXT = /NaN|Infinity|undefined|null|\[object|function/;
+
+function textsOf(task) {
+  return [
+    task.fraga,
+    task.info,
+    task.kvantitetI,
+    task.kvantitetII,
+    ...task.alternativ.map((a) => a.html),
+    ...task.alternativ.map((a) => a.misstag || ''),
+    ...task.losning,
+  ].filter((t) => t !== undefined);
+}
+
+function checkTask(t, task) {
+  const errs = [];
+  const alt = task.alternativ;
+
+  if (alt.length !== 4) errs.push(`${alt.length} alternativ i stället för 4`);
+  if (new Set(alt.map((a) => a.key)).size !== alt.length) errs.push('dubbletter bland alternativen (värde)');
+  if (new Set(alt.map((a) => a.html)).size !== alt.length) errs.push('dubbletter bland alternativen (text)');
+  if (!(task.rattIndex >= 0 && task.rattIndex < alt.length)) errs.push('rätt svar saknas bland alternativen');
+  else if (alt[task.rattIndex].key !== task.rattKey) errs.push('rattIndex pekar på fel alternativ');
+
+  for (const s of textsOf(task)) {
+    if (typeof s !== 'string') errs.push(`text är inte en sträng: ${s}`);
+    else if (BAD_TEXT.test(s)) errs.push(`otillåten text: "${s.slice(0, 80)}"`);
+  }
+  if (!task.fraga && !task.kvantitetI) errs.push('frågetext saknas');
+  if (!Array.isArray(task.losning) || task.losning.length === 0) errs.push('lösning saknas');
+
+  for (const a of alt) {
+    if (a.num === undefined) continue;
+    if (!Number.isFinite(a.num)) errs.push(`alternativ är inte ett ändligt tal: ${a.num}`);
+    else if (Math.abs(a.num) > 1e6) errs.push(`orimligt stort tal: ${a.num}`);
+    else if (a.needsNice && !HP.engine.isNice(a.num, task.maxDecimaler)) {
+      errs.push(`för många decimaler: ${a.num}`);
+    }
+  }
+
+  // Oberoende omräkning av rätt svar
+  const checker = checkers[t.id];
+  if (!checker) errs.push('ingen oberoende kontroll i test/checkers.js');
+  else {
+    let expected;
+    try {
+      expected = checker(task.params, task.niva);
+    } catch (e) {
+      errs.push('kontrollen kraschade: ' + e.message);
+    }
+    if (expected !== undefined) {
+      const expKey =
+        task.delprov === 'KVA' || typeof expected === 'string'
+          ? String(expected)
+          : HP.engine.toOption(expected, 9).key;
+      if (expKey !== task.rattKey) {
+        errs.push(`fel facit: mallen säger ${task.rattKey}, kontrollen säger ${expKey}`);
+      }
+    }
+  }
+  return errs;
+}
+
+// ---------- Kör ----------
+const rows = [];
+let total = 0;
+let failed = 0;
+
+for (const t of HP.templates) {
+  if (FILTER && !t.id.includes(FILTER)) continue;
+  const letters = { A: 0, B: 0, C: 0, D: 0 };
+  for (const niva of t.nivaer) {
+    const fails = [];
+    const positions = [0, 0, 0, 0];
+    for (let i = 0; i < RUNS; i++) {
+      const seed = (niva * 1000003 + i * 7919 + 17) >>> 0;
+      total++;
+      let task;
+      try {
+        task = HP.generateTask(t, { niva, seed });
+      } catch (e) {
+        fails.push({ seed, errs: ['kraschade: ' + e.message] });
+        continue;
+      }
+      const errs = checkTask(t, task);
+      // Samma seed ska ge samma uppgift
+      if (i < 20) {
+        const again = HP.generateTask(t, { niva, seed });
+        if (JSON.stringify(again) !== JSON.stringify(task)) errs.push('inte deterministisk för samma seed');
+      }
+      if (errs.length) fails.push({ seed, errs, task });
+      positions[task.rattIndex]++;
+      if (t.delprov === 'KVA') letters[task.rattKey]++;
+    }
+    if (t.delprov !== 'KVA' && positions.some((p) => p === 0)) {
+      fails.push({ seed: '-', errs: [`rätt svar hamnar aldrig på någon av positionerna: ${positions}`] });
+    }
+    failed += fails.length;
+    rows.push({ id: t.id, niva, fails });
+  }
+  if (t.delprov === 'KVA') {
+    const missing = Object.keys(letters).filter((k) => letters[k] === 0);
+    if (missing.length) {
+      problems.push(`${t.id}: svaret ${missing.join(', ')} förekommer aldrig (fördelning ${JSON.stringify(letters)})`);
+    }
+    rows.push({ id: t.id, niva: 'fördelning', info: JSON.stringify(letters) });
+  }
+}
+
+// ---------- Rapport ----------
+const pad = (s, n) => String(s).padEnd(n);
+console.log(`\nKör varje mall ${RUNS} gånger per nivå (${HP.templates.length} mallar laddade)\n`);
+console.log(pad('Mall', 32) + pad('Nivå', 12) + 'Resultat');
+console.log('-'.repeat(70));
+for (const r of rows) {
+  if (r.info) {
+    console.log(pad('', 32) + pad(r.niva, 12) + r.info);
+    continue;
+  }
+  console.log(pad(r.id, 32) + pad(r.niva, 12) + (r.fails.length ? `FEL i ${r.fails.length} körningar` : 'OK'));
+  for (const f of r.fails.slice(0, 3)) {
+    console.log(`    seed ${f.seed}: ${[...new Set(f.errs)].join('; ')}`);
+    if (f.task) {
+      console.log(`      fråga: ${(f.task.fraga || f.task.kvantitetI || '').replace(/<[^>]+>/g, ' ').slice(0, 120)}`);
+      console.log(`      params: ${JSON.stringify(f.task.params)}`);
+    }
+  }
+}
+for (const p of problems) console.log('PROBLEM: ' + p);
+console.log('-'.repeat(70));
+const ok = failed === 0 && problems.length === 0;
+console.log(ok ? `ALLT OK – ${total} uppgifter kontrollerade.` : `MISSLYCKADES – ${failed} felaktiga körningar, ${problems.length} övriga problem.`);
+process.exit(ok ? 0 : 1);

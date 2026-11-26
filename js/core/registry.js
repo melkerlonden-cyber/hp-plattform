@@ -1,0 +1,63 @@
+/*
+ * Register över alla uppgiftsmallar, delprov och områden.
+ */
+(function (root) {
+  'use strict';
+  const HP = (root.HP = root.HP || {});
+
+  HP.DELPROV = {
+    XYZ: 'Matematisk problemlösning',
+    KVA: 'Kvantitativa jämförelser',
+    NOG: 'Kvantitativa resonemang',
+    DTK: 'Diagram, tabeller och kartor',
+  };
+
+  HP.OMRADEN = {
+    procent: 'Procent',
+    brak: 'Bråk',
+    ekvationer: 'Ekvationer',
+    algebra: 'Algebra',
+    potenser: 'Potenser',
+    geometri: 'Geometri',
+    statistik: 'Medelvärde och statistik',
+    sannolikhet: 'Sannolikhet',
+    funktioner: 'Funktioner',
+  };
+
+  HP.templates = [];
+
+  HP.registerTemplate = function (t) {
+    const fel = (msg) => {
+      throw new Error(`Mall ${t.id || '(utan id)'}: ${msg}`);
+    };
+    if (!t.id) fel('saknar id');
+    if (HP.templates.some((x) => x.id === t.id)) fel('id finns redan');
+    if (!HP.DELPROV[t.delprov]) fel(`okänt delprov ${t.delprov}`);
+    if (!HP.OMRADEN[t.omrade]) fel(`okänt område ${t.omrade}`);
+    if (!Array.isArray(t.nivaer) || !t.nivaer.length || t.nivaer.some((n) => ![1, 2, 3].includes(n))) {
+      fel('nivaer måste vara en lista med 1, 2 och/eller 3');
+    }
+    if (typeof t.generate !== 'function') fel('saknar generate()');
+    HP.templates.push(t);
+    return t;
+  };
+
+  /**
+   * Alla (mall, nivå)-par som matchar filtret. Tomt värde = alla.
+   * @returns {{template, niva}[]}
+   */
+  HP.findVariants = function ({ delprov, omrade, niva } = {}) {
+    const out = [];
+    for (const t of HP.templates) {
+      if (delprov && t.delprov !== delprov) continue;
+      if (omrade && t.omrade !== omrade) continue;
+      for (const n of t.nivaer) {
+        if (niva && n !== niva) continue;
+        out.push({ template: t, niva: n });
+      }
+    }
+    return out;
+  };
+
+  HP.getTemplate = (id) => HP.templates.find((t) => t.id === id);
+})(typeof globalThis !== 'undefined' ? globalThis : this);
