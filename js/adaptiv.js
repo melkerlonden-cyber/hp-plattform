@@ -11,6 +11,7 @@
  *     har en basvikt så att de ändå repeteras ibland. Nya områden prioriteras.
  *  3. Nivån per område anpassas: upp efter hojEfterRatt rätt i rad, ned efter
  *     sankEfterFel fel i rad.
+ *     Efter en repetition kommer alltid en vanlig uppgift (högst varannan är repetition).
  *  4. Tid vägs in: rätt men långsammare än HP-takten räknas som ett halvt rätt.
  */
 (function (root) {
@@ -24,6 +25,7 @@
     hojEfterRatt: 3, // så många snabba rätt i rad höjer nivån
     sankEfterFel: 2, // så många fel i rad sänker nivån
     repIntervall: [3, 10], // repetition efter fel, och kontroll efter första rätt
+    maxRepIRad: 1, // högst så många repetitioner i rad
     svagGrans: 0.6, // behärskning under detta = svagt område
     nyttOmrade: 3, // färre försök än så = nytt område
     basVikt: 0.2, // även starka områden väljs ibland
@@ -122,6 +124,15 @@
     return ut.sort((a, b) => a.due - b.due);
   }
 
+  /** Var försök nr i en repetition? (Föregående försök med samma mall var fel, eller fel–rätt.) */
+  function varRepetition(forsok, i) {
+    const tidigare = [];
+    for (let j = i - 1; j >= 0 && tidigare.length < 2; j--) if (forsok[j].mall === forsok[i].mall) tidigare.push(j);
+    if (!tidigare.length) return false;
+    if (poang(forsok[tidigare[0]]) === 0) return true;
+    return tidigare.length === 2 && poang(forsok[tidigare[1]]) === 0;
+  }
+
   /** Statistik och vikt för varje område. */
   function omradesVikter(forsok, filter = {}) {
     return omraden(filter).map((o) => {
@@ -160,7 +171,10 @@
       const t = HP.getTemplate(r.mall);
       return r.due <= n && t && (!filter.delprov || t.delprov === filter.delprov);
     });
-    if (due.length && opt.repetition !== false) {
+    // Högst varannan uppgift är en repetition, så att nytt material hinner komma in.
+    let repIRad = 0;
+    for (let i = n - 1; i >= 0 && varRepetition(forsok, i); i--) repIRad++;
+    if (due.length && opt.repetition !== false && repIRad < REGLER.maxRepIRad) {
       const r = due[0];
       const t = HP.getTemplate(r.mall);
       const o = vikter.find((x) => x.nyckel === omradeNyckel(t.delprov, t.omrade));
@@ -195,5 +209,5 @@
     return { template: t, niva: narmast(t.nivaer, L), skal: { typ: o.kategori, text }, omrade: o };
   }
 
-  HP.adaptiv = { REGLER, REF_TID, poang, beharskning, niva, repetitioner, omradesVikter, valj, omradeNyckel };
+  HP.adaptiv = { REGLER, REF_TID, poang, beharskning, niva, repetitioner, varRepetition, omradesVikter, valj, omradeNyckel };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

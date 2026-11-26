@@ -98,7 +98,7 @@
   };
 
   HP.progress = {
-    record(task, ratt, tidMs) {
+    record(task, ratt, tidMs, lage = 'fri') {
       const d = load();
       d.forsok.push({
         t: Date.now(),
@@ -109,6 +109,7 @@
         seed: task.seed,
         ratt: !!ratt,
         tidMs: Math.round(tidMs),
+        lage,
       });
       save(d);
     },

@@ -34,6 +34,20 @@ Figurer kontrolleras åt båda hållen: varje tal i en figuretikett måste finna
 i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 (cm, °) måste synas i figuren. Geometriuppgifter måste ha en figur.
 
+## Smart träning
+
+`js/adaptiv.js` väljer nästa uppgift ur träningshistoriken (reglerna i `REGLER`):
+
+- **Repetition med mellanrum:** en uppgiftstyp man svarat fel på kommer tillbaka
+  (ny variant) efter 3 andra uppgifter, och efter första rätt en gång till efter 10.
+  Högst varannan uppgift är en repetition.
+- **Svaga områden oftare:** vikt = 0,2 + 2 · (1 − behärskning); nya områden får förtur.
+- **Nivå per område:** upp efter 3 snabba rätt i rad, ned efter 2 fel i rad.
+- **Tid:** rätt men långsammare än HP-takten räknas som ett halvt rätt.
+
+Testet (`node test/run-tests.js adaptiv`) kontrollerar reglerna med egna
+värden och att urvalet statistiskt gynnar svaga områden.
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
@@ -47,6 +61,7 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 - `js/core/` – slump, bråk, formatering, SVG-figurer, diagram, NOG/DTK-stöd, register, motor
 - `js/exam.js` – provgenerator (DTK i diagramgrupper)
 - `js/prov.js` – provläget
+- `js/adaptiv.js` – smart träning
 - `js/templates/` – uppgiftsmallar (XYZ, KVA …)
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

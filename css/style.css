@@ -279,6 +279,37 @@ legend {
   cursor: not-allowed;
 }
 
+/* ---------- Smart träning ---------- */
+.smart-kort {
+  border-color: var(--accent);
+}
+
+.smart-kort h2 {
+  margin-bottom: 0.3rem;
+}
+
+.smart-kort .chips {
+  margin: 0.7rem 0 0.2rem;
+}
+
+.smart-kort .btn {
+  margin-top: 0.8rem;
+}
+
+.skal {
+  margin: 0 0 0.7rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.skal-ikon {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* ---------- Uppgift ---------- */
 .task-bar {
   display: flex;

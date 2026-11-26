@@ -26,6 +26,15 @@
       <p class="lead">Välj vad du vill öva på. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.</p>
       <p class="idag" id="idag-sammanfattning"></p>
 
+      <div class="card smart-kort">
+        <h2>Smart träning</h2>
+        <p class="hint">Väljer uppgifter utifrån din statistik: oftare svaga områden, nivån anpassas efter hur det går och uppgiftstyper du svarat fel på kommer tillbaka efter en stund.</p>
+        <div class="chips" id="smart-delprov"></div>
+        <p class="hint" id="smart-info"></p>
+        <button type="button" class="btn btn-primary btn-block" id="starta-smart">Starta smart träning</button>
+      </div>
+
+      <h2 class="sektion">Välj själv</h2>
       <div class="card setup">
         <fieldset>
           <legend>Delprov</legend>
@@ -53,6 +62,7 @@
       </div>
 
       <article class="card task" id="uppgift" aria-live="polite">
+        <p class="skal" id="uppgift-skal" hidden></p>
         <div class="tags" id="uppgift-meta"></div>
         <div class="task-body" id="uppgift-text"></div>
         <ol class="alternativ" id="uppgift-alternativ"></ol>

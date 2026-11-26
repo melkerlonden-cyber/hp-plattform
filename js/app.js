@@ -18,6 +18,9 @@
     start: 0,
     session: { antal: 0, ratt: 0 },
     senasteMall: null,
+    smart: null, // { delprov } när smart träning är igång
+    skal: null, // varför uppgiften valdes (smart träning)
+    smartDelprov: '',
   };
 
   // ---------- Inställningar ----------
@@ -129,10 +132,37 @@
       ? `Idag: ${s.idag.antal} uppgifter, ${pct(s.idag.andel)} rätt.`
       : '';
 
+    // Smart träning: valfritt delprov
+    chipGroup(
+      $('#smart-delprov'),
+      [{ value: '', label: 'Alla' }, ...delprov.map((d) => ({ value: d, label: d }))],
+      state.smartDelprov,
+      (v) => {
+        state.smartDelprov = v;
+        renderSetup();
+      }
+    );
+    const vikter = HP.adaptiv.omradesVikter(HP.progress.all(), { delprov: state.smartDelprov || undefined });
+    const svaga = vikter.filter((o) => o.kategori === 'svagt').sort((a, b) => a.beharskning - b.beharskning);
+    $('#smart-info').textContent = svaga.length
+      ? `Fokus just nu: ${svaga.slice(0, 3).map((o) => HP.OMRADEN[o.omrade] + ' (' + o.delprov + ')').join(', ')}.`
+      : HP.progress.all().length
+        ? 'Inga tydligt svaga områden ännu – blandad träning med repetition.'
+        : 'Börja med några uppgifter så lär sig träningen var du behöver öva mest.';
+
     saveSettings();
   }
 
   function startaTraning() {
+    state.smart = null;
+    state.session = { antal: 0, ratt: 0 };
+    state.senasteMall = null;
+    show('traning');
+    nextTask();
+  }
+
+  function startaSmart() {
+    state.smart = { delprov: state.smartDelprov || undefined };
     state.session = { antal: 0, ratt: 0 };
     state.senasteMall = null;
     show('traning');
@@ -181,6 +211,8 @@
   }
 
   function nextTask() {
+    if (state.smart) return nextSmart();
+    state.skal = null;
     const varianter = HP.findVariants(filterArgs());
     if (!varianter.length) return show('start');
     let pool = varianter.filter((v) => v.template.id !== state.senasteMall);
@@ -201,8 +233,22 @@
     renderTask();
   }
 
+  /** Smart träning: HP.adaptiv väljer mall, nivå och förklaring ur historiken. */
+  function nextSmart() {
+    const val = HP.adaptiv.valj(HP.progress.all(), HP.createRng(), state.smart);
+    state.task = HP.generateTask(val.template, { niva: val.niva });
+    state.skal = val.skal;
+    state.senasteMall = val.template.id;
+    state.svarat = false;
+    state.start = performance.now();
+    renderTask();
+  }
+
   function renderTask() {
     const t = state.task;
+    const skal = $('#uppgift-skal');
+    skal.hidden = !state.skal;
+    if (state.skal) skal.innerHTML = `<span class="skal-ikon" aria-hidden="true">${state.skal.typ === 'repetition' ? '↻' : '◎'}</span> ${state.skal.text}`;
     $('#uppgift-meta').innerHTML = [t.delprov, HP.OMRADEN[t.omrade], `Nivå ${t.niva} · ${NIVA_NAMN[t.niva]}`]
       .map((s) => `<span class="tag">${s}</span>`)
       .join('');
@@ -231,7 +277,7 @@
     const t = state.task;
     const ok = i === t.rattIndex;
     const tid = performance.now() - state.start;
-    HP.progress.record(t, ok, tid);
+    HP.progress.record(t, ok, tid, state.smart ? 'smart' : 'fri');
     state.session.antal++;
     if (ok) state.session.ratt++;
     renderSession();
@@ -353,6 +399,7 @@
   });
 
   $('#starta').addEventListener('click', startaTraning);
+  $('#starta-smart').addEventListener('click', startaSmart);
   $('#nasta').addEventListener('click', nextTask);
 
   document.addEventListener('keydown', (e) => {

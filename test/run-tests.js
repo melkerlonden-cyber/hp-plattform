@@ -553,6 +553,23 @@ function testaAdaptiv() {
     if (!/Repetition/.test(v.skal.text)) fel.push('repetitionen förklaras inte');
   }
 
+  // C2. Högst varannan uppgift är en repetition, även om man svarar fel på allt
+  {
+    const rng = HP.createRng(31);
+    let hist = [];
+    let reps = 0, iRad = 0, maxIRad = 0;
+    for (let i = 0; i < 60; i++) {
+      const v = A.valj(hist, rng, { delprov: 'XYZ' });
+      const ar = v.skal.typ === 'repetition';
+      reps += ar;
+      iRad = ar ? iRad + 1 : 0;
+      maxIRad = Math.max(maxIRad, iRad);
+      hist = [...hist, mk(v.template, false)];
+    }
+    if (maxIRad > 1) fel.push(`${maxIRad} repetitioner i rad – nytt material trängs undan`);
+    if (reps < 10) fel.push(`för få repetitioner när allt besvaras fel (${reps} av 60)`);
+  }
+
   // D. Tid vägs in
   {
     const t = xyz[0];
