@@ -1,0 +1,114 @@
+/*
+ * Provgenerator. Skapar ett provpass med ett givet antal uppgifter per delprov,
+ * ordnade som på HP (XYZ, KVA, NOG, DTK) och från lättare till svårare inom
+ * varje delprov. Samma seed ger samma prov, så ett prov kan sparas som en lista
+ * med referenser (mall, nivå, seed) och återskapas exakt.
+ */
+(function (root) {
+  'use strict';
+  const HP = (root.HP = root.HP || {});
+
+  const ORDNING = ['XYZ', 'KVA', 'NOG', 'DTK'];
+  const HP_UPPGIFTER = 40; // ett kvantitativt provpass på HP
+  const HP_MINUTER = 55;
+
+  HP.PROVPASS = {
+    kvant: {
+      id: 'kvant',
+      namn: 'Kvantitativt provpass',
+      beskrivning: 'Som på högskoleprovet: 12 XYZ, 10 KVA, 6 NOG och 12 DTK på 55 minuter.',
+      delar: { XYZ: 12, KVA: 10, NOG: 6, DTK: 12 },
+      minuter: 55,
+    },
+    'xyz-kva': {
+      id: 'xyz-kva',
+      namn: 'XYZ + KVA',
+      beskrivning: 'De två första delarna av ett kvantitativt pass: 12 XYZ och 10 KVA.',
+      delar: { XYZ: 12, KVA: 10 },
+      minuter: 30,
+    },
+  };
+
+  /** Delprov i passet som saknar mallar. */
+  function saknade(delar) {
+    return ORDNING.filter((d) => (delar[d] || 0) > 0 && !HP.templates.some((t) => t.delprov === d));
+  }
+
+  /** Tid i samma takt som HP (55 min på 40 uppgifter), avrundat. */
+  function standardTid(delar) {
+    const antal = Object.values(delar).reduce((a, b) => a + (b || 0), 0);
+    return Math.max(1, Math.round((HP_MINUTER * antal) / HP_UPPGIFTER));
+  }
+
+  /**
+   * Önskad nivå för varje uppgift i ett delprov: stigande, ungefär lika många
+   * på varje nivå som delprovet har mallar för.
+   */
+  function nivaPlan(antal, nivaer) {
+    return Array.from({ length: antal }, (_, i) => nivaer[Math.floor((nivaer.length * i) / antal)]);
+  }
+
+  const textNyckel = (t) => [t.fraga, t.info, t.kvantitetI, t.kvantitetII].join('|');
+
+  /**
+   * Skapar ett prov.
+   * @returns {{ pass, seed, uppgifter: {mall, niva, seed, delprov, omrade}[], tasks: object[] }}
+   */
+  function skapa(pass, seed = HP.randomSeed()) {
+    const saknas = saknade(pass.delar);
+    if (saknas.length) throw new Error(`Det finns inga uppgifter för ${saknas.join(', ')} ännu.`);
+    const rng = HP.createRng(seed);
+    const uppgifter = [];
+    const tasks = [];
+    const texter = new Set();
+
+    for (const delprov of ORDNING) {
+      const antal = pass.delar[delprov] || 0;
+      if (!antal) continue;
+      const mallar = rng.shuffle(HP.templates.filter((t) => t.delprov === delprov));
+      const nivaer = [...new Set(mallar.flatMap((t) => t.nivaer))].sort();
+      const plan = nivaPlan(antal, nivaer);
+      let anvanda = new Set();
+      const perOmrade = {};
+      const valda = [];
+
+      for (const mal of plan) {
+        if (anvanda.size === mallar.length) anvanda = new Set(); // fler uppgifter än mallar
+        const kandidater = mallar.filter((t) => !anvanda.has(t.id));
+        // Närmast önskad nivå först, sedan område som förekommit minst.
+        const avstand = (t) => Math.min(...t.nivaer.map((n) => Math.abs(n - mal)));
+        kandidater.sort((a, b) => avstand(a) - avstand(b) || (perOmrade[a.omrade] || 0) - (perOmrade[b.omrade] || 0));
+        const t = kandidater[0];
+        const niva = t.nivaer.reduce((bast, n) => (Math.abs(n - mal) < Math.abs(bast - mal) ? n : bast));
+        anvanda.add(t.id);
+        perOmrade[t.omrade] = (perOmrade[t.omrade] || 0) + 1;
+        valda.push({ t, niva });
+      }
+
+      // Från lättare till svårare (stabil sortering behåller blandningen av områden).
+      valda.sort((a, b) => a.niva - b.niva);
+
+      for (const { t, niva } of valda) {
+        let task, s;
+        for (let forsok = 0; forsok < 50; forsok++) {
+          s = rng.int(0, 4294967295);
+          task = HP.generateTask(t, { niva, seed: s });
+          if (!texter.has(textNyckel(task))) break;
+        }
+        texter.add(textNyckel(task));
+        uppgifter.push({ mall: t.id, niva, seed: s, delprov, omrade: t.omrade });
+        tasks.push(task);
+      }
+    }
+    return { pass, seed, uppgifter, tasks };
+  }
+
+  /** Återskapar en uppgift från en sparad referens. */
+  function bygg(ref) {
+    const t = HP.getTemplate(ref.mall);
+    if (!t) throw new Error(`Mallen ${ref.mall} finns inte längre`);
+    return HP.generateTask(t, { niva: ref.niva, seed: ref.seed });
+  }
+
+  HP.exam = { ORDNING, saknade, standardTid, nivaPlan, skapa, bygg, textNyckel, tillganglig: (pass) => saknade(pass.delar).length === 0 };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -199,6 +199,94 @@ for (const t of HP.templates) {
   }
 }
 
+// ---------- Provgeneratorn ----------
+function testaProv() {
+  const fel = [];
+  const ex = HP.exam;
+  const PROV_RUNS = Math.max(20, Math.round(RUNS / 5));
+
+  // Pass med delprov som saknar mallar ska markeras som otillgängliga och inte gå att skapa.
+  for (const pass of Object.values(HP.PROVPASS)) {
+    const vantat = Object.keys(pass.delar).every((d) => HP.templates.some((t) => t.delprov === d));
+    if (ex.tillganglig(pass) !== vantat) fel.push(`${pass.id}: tillganglig() ger fel svar`);
+    if (!vantat) {
+      let kastade = false;
+      try {
+        ex.skapa(pass, 1);
+      } catch (e) {
+        kastade = true;
+      }
+      if (!kastade) fel.push(`${pass.id}: gick att skapa trots att delprov saknas`);
+    }
+  }
+
+  const konfig = [
+    ...Object.values(HP.PROVPASS).filter((p) => ex.tillganglig(p)),
+    { id: 'litet', delar: { XYZ: 1 }, minuter: 2 },
+    { id: 'bara-kva', delar: { XYZ: 0, KVA: 4 }, minuter: 6 },
+    { id: 'stort', delar: { XYZ: 40, KVA: 25 }, minuter: 90 }, // fler uppgifter än mallar
+  ];
+  let antalProv = 0;
+
+  for (const pass of konfig) {
+    for (let i = 0; i < PROV_RUNS; i++) {
+      const seed = 9000 + i * 31;
+      const prov = ex.skapa(pass, seed);
+      antalProv++;
+      const f = (msg) => fel.push(`${pass.id} seed ${seed}: ${msg}`);
+      const u = prov.uppgifter;
+
+      // Rätt antal per delprov
+      for (const d of ex.ORDNING) {
+        const n = u.filter((x) => x.delprov === d).length;
+        if (n !== (pass.delar[d] || 0)) f(`${d}: ${n} uppgifter i stället för ${pass.delar[d] || 0}`);
+      }
+      if (u.length !== prov.tasks.length) f('antalet uppgifter och referenser skiljer sig');
+
+      // Delprovsordning och stigande svårighet inom varje delprov
+      for (let j = 1; j < u.length; j++) {
+        const a = ex.ORDNING.indexOf(u[j - 1].delprov), b = ex.ORDNING.indexOf(u[j].delprov);
+        if (b < a) f('delproven kommer i fel ordning');
+        if (a === b && u[j].niva < u[j - 1].niva) f(`${u[j].delprov}: svårigheten sjunker vid uppgift ${j + 1}`);
+      }
+
+      // Inga dubbletter: varken samma referens eller samma uppgiftstext
+      if (new Set(u.map((x) => `${x.mall}|${x.niva}|${x.seed}`)).size !== u.length) f('samma uppgift förekommer två gånger');
+      if (new Set(prov.tasks.map(ex.textNyckel)).size !== u.length) f('två uppgifter har identisk text');
+
+      // Samma mall används inte två gånger när det finns tillräckligt många mallar
+      for (const d of ex.ORDNING) {
+        const mallar = u.filter((x) => x.delprov === d).map((x) => x.mall);
+        const tillgangliga = HP.templates.filter((t) => t.delprov === d).length;
+        if (mallar.length <= tillgangliga && new Set(mallar).size !== mallar.length) f(`${d}: samma mall används flera gånger`);
+      }
+
+      // Blandad svårighet när delprovet är tillräckligt stort
+      for (const d of ex.ORDNING) {
+        const nivaer = u.filter((x) => x.delprov === d).map((x) => x.niva);
+        if (nivaer.length >= 6 && new Set(nivaer).size < 2) f(`${d}: bara en svårighetsnivå`);
+      }
+
+      // Deterministiskt och återskapbart från referenserna
+      if (i < 10) {
+        const igen = ex.skapa(pass, seed);
+        if (JSON.stringify(igen.uppgifter) !== JSON.stringify(u)) f('samma seed gav ett annat prov');
+        u.forEach((ref, j) => {
+          if (ex.textNyckel(ex.bygg(ref)) !== ex.textNyckel(prov.tasks[j])) f(`uppgift ${j + 1} kan inte återskapas från referensen`);
+        });
+      }
+    }
+  }
+  return { fel, antalProv };
+}
+
+if (!FILTER || 'prov'.includes(FILTER)) {
+  const { fel, antalProv } = testaProv();
+  rows.push({ id: 'provgeneratorn', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  total += antalProv;
+  failed += fel.length;
+}
+
 // ---------- Rapport ----------
 const pad = (s, n) => String(s).padEnd(n);
 console.log(`\nKör varje mall ${RUNS} gånger per nivå (${HP.templates.length} mallar laddade)\n`);
