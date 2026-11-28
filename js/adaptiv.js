@@ -18,8 +18,12 @@
   'use strict';
   const HP = (root.HP = root.HP || {});
 
-  /** Ungefärlig tid per uppgift på HP (55 min / 40 uppgifter, viktat per delprov). */
-  const REF_TID = { XYZ: 90000, KVA: 60000, NOG: 80000, DTK: 90000 };
+  /**
+   * Tidsbudget per uppgift och delprov (ms), utifrån en vanlig fördelning av ett
+   * 55-minuterspass: kvant XYZ 12, KVA 10, NOG 10, DTK 23 min; verbal ORD 3,
+   * LÄS 22, MEK 8, ELF 22 min. Rätt svar som tar längre tid räknas som "långsamt".
+   */
+  const REF_TID = { XYZ: 60000, KVA: 60000, NOG: 100000, DTK: 115000, ORD: 18000, 'LÄS': 130000, MEK: 48000, ELF: 130000 };
 
   const REGLER = {
     hojEfterRatt: 3, // så många snabba rätt i rad höjer nivån

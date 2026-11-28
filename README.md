@@ -43,7 +43,8 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
   Högst varannan uppgift är en repetition.
 - **Svaga områden oftare:** vikt = 0,2 + 2 · (1 − behärskning); nya områden får förtur.
 - **Nivå per område:** upp efter 3 snabba rätt i rad, ned efter 2 fel i rad.
-- **Tid:** rätt men långsammare än HP-takten räknas som ett halvt rätt.
+- **Tid:** rätt men långsammare än tidsbudgeten för delprovet räknas som ett halvt
+  rätt (XYZ/KVA 60 s, NOG 100 s, DTK 115 s, ORD 18 s, MEK 48 s, LÄS/ELF 130 s).
 
 Testet (`node test/run-tests.js adaptiv`) kontrollerar reglerna med egna
 värden och att urvalet statistiskt gynnar svaga områden.

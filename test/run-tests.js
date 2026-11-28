@@ -581,6 +581,17 @@ function testaAdaptiv() {
     if (A.poang(langsam[0]) !== 0.5) fel.push('rätt men långsamt ska ge halv poäng');
     if (A.niva(langsam, [1, 2, 3]).niva !== 1) fel.push('långsamma rätt svar ska inte höja nivån');
     if (A.beharskning(langsam) >= R.svagGrans) fel.push('ett område med bara långsamma rätt svar räknas inte som (delvis) svagt');
+
+    // Tidsgränsen gäller per delprov (överenskomna budgetar, skrivna här och inte lästa från modulen)
+    const BUDGET = { XYZ: 60000, KVA: 60000, NOG: 100000, DTK: 115000, ORD: 18000, 'LÄS': 130000, MEK: 48000, ELF: 130000 };
+    for (const [delprov, ms] of Object.entries(BUDGET)) {
+      const forsok = (tid) => ({ mall: 'x', delprov, omrade: 'x', ratt: true, tidMs: tid });
+      if (A.poang(forsok(ms - 1000)) !== 1) fel.push(`${delprov}: ${(ms - 1000) / 1000} s ska räknas som i takt`);
+      if (A.poang(forsok(ms + 1000)) !== 0.5) fel.push(`${delprov}: ${(ms + 1000) / 1000} s ska räknas som långsamt`);
+    }
+    // Samma tid kan vara långsam för ett delprov men inte för ett annat
+    const tid = 80000;
+    if (A.poang({ delprov: 'XYZ', ratt: true, tidMs: tid }) !== 0.5 || A.poang({ delprov: 'DTK', ratt: true, tidMs: tid }) !== 1) fel.push('80 s ska vara långsamt för XYZ men inte för DTK');
   }
 
   // E. Valen är alltid giltiga och förklarade
