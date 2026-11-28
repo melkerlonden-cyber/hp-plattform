@@ -784,4 +784,6 @@ Object.assign(module.exports, {
       t3: minuter(d.t3.avg, d.t3.fram),
     };
   },
+  // Verbal strategi: inga räknade värden. Orden kontrolleras mot ordbanken i run-tests.js.
+  'ord-strategi': () => ({}),
 });

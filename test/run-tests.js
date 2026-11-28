@@ -31,6 +31,7 @@ const scripts = [...html.matchAll(/<script\s+src="([^"]+)"([^>]*)><\/script>/g)]
 for (const src of scripts) require(path.join(ROOT, src));
 const HP = globalThis.HP;
 const checkers = require('./checkers.js');
+const verbal = require('./verbal-tester.js');
 
 const problems = [];
 
@@ -41,7 +42,7 @@ function listFiles(dir) {
     e.isDirectory() ? listFiles(path.join(dir, e.name)) : [path.join(dir, e.name)]
   );
 }
-for (const f of [...listFiles(path.join(ROOT, 'js', 'templates')), ...listFiles(path.join(ROOT, 'js', 'genomgangar'))]) {
+for (const f of [...listFiles(path.join(ROOT, 'js', 'templates')), ...listFiles(path.join(ROOT, 'js', 'genomgangar')), ...listFiles(path.join(ROOT, 'js', 'data'))]) {
   const rel = path.relative(ROOT, f).split(path.sep).join('/');
   if (!scripts.includes(rel)) problems.push(`${rel} finns inte med i index.html`);
 }
@@ -217,6 +218,7 @@ function checkNogAntaganden(t, task, korning) {
 }
 
 function checkTask(t, task, korning = 0) {
+  if (t.verbal) return [...verbal.checkVerbalTask(HP, t, task), ...checkVerbalGemensamt(task)];
   const errs = [...checkFigure(t, task), ...checkDiagram(task), ...checkNogAntaganden(t, task, korning)];
   const alt = task.alternativ;
 
@@ -283,6 +285,20 @@ function checkTask(t, task, korning = 0) {
   return errs;
 }
 
+/** Allmänna textkontroller som gäller även verbala uppgifter. */
+function checkVerbalGemensamt(task) {
+  const errs = [];
+  if (!(task.rattIndex >= 0 && task.rattIndex < task.alternativ.length)) errs.push('rätt svar saknas bland alternativen');
+  else if (task.alternativ[task.rattIndex].key !== task.rattKey) errs.push('rattIndex pekar på fel alternativ');
+  for (const s of [task.fraga, task.info, task.lasText, ...task.alternativ.map((a) => a.html)]) {
+    if (typeof s !== 'string') errs.push(`text är inte en sträng: ${s}`);
+    else if (BAD_TEXT.test(s)) errs.push(`otillåten text: "${s.slice(0, 80)}"`);
+  }
+  if (!task.fraga) errs.push('frågetext saknas');
+  if (!Array.isArray(task.losning) || task.losning.length === 0) errs.push('lösning saknas');
+  return errs;
+}
+
 // ---------- Kör ----------
 const rows = [];
 let total = 0;
@@ -290,8 +306,9 @@ let failed = 0;
 
 for (const t of HP.templates) {
   if (FILTER && !t.id.includes(FILTER)) continue;
-  const bokstavsMall = t.delprov === 'KVA' || t.delprov === 'NOG';
-  const letters = t.delprov === 'NOG' ? { A: 0, B: 0, C: 0, D: 0, E: 0 } : { A: 0, B: 0, C: 0, D: 0 };
+  const bokstavsMall = t.delprov === 'KVA' || t.delprov === 'NOG' || !!t.verbal;
+  const femAlt = t.delprov === 'NOG' || t.delprov === 'ORD';
+  const letters = femAlt ? { A: 0, B: 0, C: 0, D: 0, E: 0 } : { A: 0, B: 0, C: 0, D: 0 };
   let antalKorningar = 0;
   for (const niva of t.nivaer) {
     const fails = [];
@@ -328,6 +345,7 @@ for (const t of HP.templates) {
     if (missing.length) {
       problems.push(`${t.id}: svaret ${missing.join(', ')} förekommer aldrig (fördelning ${JSON.stringify(letters)})`);
     }
+    if (t.verbal) problems.push(...verbal.testaSpridning(t.id, letters, antalKorningar));
     // NOG: alla fem svar ska förekomma med rimlig spridning (minst 10 % var).
     if (t.delprov === 'NOG') {
       const lag = Object.keys(letters).filter((k) => letters[k] < 0.1 * antalKorningar);
@@ -722,7 +740,14 @@ function testaGenomgangar() {
     if (!HP.genomgang.forOmrade(t.omrade).length) fel.push(`området ${t.omrade} (${t.delprov}) saknar genomgång`);
     if (!HP.genomgang.forUppgift(t).length) fel.push(`mallen ${t.id} får ingen länk till en genomgång`);
   }
-  for (const d of ['KVA', 'NOG']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
+  for (const g of HP.genomgangar)
+    for (const [ord, ratt] of Object.entries(g.ordbank || {})) {
+      const p = HP.ordbank.hamta(ord);
+      if (!p) fel.push(`${g.id}: ordet ${ord} finns inte i ordbanken`);
+      else if (p.ratt !== ratt) fel.push(`${g.id}: ${ord} betyder "${p.ratt}" i ordbanken, inte "${ratt}"`);
+      else if (!JSON.stringify(HP.genomgang.bygg(g).kort).includes(ratt)) fel.push(`${g.id}: betydelsen av ${ord} nämns inte`);
+    }
+  for (const d of ['KVA', 'NOG', 'ORD']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
   return [...new Set(fel)];
 }
 
@@ -731,6 +756,18 @@ if (!FILTER || 'genomgang'.includes(FILTER)) {
   const fel = testaGenomgangar();
   rows.push({ id: `genomgångar (${HP.genomgangar.length} st)`, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
   failed += fel.length;
+}
+
+// ---------- Verbalt: ordbank, ordkort, blindtest ----------
+if (!FILTER || 'ord'.includes(FILTER) || FILTER.startsWith('ord')) {
+  for (const [namn, fel] of [
+    [`ordbank (${HP.ordbank.lista.length} ord)`, verbal.testaOrdbank(HP)],
+    ['ordkort', verbal.testaOrdkort(HP)],
+    ['blindtest ORD', verbal.testaBlindtest(HP, 'ORD')],
+  ]) {
+    rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+    failed += fel.length;
+  }
 }
 
 // ---------- Rapport ----------

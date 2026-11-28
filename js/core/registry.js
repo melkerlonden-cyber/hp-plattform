@@ -10,6 +10,10 @@
     KVA: 'Kvantitativa jämförelser',
     NOG: 'Kvantitativa resonemang',
     DTK: 'Diagram, tabeller och kartor',
+    ORD: 'Ordförståelse',
+    'LÄS': 'Svensk läsförståelse',
+    MEK: 'Meningskomplettering',
+    ELF: 'Engelsk läsförståelse',
   };
 
   HP.OMRADEN = {
@@ -36,6 +40,10 @@
     cirkeldiagram: 'Cirkeldiagram',
     kombinerade: 'Kombinerade diagram',
     kartor: 'Kartor och scheman',
+    'ord-framande': 'Främmande ord',
+    'ord-svenska': 'Ovanliga svenska ord',
+    'ord-fack': 'Fackord',
+    'ord-uttryck': 'Fasta uttryck',
   };
 
   HP.templates = [];

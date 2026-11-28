@@ -65,6 +65,28 @@ Testet (`node test/run-tests.js genomgang`) kontrollerar att
 - stilen följs: högst 3 meningar och 300 tecken per stycke
 - varje område med mallar har en genomgång och varje uppgift får en länk
 
+## Verbalt: ORD
+
+Ordbanken (`js/data/ord-*.js`, minst 500 ord) är skriven för plattformen. Varje ord
+har betydelse, ordklass, exempelmening, svårighet 1–3 och fyra handskrivna
+distraktorer med förklaring. Ord att dubbelkolla mot SO (svenska.se) är märkta
+`osaker: true` med en notering:
+
+    node -e "global.HP={};require('./js/core/ordbank.js');for(const f of require('fs').readdirSync('js/data'))require('./js/data/'+f);HP.ordbank.lista.filter(p=>p.osaker).forEach(p=>console.log(p.ord+': '+p.not))"
+
+**Blindtest.** En separat agent som inte ser facit svarar på alla uppgifter.
+Svaren sparas i `test/blindtest/ORD.json` med en hash av uppgiften. Testerna
+kräver att varje uppgift har ett blindsvar som är rätt och säkert – ändras en
+uppgift måste den blindtestas igen:
+
+    node test/blindtest/blindtest.js status ORD
+    node test/blindtest/blindtest.js fragor ORD fragor.txt      # bara nya/ändrade
+    node test/blindtest/blindtest.js importera ORD svar.json fragor.txt.nr.json
+
+**Ordkort** (`js/ordkort.js`): Leitner-lådor 1–5. Kunde → en låda upp, kunde
+inte → låda 1. Nästa ord väljs med vikt efter lådan (låda 1 oftast) och högst 5
+nya ord är på gång samtidigt.
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
@@ -80,7 +102,10 @@ Testet (`node test/run-tests.js genomgang`) kontrollerar att
 - `js/prov.js` – provläget
 - `js/adaptiv.js` – smart träning
 - `js/genomgangar/`, `js/genomgang-ui.js` – genomgångar
-- `js/templates/` – uppgiftsmallar (XYZ, KVA …)
+- `js/templates/` – uppgiftsmallar (XYZ, KVA, NOG, DTK, ORD)
+- `js/core/ordbank.js`, `js/data/` – ordbanken för ORD
+- `js/ordkort.js`, `js/ordkort-ui.js` – ordkort
+- `test/blindtest/` – blindtest av verbala uppgifter
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet
 - `test/` – kvalitetskontroll

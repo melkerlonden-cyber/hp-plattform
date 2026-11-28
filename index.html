@@ -35,6 +35,13 @@
         <button type="button" class="btn btn-primary btn-block" id="starta-smart">Starta smart träning</button>
       </div>
 
+      <div class="card ordkort-start">
+        <h2>Ordkort</h2>
+        <p class="hint">Plugga ORD-ord som kort: se ordet, tänk efter, vänd kortet. Ord du inte kan kommer tillbaka oftare.</p>
+        <p class="hint" id="ordkort-info"></p>
+        <button type="button" class="btn btn-block" id="starta-ordkort">Öppna ordkort</button>
+      </div>
+
       <h2 class="sektion">Välj själv</h2>
       <div class="card setup">
         <fieldset>
@@ -72,7 +79,34 @@
 
       <div class="task-actions">
         <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
-        <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>Enter</kbd> för nästa.</p>
+        <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG och ORD: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>Enter</kbd> för nästa.</p>
+      </div>
+    </section>
+
+    <!-- ============ Ordkort ============ -->
+    <section data-view="ordkort" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="start">← Avsluta</button>
+        <span class="session" id="ordkort-session"></span>
+      </div>
+      <div class="chips" id="ordkort-typ"></div>
+      <article class="card ordkort" id="ordkort-kort" aria-live="polite">
+        <p class="ordkort-typ" id="ordkort-meta"></p>
+        <p class="ord-ord" id="ordkort-ord"></p>
+        <div id="ordkort-baksida" hidden></div>
+      </article>
+      <div class="ordkort-knappar">
+        <button type="button" class="btn btn-primary btn-block" id="ordkort-vand">Vänd kortet</button>
+        <div class="ordkort-svar" id="ordkort-svar" hidden>
+          <button type="button" class="btn btn-fel" id="ordkort-kunde-inte">Kunde inte</button>
+          <button type="button" class="btn btn-ratt" id="ordkort-kunde">Kunde</button>
+        </div>
+        <p class="hint center kbd-hint">Tangentbord: <kbd>Mellanslag</kbd> vänder, <kbd>1</kbd> kunde inte, <kbd>2</kbd> kunde.</p>
+      </div>
+      <div class="card">
+        <h2>Dina lådor</h2>
+        <p class="hint">Låda 1 = kan inte än, låda 5 = sitter. Ett rätt flyttar ordet upp en låda, ett fel tillbaka till låda 1.</p>
+        <div class="ordkort-lador" id="ordkort-lador"></div>
       </div>
     </section>
 
@@ -154,6 +188,15 @@
   <script src="js/core/diagram.js"></script>
   <script src="js/core/dtk.js"></script>
   <script src="js/core/genomgang.js"></script>
+  <script src="js/core/ordbank.js"></script>
+
+  <!-- Ordbank (ORD) -->
+  <script src="js/data/ord-framande-a.js"></script>
+  <script src="js/data/ord-framande-b.js"></script>
+  <script src="js/data/ord-svenska.js"></script>
+  <script src="js/data/ord-svenska-b.js"></script>
+  <script src="js/data/ord-fack.js"></script>
+  <script src="js/data/ord-uttryck.js"></script>
 
   <!-- Mallar: XYZ -->
   <script src="js/templates/xyz/procent-forandring.js"></script>
@@ -214,6 +257,9 @@
   <script src="js/templates/dtk/karta-vagar.js"></script>
   <script src="js/templates/dtk/tidtabell.js"></script>
 
+  <!-- Verbala mallar -->
+  <script src="js/templates/ord/ord.js"></script>
+
   <!-- Genomgångar -->
   <script src="js/genomgangar/sannolikhet.js"></script>
   <script src="js/genomgangar/kva-strategi.js"></script>
@@ -235,9 +281,11 @@
   <script src="js/genomgangar/alder.js"></script>
   <script src="js/genomgangar/heltal.js"></script>
   <script src="js/genomgangar/dtk.js"></script>
+  <script src="js/genomgangar/ord-strategi.js"></script>
 
   <!-- Smart träning -->
   <script src="js/adaptiv.js"></script>
+  <script src="js/ordkort.js"></script>
 
   <!-- Provgenerator -->
   <script src="js/exam.js"></script>
@@ -247,5 +295,6 @@
   <script src="js/app.js" data-ui></script>
   <script src="js/prov.js" data-ui></script>
   <script src="js/genomgang-ui.js" data-ui></script>
+  <script src="js/ordkort-ui.js" data-ui></script>
 </body>
 </html>

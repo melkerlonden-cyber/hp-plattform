@@ -1708,3 +1708,130 @@ h2.sektion {
     grid-template-columns: 1fr 4.5rem 2.8rem;
   }
 }
+
+/* ---------- ORD ---------- */
+.ord-instruktion {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.ord-ord {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Ordkort ---------- */
+#ordkort-typ {
+  margin: 0.25rem 0 0.9rem;
+}
+
+.ordkort {
+  min-height: 11rem;
+  text-align: center;
+}
+
+.ordkort .ord-ord {
+  font-size: 1.9rem;
+  margin: 0.8rem 0;
+}
+
+.ordkort-typ {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#ordkort-baksida {
+  text-align: left;
+  border-top: 1px solid var(--border);
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+
+#ordkort-baksida p {
+  margin: 0 0 0.5rem;
+}
+
+.ordkort-betydelse {
+  font-size: 1.2rem;
+}
+
+.ordkort-exempel {
+  color: var(--muted);
+}
+
+#ordkort-baksida details {
+  margin-top: 0.6rem;
+}
+
+#ordkort-baksida summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+#ordkort-baksida ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.ordkort-knappar {
+  margin: 1rem 0 1.4rem;
+}
+
+.ordkort-svar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.ordkort-svar[hidden] {
+  display: none;
+}
+
+.btn-ratt {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--text);
+}
+
+.btn-fel {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--text);
+}
+
+.ordkort-lador {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lada {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.lada-stapel {
+  height: 0.7rem;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.lada-stapel span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.lada-antal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

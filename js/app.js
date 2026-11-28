@@ -54,7 +54,7 @@
     for (const b of document.querySelectorAll('.nav-btn')) {
       const aktiv =
         b.dataset.goto === view ||
-        (view === 'traning' && b.dataset.goto === 'start') ||
+        ((view === 'traning' || view === 'ordkort') && b.dataset.goto === 'start') ||
         (view.startsWith('prov') && b.dataset.goto === 'prov-start') ||
         (view === 'genomgang' && b.dataset.goto === 'genomgangar');
       if (aktiv) b.setAttribute('aria-current', 'page');
@@ -191,6 +191,7 @@
         </ol>
         <p class="nog-rubrik">Tillräcklig information för lösningen erhålls</p>`;
     }
+    if (t.delprov === 'ORD') return `<p class="ord-instruktion">Vilket alternativ betyder ungefär samma sak?</p><p class="ord-ord">${t.fraga}</p>`;
     if (t.diagram) return `${t.diagram}<p class="fraga">${t.fraga}</p>`;
     return `<p class="fraga">${t.fraga}</p>${t.figur}`;
   }
@@ -310,7 +311,7 @@
     const fb = $('#uppgift-feedback');
     fb.innerHTML = `
       <p class="fb-rubrik ${ok ? 'ok' : 'bad'}">${ok ? 'Rätt!' : `Fel – rätt svar är ${BOKSTAV[t.rattIndex]}.`}</p>
-      ${!ok && vald.misstag ? `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>` : ''}
+      ${!ok && vald.misstag ? (HP.getTemplate(t.mall).verbal ? `<p class="misstag"><strong>Du valde ”${vald.html}”:</strong> ${vald.misstag}</p>` : `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>`) : ''}
       <h3>Lösning</h3>
       <ol class="losning">${t.losning.map((s) => `<li>${s}</li>`).join('')}</ol>
       ${ok ? '' : genomgangLankar(t)}

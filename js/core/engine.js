@@ -164,6 +164,24 @@
     };
   }
 
+  /**
+   * Verbala uppgifter (ORD, MEK, LÄS, ELF): fasta alternativ skrivna för hand.
+   *   raw = { fraga, text?, alternativ: [{ html, forklaring }], ratt: index, losning, params }
+   * Ordningen blandas med slumpgeneratorn; varje felaktigt alternativ bär sin
+   * förklaring (motivering) som "misstag".
+   */
+  function buildVal(raw, rng) {
+    const n = raw.alternativ.length;
+    const ordning = rng.shuffle([...Array(n).keys()]);
+    const alternativ = ordning.map((i, pos) => ({
+      key: NOG_BOKSTAVER[pos],
+      html: raw.alternativ[i].html,
+      misstag: i === raw.ratt ? null : raw.alternativ[i].forklaring,
+    }));
+    const rattIndex = ordning.indexOf(raw.ratt);
+    return { fraga: raw.fraga, info: raw.info || '', lasText: raw.text || '', alternativ, rattIndex, rattKey: NOG_BOKSTAVER[rattIndex] };
+  }
+
   function buildKVA(raw) {
     const idx = BOKSTAVER.indexOf(raw.ratt);
     if (idx < 0) throw new Error(`ogiltigt KVA-svar ${raw.ratt}`);
@@ -192,7 +210,7 @@
     let built;
     try {
       built =
-        template.delprov === 'KVA' ? buildKVA(raw) : template.delprov === 'NOG' ? buildNOG(raw) : buildXYZ(raw, rng);
+        template.verbal ? buildVal(raw, rng) : template.delprov === 'KVA' ? buildKVA(raw) : template.delprov === 'NOG' ? buildNOG(raw) : buildXYZ(raw, rng);
     } catch (e) {
       e.message = `Mall ${template.id} (nivå ${niva}, seed ${seed}): ${e.message}`;
       throw e;
