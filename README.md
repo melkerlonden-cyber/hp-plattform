@@ -71,11 +71,11 @@ Plattformen är uppdelad i två delar som man växlar mellan högst upp:
 **Matte** (XYZ, KVA, NOG, DTK) och **Svenska** (ORD, LÄS, MEK, ELF). Träning,
 smart träning, prov, genomgångar och statistik visar bara den valda delen;
 statistiksidan har dessutom en översikt för hela provet. Indelningen finns i
-.
+`js/core/delar.js`.
 
 Uppdelningen är bara ett filter vid visning: sparad statistik
-() och provhistorik () har samma
-format som förut.  kontrollerar att gammal data läses
+(`hp-plattform:v1`) och provhistorik (`hp-plattform:prov:v1`) har samma
+format som förut. `test/lagring-tester.js` kontrollerar att gammal data läses
 oförändrad, att läsning per del aldrig skriver något och att delarna summerar
 till helheten.
 
