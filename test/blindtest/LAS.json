@@ -1,21 +1,21 @@
 {
  "biblioteket-1": {
-  "hash": "1mzcw4a",
+  "hash": "1dttp8w",
   "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
   "saker": true,
   "utanText": {
-   "hash": "1mzcw4a",
+   "hash": "1dttp8w",
    "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
    "saker": false
   }
  },
  "biblioteket-2": {
-  "hash": "vr0423",
-  "svar": "Hur många olika slags ärenden besökarna kommer med",
+  "hash": "2x9saz",
+  "svar": "Studenter, pensionärer och föräldrar med småbarn",
   "saker": true,
   "utanText": {
-   "hash": "vr0423",
-   "svar": "Hur många som använder biblioteket, oavsett om de lånar",
+   "hash": "2x9saz",
+   "svar": "Studenter, pensionärer och föräldrar med småbarn",
    "saker": false
   }
  },
@@ -115,7 +115,7 @@
   "saker": true,
   "utanText": {
    "hash": "hriv40",
-   "svar": "En gallring",
+   "svar": "En städning",
    "saker": false
   }
  },
@@ -135,7 +135,7 @@
   "saker": true,
   "utanText": {
    "hash": "hvhizj",
-   "svar": "Ett lån med dold ränta",
+   "svar": "Ett lockbete i en fälla",
    "saker": false
   }
  },
@@ -180,132 +180,132 @@
   }
  },
  "kon-1": {
-  "hash": "1gqrtmq",
-  "svar": "Säkerhetskontroll på flygplatser och museibiljetter som går förbi kön",
+  "hash": "1m95lxo",
+  "svar": "En ambulans som får köra före i trafiken",
   "saker": true,
   "utanText": {
-   "hash": "1gqrtmq",
-   "svar": "Säkerhetskontroll på flygplatser och förtursarmband i nöjesparker",
+   "hash": "1m95lxo",
+   "svar": "En gravid kvinna som får sitta på bussen",
    "saker": false
   }
  },
  "kon-2": {
-  "hash": "xsbkfk",
+  "hash": "ojfnat",
   "svar": "Som det finns för lite av",
   "saker": true,
   "utanText": {
-   "hash": "xsbkfk",
-   "svar": "Som det finns för lite av",
+   "hash": "ojfnat",
+   "svar": "Nästan inte",
    "saker": false
   }
  },
  "kontoret-1": {
-  "hash": "4dm6ud",
-  "svar": "Att de är billigare per anställd och gör det lättare att växa",
+  "hash": "quozgx",
+  "svar": "Det visar hur påståendet om mer samarbete kunde prövas",
   "saker": true,
   "utanText": {
-   "hash": "4dm6ud",
-   "svar": "Att de är billigare per anställd och gör det lättare att växa",
+   "hash": "quozgx",
+   "svar": "Det visar hur påståendet om mer samarbete kunde prövas",
    "saker": false
   }
  },
  "kontoret-2": {
-  "hash": "1mk0elq",
-  "svar": "Ställa upp höga bokhyllor som avskärmningar",
+  "hash": "w2cjd6",
+  "svar": "Det nyanserar kritiken genom att visa när öppna kontor kan fungera",
   "saker": true,
   "utanText": {
-   "hash": "1mk0elq",
-   "svar": "Bygga in små rum i de öppna kontoren",
+   "hash": "w2cjd6",
+   "svar": "Det nyanserar kritiken genom att visa när öppna kontor kan fungera",
    "saker": false
   }
  },
  "oversattaren-1": {
-  "hash": "mrts1u",
+  "hash": "hdr9ad",
   "svar": "Värmland",
   "saker": true,
   "utanText": {
-   "hash": "mrts1u",
-   "svar": "Dalarna",
+   "hash": "hdr9ad",
+   "svar": "Skåne",
    "saker": false
   }
  },
  "oversattaren-2": {
-  "hash": "1424u5e",
-  "svar": "I den finstilta tryckortsuppgiften längst bak",
+  "hash": "1kt8hew",
+  "svar": "Att läsarna köper en bok för författarens skull",
   "saker": true,
   "utanText": {
-   "hash": "1424u5e",
-   "svar": "Med liten stil på en av de inledande sidorna",
+   "hash": "1kt8hew",
+   "svar": "Att läsarna köper en bok för författarens skull",
    "saker": false
   }
  },
  "oversattaren-3": {
-  "hash": "2ipzor",
+  "hash": "1qgkdls",
   "svar": "Den kan bli två mycket olika böcker",
   "saker": true,
   "utanText": {
-   "hash": "2ipzor",
+   "hash": "1qgkdls",
    "svar": "Den kan bli två mycket olika böcker",
    "saker": false
   }
  },
  "plogen-1": {
-  "hash": "1ymztqa",
-  "svar": "Att fåglarna lättare kan höra varandras läten",
+  "hash": "1afgsd2",
+  "svar": "Det förklarar varför teorin var svår att tillämpa på fåglar",
   "saker": true,
   "utanText": {
-   "hash": "1ymztqa",
-   "svar": "Att fåglarna lättare kan hålla ögonen på varandra",
+   "hash": "1afgsd2",
+   "svar": "Det beskriver vad mätningarna på fåglarna visade",
    "saker": false
   }
  },
  "plogen-2": {
-  "hash": "1dydla2",
+  "hash": "78b15r",
   "svar": "Flygplansingenjörer",
   "saker": true,
   "utanText": {
-   "hash": "1dydla2",
+   "hash": "78b15r",
    "svar": "Flygplansingenjörer",
    "saker": false
   }
  },
  "reparera-1": {
-  "hash": "shvugh",
+  "hash": "1w4dw1p",
   "svar": "Strumpor, cyklar och radioapparater",
   "saker": true,
   "utanText": {
-   "hash": "shvugh",
+   "hash": "1w4dw1p",
    "svar": "Strumpor, cyklar och radioapparater",
    "saker": false
   }
  },
  "reparera-2": {
-  "hash": "1vyqcq6",
-  "svar": "Att produkterna blir tunnare och tåligare mot stötar",
+  "hash": "1kz42dd",
+  "svar": "Varför en kund inte ens får köpa en reservdel",
   "saker": true,
   "utanText": {
-   "hash": "1vyqcq6",
-   "svar": "Att produkterna blir tunnare och tåligare mot vatten",
+   "hash": "1kz42dd",
+   "svar": "Varför en kund inte ens får köpa en reservdel",
    "saker": false
   }
  },
  "svampnatet-1": {
-  "hash": "1wvo2ef",
-  "svar": "Genom att märka kväve i ett träd och hitta spår av det i ett grannträd",
+  "hash": "1ttqnnf",
+  "svar": "Att det är oklart vem som har nytta av utbytet",
   "saker": true,
   "utanText": {
-   "hash": "1wvo2ef",
-   "svar": "Genom att märka kol i ett träd och hitta spår av det i ett grannträd",
-   "saker": true
+   "hash": "1ttqnnf",
+   "svar": "Att ämnena kan ha tagit andra vägar genom jorden",
+   "saker": false
   }
  },
  "svampnatet-2": {
-  "hash": "6251qn",
-  "svar": "Som en metafor som riskerar att tas bokstavligt",
+  "hash": "wyz0nw",
+  "svar": "Det drar en allmän lärdom av debatten",
   "saker": true,
   "utanText": {
-   "hash": "6251qn",
-   "svar": "Som en metafor som riskerar att tas bokstavligt",
+   "hash": "wyz0nw",
+   "svar": "Det drar en allmän lärdom av debatten",
    "saker": false
   }
  },
@@ -325,7 +325,7 @@
   "saker": true,
   "utanText": {
    "hash": "vzcf2m",
-   "svar": "Mobilabonnemang med olika surfmängd",
+   "svar": "Elavtal med rörligt eller fast pris",
    "saker": false
   }
  }

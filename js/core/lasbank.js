@@ -2,7 +2,9 @@
  * Textbank för LÄS (svensk läsförståelse). Alla texter är skrivna för
  * plattformen.
  *
- * HP.lasbank.lagg({ id, titel, amne, svarighet, stycken: [...], fragor: [...] })
+ * HP.lasbank.lagg({ id, titel, amne, svarighet, stycken: [...], fragor: [...], fiktiv? })
+ * fiktiv:   text som visas under texten när den bygger på en påhittad studie,
+ *           t.ex. "Undersökningen i texten är påhittad."
  * Fråga: { typ, fraga, ratt, forklaring, belagg, fel: [[alternativ, varför fel] × 3] }
  *   typ:      'huvudbudskap' | 'detalj' | 'slutsats' | 'syfte' | 'ord'
  *   belagg:   ett ordagrant citat ur texten som visar var svaret finns
@@ -57,7 +59,9 @@
 
   /** Texten som HTML. Stycken numreras så att förklaringar kan hänvisa till dem. */
   function textHtml(t) {
-    return `<h3 class="las-titel">${esc(t.titel)}</h3>${t.stycken.map((s, i) => `<p data-stycke="${i + 1}">${esc(s)}</p>`).join('')}`;
+    // fiktiv: texten bygger på en påhittad studie eller händelse – märks med en rad under texten.
+    const fiktiv = t.fiktiv ? `<p class="las-fiktiv">${esc(t.fiktiv)}</p>` : '';
+    return `<h3 class="las-titel">${esc(t.titel)}</h3>${t.stycken.map((s, i) => `<p data-stycke="${i + 1}">${esc(s)}</p>`).join('')}${fiktiv}`;
   }
 
   /** Vilket stycke ett citat står i (1-baserat), eller 0. */

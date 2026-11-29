@@ -149,7 +149,7 @@ function main() {
   } else if (cmd === 'status') {
     const fel = granska(HP, delprov);
     for (const f of fel) console.log(`${f.id}: ${f.orsak}`);
-    console.log(`${alla.length - fel.length}/${alla.length} godkända`);
+    console.log(`${alla.length - new Set(fel.map((f) => f.id)).size}/${alla.length} godkända`);
   } else {
     console.log('Användning: fragor|importera|status <delprov> …');
   }

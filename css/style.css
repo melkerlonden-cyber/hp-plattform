@@ -2049,3 +2049,11 @@ body[data-vy='las'] .del-rad {
 .las-klar h2 {
   margin-top: 0;
 }
+
+.las-fiktiv {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.4rem;
+}
