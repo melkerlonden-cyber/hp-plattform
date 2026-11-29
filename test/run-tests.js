@@ -32,6 +32,7 @@ for (const src of scripts) require(path.join(ROOT, src));
 const HP = globalThis.HP;
 const checkers = require('./checkers.js');
 const verbal = require('./verbal-tester.js');
+const lagring = require('./lagring-tester.js');
 
 const problems = [];
 
@@ -383,6 +384,9 @@ function testaProv() {
     { id: 'stort', delar: { XYZ: 40, KVA: 25, NOG: 12, DTK: 30 }, minuter: 150 }, // fler uppgifter än mallar
     { id: 'nog-dtk', delar: { NOG: 6, DTK: 7 }, minuter: 20 },
     { id: 'en-dtk', delar: { DTK: 1 }, minuter: 2 },
+    { id: 'ord', delar: { ORD: 10 }, minuter: 9 },
+    { id: 'mycket-ord', delar: { ORD: 40 }, minuter: 30 },
+    { id: 'blandat', delar: { KVA: 3, ORD: 5 }, minuter: 8 },
   ];
   let antalProv = 0;
 
@@ -764,6 +768,17 @@ if (!FILTER || 'ord'.includes(FILTER) || FILTER.startsWith('ord')) {
     [`ordbank (${HP.ordbank.lista.length} ord)`, verbal.testaOrdbank(HP)],
     ['ordkort', verbal.testaOrdkort(HP)],
     ['blindtest ORD', verbal.testaBlindtest(HP, 'ORD')],
+  ]) {
+    rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+    failed += fel.length;
+  }
+}
+
+// ---------- Delarna Matte/Svenska och sparad data ----------
+if (!FILTER || 'delar'.includes(FILTER)) {
+  for (const [namn, fel] of [
+    ['delar (Matte/Svenska)', lagring.testaDelar(HP)],
+    ['sparad statistik och prov', lagring.testaLagring(ROOT)],
   ]) {
     rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
     failed += fel.length;

@@ -65,6 +65,20 @@ Testet (`node test/run-tests.js genomgang`) kontrollerar att
 - stilen följs: högst 3 meningar och 300 tecken per stycke
 - varje område med mallar har en genomgång och varje uppgift får en länk
 
+## Matte och Svenska
+
+Plattformen är uppdelad i två delar som man växlar mellan högst upp:
+**Matte** (XYZ, KVA, NOG, DTK) och **Svenska** (ORD, LÄS, MEK, ELF). Träning,
+smart träning, prov, genomgångar och statistik visar bara den valda delen;
+statistiksidan har dessutom en översikt för hela provet. Indelningen finns i
+.
+
+Uppdelningen är bara ett filter vid visning: sparad statistik
+() och provhistorik () har samma
+format som förut.  kontrollerar att gammal data läses
+oförändrad, att läsning per del aldrig skriver något och att delarna summerar
+till helheten.
+
 ## Verbalt: ORD
 
 Ordbanken (`js/data/ord-*.js`, minst 500 ord) är skriven för plattformen. Varje ord
@@ -103,6 +117,7 @@ nya ord är på gång samtidigt.
 - `js/adaptiv.js` – smart träning
 - `js/genomgangar/`, `js/genomgang-ui.js` – genomgångar
 - `js/templates/` – uppgiftsmallar (XYZ, KVA, NOG, DTK, ORD)
+- `js/core/delar.js` – delarna Matte och Svenska
 - `js/core/ordbank.js`, `js/data/` – ordbanken för ORD
 - `js/ordkort.js`, `js/ordkort-ui.js` – ordkort
 - `test/blindtest/` – blindtest av verbala uppgifter

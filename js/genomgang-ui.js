@@ -36,7 +36,7 @@
     const grupper = [...new Set([...GRUPPER, ...HP.genomgangar.map((g) => g.grupp)])];
     $('#gg-lista').innerHTML = grupper
       .map((grupp) => {
-        const lista = HP.genomgangar.filter((g) => g.grupp === grupp);
+        const lista = HP.genomgangar.filter((g) => g.grupp === grupp && HP.genomgang.delFor(g) === A.del);
         if (!lista.length) return '';
         return `<h2 class="sektion">${grupp}</h2><div class="gg-grid">${lista
           .map(
@@ -57,6 +57,8 @@
     if (!g) return;
     const b = HP.genomgang.bygg(g);
     aktiv = { g, kort: b.kort, index: 0 };
+    const del = HP.genomgang.delFor(g);
+    if (del && del !== A.del) A.valjDel(del, false);
     A.show('genomgang');
   }
 

@@ -68,10 +68,11 @@
    * Alla (mall, nivå)-par som matchar filtret. Tomt värde = alla.
    * @returns {{template, niva}[]}
    */
-  HP.findVariants = function ({ delprov, omrade, niva } = {}) {
+  HP.findVariants = function ({ delprov, omrade, niva, del } = {}) {
     const out = [];
     for (const t of HP.templates) {
       if (delprov && t.delprov !== delprov) continue;
+      if (del && HP.delFor && HP.delFor(t.delprov) !== del) continue;
       if (omrade && t.omrade !== omrade) continue;
       for (const n of t.nivaer) {
         if (niva && n !== niva) continue;

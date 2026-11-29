@@ -8,6 +8,7 @@
   const BOKSTAV = ['A', 'B', 'C', 'D', 'E'];
   const NIVA_NAMN = { 1: 'Lätt', 2: 'Medel', 3: 'Svår' };
   const SETTINGS_KEY = 'hp-plattform:installningar';
+  const DEL_KEY = 'hp-plattform:del'; // vald del: 'kvant' (Matte) eller 'verbal' (Svenska)
   const pct = (x) => `${Math.round(x * 100)} %`;
 
   const state = {
@@ -21,7 +22,34 @@
     smart: null, // { delprov } när smart träning är igång
     skal: null, // varför uppgiften valdes (smart träning)
     smartDelprov: '',
+    del: 'kvant',
   };
+  state.del = laddaDel();
+
+  function laddaDel() {
+    try {
+      const d = localStorage.getItem(DEL_KEY);
+      if (HP.DELAR[d]) return d;
+    } catch (e) {
+      /* standard nedan */
+    }
+    // Första gången: utgå från senast valda delprov
+    return HP.delFor(state.filter.delprov) || 'kvant';
+  }
+
+  /** Byter del. Påverkar bara vad som visas – ingen statistik ändras. */
+  function valjDel(del, vy) {
+    if (!HP.DELAR[del]) return;
+    state.del = del;
+    try {
+      localStorage.setItem(DEL_KEY, del);
+    } catch (e) {
+      /* ignoreras */
+    }
+    if (HP.delFor(state.filter.delprov) !== del) state.filter = { delprov: '', omrade: '', niva: 0 };
+    if (state.smartDelprov && HP.delFor(state.smartDelprov) !== del) state.smartDelprov = '';
+    if (vy !== false) show(vy || (['start', 'prov-start', 'genomgangar', 'statistik'].includes(state.view) ? state.view : 'start'));
+  }
 
   // ---------- Inställningar ----------
   function loadSettings() {
@@ -45,11 +73,18 @@
     delprov: state.filter.delprov || undefined,
     omrade: state.filter.omrade || undefined,
     niva: state.filter.niva || undefined,
+    del: state.del,
   });
 
   // ---------- Vyer ----------
   function show(view) {
     state.view = view;
+    document.body.dataset.del = state.del;
+    document.body.dataset.vy = view;
+    for (const b of document.querySelectorAll('.del-btn')) b.setAttribute('aria-pressed', String(b.dataset.del === state.del));
+    const namn = HP.DELAR[state.del].namn;
+    const rubrik = { 'start-rubrik': `${namn} – träna`, 'prov-rubrik': `${namn} – prov`, 'gg-rubrik': `${namn} – genomgångar`, 'stat-rubrik': `${namn} – statistik` };
+    for (const [id, text] of Object.entries(rubrik)) if ($('#' + id)) $('#' + id).textContent = text;
     for (const el of document.querySelectorAll('[data-view]')) el.hidden = el.dataset.view !== view;
     for (const b of document.querySelectorAll('.nav-btn')) {
       const aktiv =
@@ -86,8 +121,10 @@
 
   function renderSetup() {
     const f = state.filter;
-    const delprov = [...new Set(HP.templates.map((t) => t.delprov))];
+    const delprov = HP.DELAR[state.del].delprov.filter((d) => HP.templates.some((t) => t.delprov === d));
     if (f.delprov && !delprov.includes(f.delprov)) f.delprov = '';
+    $('#start-lead').textContent = `${HP.DELAR[state.del].lang}: ${HP.DELAR[state.del].delprov.join(', ')}. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.`;
+    $('#ordkort-start').hidden = state.del !== 'verbal';
 
     chipGroup(
       $('#val-delprov'),
@@ -98,9 +135,9 @@
         renderSetup();
       }
     );
-    $('#val-delprov-namn').textContent = f.delprov ? HP.DELPROV[f.delprov] : 'Blandat från alla delprov.';
+    $('#val-delprov-namn').textContent = f.delprov ? HP.DELPROV[f.delprov] : `Blandat från alla delprov i ${HP.DELAR[state.del].namn}.`;
 
-    const omraden = [...new Set(HP.findVariants({ delprov: f.delprov || undefined }).map((v) => v.template.omrade))];
+    const omraden = [...new Set(HP.findVariants({ delprov: f.delprov || undefined, del: state.del }).map((v) => v.template.omrade))];
     if (f.omrade && !omraden.includes(f.omrade)) f.omrade = '';
     chipGroup(
       $('#val-omrade'),
@@ -115,7 +152,7 @@
     const nivaer = [1, 2, 3].map((n) => ({
       value: n,
       label: `${n} · ${NIVA_NAMN[n]}`,
-      disabled: HP.findVariants({ delprov: f.delprov || undefined, omrade: f.omrade || undefined, niva: n }).length === 0,
+      disabled: HP.findVariants({ delprov: f.delprov || undefined, omrade: f.omrade || undefined, niva: n, del: state.del }).length === 0,
     }));
     if (f.niva && nivaer[f.niva - 1].disabled) f.niva = 0;
     chipGroup($('#val-niva'), [{ value: 0, label: 'Alla' }, ...nivaer], f.niva, (v) => {
@@ -128,9 +165,9 @@
     $('#val-antal').textContent = `${mallar} uppgiftstyper i ${varianter.length} varianter.`;
     $('#starta').disabled = varianter.length === 0;
 
-    const s = HP.progress.stats();
+    const s = HP.progress.stats({ del: state.del });
     $('#idag-sammanfattning').textContent = s.idag.antal
-      ? `Idag: ${s.idag.antal} uppgifter, ${pct(s.idag.andel)} rätt.`
+      ? `Idag i ${HP.DELAR[state.del].namn}: ${s.idag.antal} uppgifter, ${pct(s.idag.andel)} rätt.`
       : '';
 
     // Smart träning: valfritt delprov
@@ -143,11 +180,11 @@
         renderSetup();
       }
     );
-    const vikter = HP.adaptiv.omradesVikter(HP.progress.all(), { delprov: state.smartDelprov || undefined });
+    const vikter = HP.adaptiv.omradesVikter(HP.progress.all(), { delprov: state.smartDelprov || undefined, del: state.del });
     const svaga = vikter.filter((o) => o.kategori === 'svagt').sort((a, b) => a.beharskning - b.beharskning);
     $('#smart-info').textContent = svaga.length
       ? `Fokus just nu: ${svaga.slice(0, 3).map((o) => HP.OMRADEN[o.omrade] + ' (' + o.delprov + ')').join(', ')}.`
-      : HP.progress.all().length
+      : s.totalt.antal
         ? 'Inga tydligt svaga områden ännu – blandad träning med repetition.'
         : 'Börja med några uppgifter så lär sig träningen var du behöver öva mest.';
 
@@ -163,7 +200,7 @@
   }
 
   function startaSmart() {
-    state.smart = { delprov: state.smartDelprov || undefined };
+    state.smart = { delprov: state.smartDelprov || undefined, del: state.del };
     state.session = { antal: 0, ratt: 0 };
     state.senasteMall = null;
     show('traning');
@@ -223,6 +260,8 @@
 
   /** Startar träning direkt på ett område (från en genomgång). */
   function tranaPa(filter = {}) {
+    const del = HP.delFor(filter.delprov) || HP.delFor((HP.templates.find((t) => t.omrade === filter.omrade) || {}).delprov);
+    if (del) state.del = del;
     state.filter = { delprov: filter.delprov || '', omrade: filter.omrade || '', niva: 0 };
     saveSettings();
     startaTraning();
@@ -323,13 +362,32 @@
   }
 
   // ---------- Statistik ----------
+  /** Översikt över hela provet: båda delarna sida vid sida. */
+  function oversiktHtml() {
+    const prov = HP.provHistorik.alla();
+    const kol = Object.values(HP.DELAR)
+      .map((d) => {
+        const s = HP.progress.stats({ del: d.id });
+        const antalProv = prov.filter((p) => HP.delForProv(p) === d.id).length;
+        return `<button type="button" class="oversikt-del${d.id === state.del ? ' aktiv' : ''}" data-byt-del="${d.id}">
+          <span class="oversikt-namn">${d.namn}</span>
+          <span class="oversikt-tal">${s.totalt.antal ? pct(s.totalt.andel) : '–'}</span>
+          <span class="hint">${s.totalt.antal} uppgifter · ${antalProv} prov</span></button>`;
+      })
+      .join('');
+    const helt = HP.progress.stats();
+    return `<div class="card oversikt"><h2>Hela provet</h2>
+      <p class="hint">${helt.totalt.antal ? `Totalt ${helt.totalt.antal} uppgifter, ${pct(helt.totalt.andel)} rätt.` : 'Inga uppgifter gjorda än.'} Tryck på en del för att se detaljerna.</p>
+      <div class="oversikt-grid">${kol}</div></div>`;
+  }
+
   function renderStats() {
-    const s = HP.progress.stats();
+    const s = HP.progress.stats({ del: state.del });
     const el = $('#statistik-innehall');
     // Provhistoriken ritas av provmodulen (js/prov.js) och visas skild från träningen.
-    const provHtml = HP.provStatistikHtml ? HP.provStatistikHtml() : '';
+    const provHtml = oversiktHtml() + (HP.provStatistikHtml ? HP.provStatistikHtml(state.del) : '');
     if (!s.totalt.antal) {
-      el.innerHTML = `${provHtml}<h2 class="sektion">Träning</h2><div class="card empty">Inga träningsuppgifter gjorda än.<br><br>
+      el.innerHTML = `${provHtml}<h2 class="sektion">Träning</h2><div class="card empty">Inga träningsuppgifter i ${HP.DELAR[state.del].namn} än.<br><br>
         <button type="button" class="btn btn-primary" data-goto="start">Börja träna</button></div>`;
       return;
     }
@@ -392,11 +450,12 @@
         <div class="historik">${histHtml}</div>
         <p class="legend">Stapelhöjd = antal uppgifter<i style="background:var(--accent)"></i>rätt<i style="background:var(--surface-2)"></i>fel</p>
       </div>
-      <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" id="nollstall">Nollställ träningsstatistik</button></p>`;
+      <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" id="nollstall">Nollställ all träningsstatistik (båda delarna)</button></p>`;
 
     for (const b of el.querySelectorAll('[data-trana]')) {
       b.addEventListener('click', () => {
         const [delprov, omrade] = b.dataset.trana.split('|');
+        state.del = HP.delFor(delprov) || state.del;
         state.filter = { delprov, omrade, niva: 0 };
         saveSettings();
         startaTraning();
@@ -418,6 +477,12 @@
     show(g.dataset.goto);
   });
 
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.del-btn, [data-byt-del]');
+    if (!b) return;
+    valjDel(b.dataset.del || b.dataset.bytDel);
+  });
+
   $('#starta').addEventListener('click', startaTraning);
   $('#starta-smart').addEventListener('click', startaSmart);
   $('#nasta').addEventListener('click', nextTask);
@@ -437,6 +502,10 @@
 
   HP.app = {
     tranaPa,
+    valjDel,
+    get del() {
+      return state.del;
+    },
     genomgangLankar,
     show,
     vyer,

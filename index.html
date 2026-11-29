@@ -18,13 +18,19 @@
         <button type="button" class="nav-btn" data-goto="statistik">Statistik</button>
       </nav>
     </div>
+    <div class="del-rad">
+      <div class="del-vaxlare" role="group" aria-label="Del av provet">
+        <button type="button" class="del-btn" data-del="kvant"><span class="del-namn">Matte</span><span class="del-sub">XYZ · KVA · NOG · DTK</span></button>
+        <button type="button" class="del-btn" data-del="verbal"><span class="del-namn">Svenska</span><span class="del-sub">ORD · LÄS · MEK · ELF</span></button>
+      </div>
+    </div>
   </header>
 
   <main class="container">
     <!-- ============ Välj träning ============ -->
     <section data-view="start">
-      <h1>Träningsläge</h1>
-      <p class="lead">Välj vad du vill öva på. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.</p>
+      <h1 id="start-rubrik">Träningsläge</h1>
+      <p class="lead" id="start-lead">Välj vad du vill öva på. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.</p>
       <p class="idag" id="idag-sammanfattning"></p>
 
       <div class="card smart-kort">
@@ -35,7 +41,7 @@
         <button type="button" class="btn btn-primary btn-block" id="starta-smart">Starta smart träning</button>
       </div>
 
-      <div class="card ordkort-start">
+      <div class="card ordkort-start" id="ordkort-start">
         <h2>Ordkort</h2>
         <p class="hint">Plugga ORD-ord som kort: se ordet, tänk efter, vänd kortet. Ord du inte kan kommer tillbaka oftare.</p>
         <p class="hint" id="ordkort-info"></p>
@@ -112,7 +118,7 @@
 
     <!-- ============ Provläge: välj pass ============ -->
     <section data-view="prov-start" hidden>
-      <h1>Provläge</h1>
+      <h1 id="prov-rubrik">Provläge</h1>
       <p class="lead">Gör ett provpass på tid, som på högskoleprovet. Du får inget facit förrän du lämnar in eller tiden tar slut.</p>
       <div id="prov-pagaende"></div>
       <div id="prov-pass"></div>
@@ -150,7 +156,7 @@
 
     <!-- ============ Genomgångar ============ -->
     <section data-view="genomgangar" hidden>
-      <h1>Genomgångar</h1>
+      <h1 id="gg-rubrik">Genomgångar</h1>
       <p class="lead">Korta genomgångar, ett steg i taget. Börja med ett exempel, avsluta med en regel och några egna försök.</p>
       <div id="gg-lista"></div>
     </section>
@@ -172,7 +178,7 @@
 
     <!-- ============ Statistik ============ -->
     <section data-view="statistik" hidden>
-      <h1>Din progression</h1>
+      <h1 id="stat-rubrik">Din progression</h1>
       <div id="statistik-innehall"></div>
     </section>
   </main>
@@ -182,6 +188,7 @@
   <script src="js/core/fraction.js"></script>
   <script src="js/core/format.js"></script>
   <script src="js/core/registry.js"></script>
+  <script src="js/core/delar.js"></script>
   <script src="js/core/figure.js"></script>
   <script src="js/core/engine.js"></script>
   <script src="js/core/nog.js"></script>

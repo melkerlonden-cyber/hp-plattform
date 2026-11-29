@@ -8,13 +8,15 @@
   'use strict';
   const HP = (root.HP = root.HP || {});
 
-  const ORDNING = ['XYZ', 'KVA', 'NOG', 'DTK'];
+  // HP:s ordning: kvantitativa delprov, sedan verbala.
+  const ORDNING = ['XYZ', 'KVA', 'NOG', 'DTK', 'ORD', 'LÄS', 'MEK', 'ELF'];
   const HP_UPPGIFTER = 40; // ett kvantitativt provpass på HP
   const HP_MINUTER = 55;
 
   HP.PROVPASS = {
     kvant: {
       id: 'kvant',
+      del: 'kvant',
       namn: 'Kvantitativt provpass',
       beskrivning: 'Som på högskoleprovet: 12 XYZ, 10 KVA, 6 NOG och 12 DTK på 55 minuter.',
       delar: { XYZ: 12, KVA: 10, NOG: 6, DTK: 12 },
@@ -22,10 +24,19 @@
     },
     'xyz-kva': {
       id: 'xyz-kva',
+      del: 'kvant',
       namn: 'XYZ + KVA',
       beskrivning: 'De två första delarna av ett kvantitativt pass: 12 XYZ och 10 KVA.',
       delar: { XYZ: 12, KVA: 10 },
       minuter: 30,
+    },
+    verbal: {
+      id: 'verbal',
+      del: 'verbal',
+      namn: 'Verbalt provpass',
+      beskrivning: 'Som på högskoleprovet: 10 ORD, 10 LÄS, 10 MEK och 10 ELF på 55 minuter.',
+      delar: { ORD: 10, 'LÄS': 10, MEK: 10, ELF: 10 },
+      minuter: 55,
     },
   };
 

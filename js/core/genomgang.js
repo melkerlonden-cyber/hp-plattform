@@ -197,5 +197,12 @@
 
   const forOmrade = (omrade) => HP.genomgangar.filter((g) => (g.omraden || []).includes(omrade));
 
-  HP.genomgang = { bygg, forUppgift, forOmrade, hjalp: h, hamta: (id) => HP.genomgangar.find((g) => g.id === id) };
+  /** Delen (kvant/verbal) en genomgång hör till, utifrån strategi eller områdenas mallar. */
+  function delFor(g) {
+    const delprov = g.strategi ? [g.strategi] : HP.templates.filter((t) => (g.omraden || []).includes(t.omrade)).map((t) => t.delprov);
+    const delar = new Set(delprov.map((d) => HP.delFor(d)));
+    return delar.size === 1 ? [...delar][0] : null;
+  }
+
+  HP.genomgang = { bygg, forUppgift, forOmrade, delFor, hjalp: h, hamta: (id) => HP.genomgangar.find((g) => g.id === id) };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

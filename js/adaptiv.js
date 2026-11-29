@@ -65,6 +65,7 @@
     const m = new Map();
     for (const t of HP.templates) {
       if (filter.delprov && t.delprov !== filter.delprov) continue;
+      if (filter.del && HP.delFor(t.delprov) !== filter.del) continue;
       const k = omradeNyckel(t.delprov, t.omrade);
       if (!m.has(k)) m.set(k, { nyckel: k, delprov: t.delprov, omrade: t.omrade, mallar: [] });
       m.get(k).mallar.push(t);
@@ -173,7 +174,7 @@
     // 1. Repetition med mellanrum
     const due = repetitioner(forsok).filter((r) => {
       const t = HP.getTemplate(r.mall);
-      return r.due <= n && t && (!filter.delprov || t.delprov === filter.delprov);
+      return r.due <= n && t && (!filter.delprov || t.delprov === filter.delprov) && (!filter.del || HP.delFor(t.delprov) === filter.del);
     });
     // Högst varannan uppgift är en repetition, så att nytt material hinner komma in.
     let repIRad = 0;

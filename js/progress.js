@@ -122,8 +122,9 @@
       save({ version: 1, forsok: [] });
     },
 
-    stats({ dagar = 14 } = {}) {
-      const forsok = load().forsok;
+    /** Statistik. Med del ('kvant' | 'verbal') räknas bara den delens försök – inget sparat ändras. */
+    stats({ dagar = 14, del = null } = {}) {
+      const forsok = load().forsok.filter((f) => !del || HP.delFor(f.delprov) === del);
       const totalt = bucket();
       const perDelprov = {};
       const perOmrade = {};

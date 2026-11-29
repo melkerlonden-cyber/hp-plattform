@@ -1835,3 +1835,98 @@ h2.sektion {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Delar: Matte / Svenska ---------- */
+.del-rad {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1rem 0.6rem;
+}
+
+.del-vaxlare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.del-btn {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.del-btn[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.del-namn {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.del-sub {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.del-btn[aria-pressed='true'] .del-sub {
+  color: var(--accent);
+}
+
+.oversikt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.oversikt-del {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.oversikt-del.aktiv {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.oversikt-namn {
+  font-weight: 700;
+}
+
+.oversikt-tal {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* I fokusvyerna (uppgift, prov, ordkort, genomgång) döljs delväxlaren för att spara plats. */
+body[data-vy='traning'] .del-rad,
+body[data-vy='prov'] .del-rad,
+body[data-vy='ordkort'] .del-rad,
+body[data-vy='genomgang'] .del-rad {
+  display: none;
+}

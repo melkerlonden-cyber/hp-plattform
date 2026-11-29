@@ -55,6 +55,8 @@
   }
 
   // ---------- Välj pass ----------
+  // Anpassat pass, ett per del (Matte/Svenska)
+  const anpassatPerDel = {};
   let anpassat = null;
 
   function renderStart() {
@@ -90,7 +92,8 @@
       });
     }
 
-    const kort = Object.values(HP.PROVPASS).map((pass) => {
+    const del = A.del;
+    const kort = Object.values(HP.PROVPASS).filter((pass) => pass.del === del).map((pass) => {
       const ok = ex.tillganglig(pass);
       const saknas = ex.saknade(pass.delar);
       return `<div class="card pass-kort${ok ? '' : ' inaktiv'}">
@@ -102,8 +105,9 @@
     });
 
     // Anpassat pass: välj antal per delprov och tid.
-    if (!anpassat) anpassat = { delar: { XYZ: 12, KVA: 10, NOG: 0, DTK: 0 }, minuter: null };
-    const inputs = ex.ORDNING.map((d) => {
+    if (!anpassatPerDel[del]) anpassatPerDel[del] = { delar: del === 'kvant' ? { XYZ: 12, KVA: 10, NOG: 0, DTK: 0 } : { ORD: 10, 'LÄS': 0, MEK: 0, ELF: 0 }, minuter: null };
+    anpassat = anpassatPerDel[del];
+    const inputs = HP.DELAR[del].delprov.map((d) => {
       const finns = HP.templates.some((t) => t.delprov === d);
       return `<label class="falt${finns ? '' : ' inaktiv'}"><span>${d}</span>
         <input type="number" min="0" max="40" inputmode="numeric" data-anpassat="${d}" value="${finns ? anpassat.delar[d] : 0}" ${finns ? '' : 'disabled'}></label>`;
@@ -134,7 +138,7 @@
     });
     $('#starta-anpassat').addEventListener('click', () => {
       const delar = Object.fromEntries(Object.entries(anpassat.delar).filter(([, v]) => v > 0));
-      starta({ id: 'anpassat', namn: 'Anpassat pass', delar, minuter: anpassat.minuter ?? ex.standardTid(delar) });
+      starta({ id: 'anpassat', del: A.del, namn: 'Anpassat pass', delar, minuter: anpassat.minuter ?? ex.standardTid(delar) });
     });
   }
 
@@ -152,7 +156,7 @@
     const n = prov.uppgifter.length;
     const nu = Date.now();
     P = {
-      pass: { id: pass.id, namn: pass.namn, delar: pass.delar, minuter: pass.minuter },
+      pass: { id: pass.id, del: pass.del, namn: pass.namn, delar: pass.delar, minuter: pass.minuter },
       seed: prov.seed,
       refs: prov.uppgifter,
       tasks: prov.tasks,
@@ -441,10 +445,11 @@
   }
 
   // ---------- Provhistorik i statistikvyn ----------
-  HP.provStatistikHtml = function () {
-    const alla = hist.alla().slice().sort((a, b) => a.t - b.t);
+  HP.provStatistikHtml = function (del) {
+    // Visar bara delens prov; historiken själv ändras inte.
+    const alla = hist.alla().filter((p) => !del || HP.delForProv(p) === del).slice().sort((a, b) => a.t - b.t);
     if (!alla.length) {
-      return `<h2 class="sektion">Prov</h2><div class="card empty">Inga prov gjorda än.<br><br>
+      return `<h2 class="sektion">Prov</h2><div class="card empty">Inga prov i ${del ? HP.DELAR[del].namn : "någon del"} än.<br><br>
         <button type="button" class="btn btn-primary" data-goto="prov-start">Gör ett prov</button></div>`;
     }
     const andel = (p) => p.uppgifter.filter((u) => u.ratt).length / p.uppgifter.length;
@@ -479,7 +484,7 @@
         <div class="historik" style="grid-template-columns:repeat(${Math.max(senaste.length, 6)}, 1fr)">${staplar}</div>
       </div>
       <div class="card"><h2>Alla prov</h2><ul class="prov-lista">${rader}</ul>
-        <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" data-radera-prov>Radera provhistorik</button></p>
+        <p class="center"><button type="button" class="btn btn-small btn-ghost btn-danger" data-radera-prov>Radera all provhistorik (båda delarna)</button></p>
       </div>`;
   };
 
