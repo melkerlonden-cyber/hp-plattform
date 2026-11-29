@@ -59,7 +59,7 @@
     return Array.from({ length: antal }, (_, i) => nivaer[Math.floor((nivaer.length * i) / antal)]);
   }
 
-  const textNyckel = (t) => [t.fraga, t.info, t.kvantitetI, t.kvantitetII, t.pastaende1, t.pastaende2, t.diagram].join('|');
+  const textNyckel = (t) => [t.fraga, t.info, t.kvantitetI, t.kvantitetII, t.pastaende1, t.pastaende2, t.diagram, t.lasText].join('|');
 
   /**
    * Skapar ett prov.
@@ -78,6 +78,10 @@
       if (!antal) continue;
       if (delprov === 'DTK') {
         skapaDTK(rng, antal, uppgifter, tasks, texter);
+        continue;
+      }
+      if (delprov === 'LÄS') {
+        skapaLAS(rng, antal, uppgifter, tasks, texter);
         continue;
       }
       const mallar = rng.shuffle(HP.templates.filter((t) => t.delprov === delprov));
@@ -116,6 +120,53 @@
       }
     }
     return { pass, seed, uppgifter, tasks };
+  }
+
+  /**
+   * LÄS: alla frågor till en text kommer i följd (som på HP). Texterna väljs
+   * omväxlande från de olika svårighetsnivåerna och ordnas från lätt till svår.
+   * Räcker inte den sista textens frågor jämnt tas de första av dem.
+   */
+  function skapaLAS(rng, antal, uppgifter, tasks, texter) {
+    const perNiva = [1, 2, 3].map((n) => rng.shuffle(HP.lasbank.texter.filter((t) => t.svarighet === n)));
+    const pool = [];
+    for (let i = 0; pool.length < HP.lasbank.texter.length; i++) for (const lista of perNiva) if (lista[i]) pool.push(lista[i]);
+    const valda = [];
+    let kvar = antal;
+    for (const t of pool) {
+      if (kvar <= 0) break;
+      // Ingen text ska få bara en fråga: ta då en fråga från en tidigare text med fler än två.
+      if (kvar === 1 && valda.length) {
+        const v = valda.find((x) => x.fragor.length > 2);
+        if (v) {
+          v.fragor = v.fragor.slice(0, -1);
+          kvar = 2;
+        } else {
+          // Alla valda texter har två frågor: byt den sista mot en text med fler.
+          const sista = valda[valda.length - 1];
+          const ers = pool.find((x) => !valda.some((y) => y.t === x) && x.fragor.length > sista.fragor.length);
+          if (ers) {
+            valda[valda.length - 1] = { t: ers, fragor: ers.fragor.slice(0, sista.fragor.length + 1) };
+            kvar = 0;
+            break;
+          }
+        }
+      }
+      valda.push({ t, fragor: t.fragor.slice(0, kvar) });
+      kvar -= Math.min(kvar, t.fragor.length);
+    }
+    if (kvar > 0) throw new Error(`Textbanken har bara ${antal - kvar} LÄS-frågor.`);
+    valda.sort((a, b) => a.t.svarighet - b.t.svarighet);
+    for (const { t, fragor } of valda) {
+      for (const q of fragor) {
+        const s = rng.int(0, 4294967295);
+        const mall = HP.lasMall(q);
+        const task = HP.generateTask(mall, { niva: t.svarighet, seed: s, fraga: q.id });
+        texter.add(textNyckel(task));
+        uppgifter.push({ mall: mall.id, niva: t.svarighet, seed: s, fraga: q.id, grupp: `las:${t.id}`, delprov: 'LÄS', omrade: mall.omrade });
+        tasks.push(task);
+      }
+    }
   }
 
   /**

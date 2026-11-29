@@ -48,6 +48,12 @@
         <button type="button" class="btn btn-block" id="starta-ordkort">Öppna ordkort</button>
       </div>
 
+      <div class="card las-start" id="las-start">
+        <h2>Läsförståelse (LÄS)</h2>
+        <p class="hint">Läsläge: välj en text och svara på alla dess frågor. Växla mellan text och frågor utan att tappa läsplatsen.</p>
+        <button type="button" class="btn btn-block" id="starta-las">Välj en text</button>
+      </div>
+
       <h2 class="sektion">Välj själv</h2>
       <div class="card setup">
         <fieldset>
@@ -87,6 +93,24 @@
         <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
         <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG och ORD: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>Enter</kbd> för nästa.</p>
       </div>
+    </section>
+
+    <!-- ============ LÄS: läsläge ============ -->
+    <section data-view="las-lista" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="start">← Tillbaka</button>
+      </div>
+      <h1>Välj en text</h1>
+      <p class="lead">Läs i lugn och ro och svara på alla frågor till texten. Efter varje svar ser du var i texten svaret finns.</p>
+      <div class="gg-grid" id="las-lista"></div>
+    </section>
+
+    <section data-view="las" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="las-lista">← Alla texter</button>
+        <span class="session" id="las-raknare"></span>
+      </div>
+      <div id="las-lasare"></div>
     </section>
 
     <!-- ============ Ordkort ============ -->
@@ -146,7 +170,7 @@
 
       <div class="card" id="prov-oversikt"></div>
       <div class="card bekrafta" id="prov-bekrafta" hidden></div>
-      <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>←</kbd> <kbd>→</kbd> för att bläddra, <kbd>M</kbd> för att markera.</p>
+      <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG och ORD: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>T</kbd> text/fråga i LÄS, <kbd>←</kbd> <kbd>→</kbd> för att bläddra, <kbd>M</kbd> för att markera.</p>
     </section>
 
     <!-- ============ Provläge: resultat ============ -->
@@ -196,6 +220,7 @@
   <script src="js/core/dtk.js"></script>
   <script src="js/core/genomgang.js"></script>
   <script src="js/core/ordbank.js"></script>
+  <script src="js/core/lasbank.js"></script>
 
   <!-- Ordbank (ORD) -->
   <script src="js/data/ord-framande-a.js"></script>
@@ -204,6 +229,11 @@
   <script src="js/data/ord-svenska-b.js"></script>
   <script src="js/data/ord-fack.js"></script>
   <script src="js/data/ord-uttryck.js"></script>
+
+  <!-- Textbank (LÄS) -->
+  <script src="js/data/las/las-1.js"></script>
+  <script src="js/data/las/las-2.js"></script>
+  <script src="js/data/las/las-3.js"></script>
 
   <!-- Mallar: XYZ -->
   <script src="js/templates/xyz/procent-forandring.js"></script>
@@ -266,6 +296,7 @@
 
   <!-- Verbala mallar -->
   <script src="js/templates/ord/ord.js"></script>
+  <script src="js/templates/las/las.js"></script>
 
   <!-- Genomgångar -->
   <script src="js/genomgangar/sannolikhet.js"></script>
@@ -289,6 +320,7 @@
   <script src="js/genomgangar/heltal.js"></script>
   <script src="js/genomgangar/dtk.js"></script>
   <script src="js/genomgangar/ord-strategi.js"></script>
+  <script src="js/genomgangar/las-strategi.js"></script>
 
   <!-- Smart träning -->
   <script src="js/adaptiv.js"></script>
@@ -303,5 +335,6 @@
   <script src="js/prov.js" data-ui></script>
   <script src="js/genomgang-ui.js" data-ui></script>
   <script src="js/ordkort-ui.js" data-ui></script>
+  <script src="js/las-ui.js" data-ui></script>
 </body>
 </html>

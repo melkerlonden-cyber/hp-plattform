@@ -44,6 +44,11 @@
     'ord-svenska': 'Ovanliga svenska ord',
     'ord-fack': 'Fackord',
     'ord-uttryck': 'Fasta uttryck',
+    'las-huvudbudskap': 'Huvudbudskap',
+    'las-detalj': 'Detaljer i texten',
+    'las-slutsats': 'Slutsatser',
+    'las-syfte': 'Syfte och hållning',
+    'las-ord': 'Ord i sammanhanget',
   };
 
   HP.templates = [];

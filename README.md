@@ -101,6 +101,30 @@ uppgift måste den blindtestas igen:
 inte → låda 1. Nästa ord väljs med vikt efter lådan (låda 1 oftast) och högst 5
 nya ord är på gång samtidigt.
 
+## Verbalt: LÄS
+
+Textbanken (`js/data/las/`) har 15 sakprosatexter på 300–900 ord inom samhälle,
+historia, naturvetenskap, ekonomi, psykologi och kultur, med 2–4 frågor per
+text. Frågetyperna är huvudbudskap, detaljer, slutsatser, syfte och hållning
+samt ord i sammanhanget. Varje fråga har en förklaring, ett ordagrant citat ur
+texten som belägg och en förklaring till varför varje felaktigt alternativ är fel.
+
+**Dubbelt blindtest.** En agent som läser texten måste svara rätt och säkert.
+En annan agent ser bara frågorna, utan text, och får inte vara säker på rätt
+svar – annars går frågan att besvara utan att läsa. Där frågor gällde välkända
+fakta har textens detalj ändrats, så att den som bara går på förkunskaper väljer
+fel.
+
+    node test/blindtest/blindtest.js status LÄS
+    node test/blindtest/blindtest.js fragor LÄS fragor.txt                   # med text
+    node test/blindtest/blindtest.js fragor LÄS utan.txt --alla --utan-text  # utan text
+    node test/blindtest/blindtest.js importera LÄS svar.json fragor.txt.nr.json [--utan-text]
+
+I provet kommer frågorna till en text i följd, och ingen text får bara en fråga.
+Läsläget (Svenska → Läsförståelse) visar en hel text med alla dess frågor. På
+mobil växlar man mellan text och frågor utan att tappa läsplatsen, och "Visa i
+texten" markerar belägget.
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
@@ -120,6 +144,7 @@ nya ord är på gång samtidigt.
 - `js/core/delar.js` – delarna Matte och Svenska
 - `js/core/ordbank.js`, `js/data/` – ordbanken för ORD
 - `js/ordkort.js`, `js/ordkort-ui.js` – ordkort
+- `js/core/lasbank.js`, `js/data/las/`, `js/templates/las/`, `js/las-ui.js` – LÄS
 - `test/blindtest/` – blindtest av verbala uppgifter
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

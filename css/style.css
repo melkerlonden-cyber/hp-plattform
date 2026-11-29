@@ -1927,6 +1927,125 @@ h2.sektion {
 body[data-vy='traning'] .del-rad,
 body[data-vy='prov'] .del-rad,
 body[data-vy='ordkort'] .del-rad,
-body[data-vy='genomgang'] .del-rad {
+body[data-vy='genomgang'] .del-rad,
+body[data-vy='las'] .del-rad {
   display: none;
+}
+
+/* ---------- LÄS: text och frågor ---------- */
+.las-text {
+  max-width: 66ch;
+  font-size: 1.04rem;
+  line-height: 1.65;
+}
+
+.las-text p {
+  margin: 0 0 0.9em;
+}
+
+.las-titel {
+  font-size: 1.15rem;
+  margin: 0 0 0.6rem;
+}
+
+.las-text mark {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 0.1em;
+}
+
+.las-vaxla {
+  position: sticky;
+  top: 3.6rem; /* under den fasta toppraden */
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 0.8rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.las-flik {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.las-flik[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+/* Visa antingen texten eller frågan; läsplatsen sparas av js/las-ui.js. */
+.las-lage[data-flik='text'] .fraga,
+.las-lage[data-flik='text'] .alternativ,
+.las-lage[data-flik='text'] .feedback,
+.las-lage[data-flik='text'] .las-fragor,
+.las-lage[data-flik='text'] .tags {
+  display: none;
+}
+
+.las-lage[data-flik='fraga'] .las-text {
+  display: none;
+}
+
+/* Feedbacken är dold med [hidden] tills man svarat – låt den regeln gälla även i frågeläget. */
+.las-lage .feedback[hidden] {
+  display: none;
+}
+
+.las-fraga .fraga {
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.las-nr {
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+
+.las-fragor .card {
+  margin-bottom: 0.8rem;
+}
+
+.belagg q {
+  font-style: italic;
+}
+
+.visa-belagg {
+  white-space: nowrap;
+}
+
+.las-hopfalld summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.las-val {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.las-val-titel {
+  font-weight: 700;
+}
+
+.las-klar h2 {
+  margin-top: 0;
 }

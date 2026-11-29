@@ -89,7 +89,7 @@
     for (const b of document.querySelectorAll('.nav-btn')) {
       const aktiv =
         b.dataset.goto === view ||
-        ((view === 'traning' || view === 'ordkort') && b.dataset.goto === 'start') ||
+        (['traning', 'ordkort', 'las', 'las-lista'].includes(view) && b.dataset.goto === 'start') ||
         (view.startsWith('prov') && b.dataset.goto === 'prov-start') ||
         (view === 'genomgang' && b.dataset.goto === 'genomgangar');
       if (aktiv) b.setAttribute('aria-current', 'page');
@@ -125,6 +125,7 @@
     if (f.delprov && !delprov.includes(f.delprov)) f.delprov = '';
     $('#start-lead').textContent = `${HP.DELAR[state.del].lang}: ${HP.DELAR[state.del].delprov.join(', ')}. Uppgifterna skapas på nytt varje gång, så de tar aldrig slut.`;
     $('#ordkort-start').hidden = state.del !== 'verbal';
+    $('#las-start').hidden = state.del !== 'verbal';
 
     chipGroup(
       $('#val-delprov'),
@@ -210,7 +211,7 @@
   // ---------- Uppgift ----------
 
   /** Frågan som HTML (fråga + figur för XYZ, info + figur + kvantiteter för KVA). */
-  function uppgiftHtml(t) {
+  function uppgiftHtml(t, opt = {}) {
     if (t.delprov === 'KVA') {
       return `
         ${t.info ? `<p class="kva-info">${t.info}</p>` : ''}
@@ -227,6 +228,11 @@
           <li><span class="nog-nr">(2)</span> ${t.pastaende2}</li>
         </ol>
         <p class="nog-rubrik">Tillräcklig information för lösningen erhålls</p>`;
+    }
+    if (t.lasText) {
+      // LÄS (och senare ELF): texten och frågan, med växlare på mobil. I resultatvyer visas texten hopfälld.
+      if (opt.kompakt) return `<details class="las-hopfalld"><summary>Visa texten</summary><div class="las-text">${t.lasText}</div></details><p class="fraga">${t.fraga}</p>`;
+      return `${HP.lasUI ? HP.lasUI.vaxlareHtml() : ''}<div class="las-text">${t.lasText}</div><p class="fraga">${t.fraga}</p>`;
     }
     if (t.delprov === 'ORD') return `<p class="ord-instruktion">Vilket alternativ betyder ungefär samma sak?</p><p class="ord-ord">${t.fraga}</p>`;
     if (t.diagram) return `${t.diagram}<p class="fraga">${t.fraga}</p>`;
@@ -311,6 +317,8 @@
       .join('');
 
     $('#uppgift-text').innerHTML = uppgiftHtml(t);
+    if (t.lasText && HP.lasUI) HP.lasUI.koppla($('#uppgift'), t.params.text);
+    else $('#uppgift').classList.remove('las-lage');
 
     const ol = $('#uppgift-alternativ');
     ol.innerHTML = alternativHtml(t);
@@ -356,6 +364,7 @@
       ${ok ? '' : genomgangLankar(t)}
       <p class="tid">Tid: ${Math.round(tid / 1000)} s</p>`;
     fb.hidden = false;
+    if (t.lasText && HP.lasUI) HP.lasUI.kopplaBelagg($('#uppgift'));
     const nasta = $('#nasta');
     nasta.hidden = false;
     nasta.focus({ preventScroll: true });
@@ -490,6 +499,12 @@
   document.addEventListener('keydown', (e) => {
     if (state.view !== 'traning' || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
+    if (k === 't' && state.task && state.task.lasText) {
+      e.preventDefault();
+      const b = document.querySelector(`#uppgift [data-las-flik]:not([aria-pressed="true"])`);
+      if (b) b.click();
+      return;
+    }
     const idx = state.task ? tangentIndex(k, state.task.alternativ.length) : undefined;
     if (idx !== undefined && !state.svarat) {
       e.preventDefault();

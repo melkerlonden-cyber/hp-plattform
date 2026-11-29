@@ -42,6 +42,20 @@ function enheter(HP, delprov) {
       ratt: p.ratt,
     }));
   }
+  if (delprov === 'LÄS') {
+    return HP.lasbank.fragor.map((q) => {
+      const t = HP.lasbank.hamtaText(q.textId);
+      return {
+        id: q.id,
+        hash: HP.lasbank.hash(q),
+        fraga: q.fraga,
+        textId: t.id,
+        text: [t.titel, ...t.stycken].join('\n\n'),
+        alternativ: [q.ratt, ...q.fel.map((x) => x.text)],
+        ratt: q.ratt,
+      };
+    });
+  }
   if (HP.verbalbank && HP.verbalbank[delprov]) return HP.verbalbank[delprov].enheter();
   throw new Error('okänt delprov ' + delprov);
 }
@@ -62,32 +76,49 @@ function ordning(enhet) {
 const filFor = (delprov) => path.join(__dirname, `${delprov.replace('Ä', 'A')}.json`);
 const lasSvar = (delprov) => (fs.existsSync(filFor(delprov)) ? JSON.parse(fs.readFileSync(filFor(delprov), 'utf8')) : {});
 
-/** Problem per enhet: saknas, ändrad, fel, osäker. */
-function granska(HP, delprov) {
+/**
+ * Problem per enhet: saknas, ändrad, fel, osäker. För uppgifter med text görs
+ * dessutom ett blindtest utan texten: där får testaren inte vara säker på rätt
+ * svar – då går uppgiften att besvara utan att läsa.
+ */
+function granska(HP, delprov, { utanText = null } = {}) {
   const sparat = lasSvar(delprov);
   const fel = [];
   for (const e of enheter(HP, delprov)) {
     const s = sparat[e.id];
-    if (!s) fel.push({ id: e.id, orsak: 'saknar blindsvar' });
-    else if (s.hash !== e.hash) fel.push({ id: e.id, orsak: 'har ändrats efter blindtestet' });
-    else if (s.svar !== e.ratt) fel.push({ id: e.id, orsak: `blindsvaret var "${s.svar}", facit "${e.ratt}"` });
-    else if (!s.saker) fel.push({ id: e.id, orsak: 'blindtestaren var osäker' });
+    if (utanText !== true) {
+      if (!s || !s.hash) fel.push({ id: e.id, orsak: 'saknar blindsvar' });
+      else if (s.hash !== e.hash) fel.push({ id: e.id, orsak: 'har ändrats efter blindtestet' });
+      else if (s.svar !== e.ratt) fel.push({ id: e.id, orsak: `blindsvaret var "${s.svar}", facit "${e.ratt}"` });
+      else if (!s.saker) fel.push({ id: e.id, orsak: 'blindtestaren var osäker' });
+    }
+    if (e.text && utanText !== false) {
+      const u = s && s.utanText;
+      if (!u) fel.push({ id: e.id, orsak: 'saknar blindtest utan text', utanText: true });
+      else if (u.hash !== e.hash) fel.push({ id: e.id, orsak: 'har ändrats efter blindtestet utan text', utanText: true });
+      else if (u.saker && u.svar === e.ratt) fel.push({ id: e.id, orsak: 'går att besvara utan att läsa texten', utanText: true });
+    }
   }
   return fel;
 }
 
 function main() {
-  const [cmd, delprov, fil, flagga] = process.argv.slice(2);
+  const argv = process.argv.slice(2);
+  const flaggor = argv.filter((a) => a.startsWith('--'));
+  const [cmd, delprov, fil, flagga] = argv.filter((a) => !a.startsWith('--'));
+  const utan = flaggor.includes('--utan-text');
   const HP = laddaHP();
   const alla = enheter(HP, delprov);
   if (cmd === 'fragor') {
-    const att = flagga === '--alla' ? alla : alla.filter((e) => granska(HP, delprov).some((f) => f.id === e.id));
+    const behov = granska(HP, delprov, { utanText: utan });
+    const att = flaggor.includes('--alla') ? alla : alla.filter((e) => behov.some((f) => f.id === e.id));
     const rader = [];
     const nyckel = {};
     att.forEach((e, i) => {
       const nr = String(i + 1);
       nyckel[nr] = e.id;
-      if (e.text) rader.push(`=== ${nr} ===\n${e.text}`);
+      // Texten skrivs en gång per text (frågorna till samma text står i följd).
+      if (e.text && !utan && (i === 0 || att[i - 1].textId !== e.textId)) rader.push(`=================== TEXT ===================\n${e.text}\n============================================\n`);
       rader.push(`${nr}. ${e.fraga}`);
       ordning(e).forEach((a, k) => rader.push(`   ${BOKSTAVER[k]}) ${a}`));
       rader.push('');
@@ -105,7 +136,9 @@ function main() {
       const e = alla.find((x) => x.id === nyckel[nr]);
       if (!e) continue;
       const valt = ordning(e)[BOKSTAVER.indexOf(String(s.svar).trim().toUpperCase())];
-      sparat[e.id] = { hash: e.hash, svar: valt === undefined ? null : valt, saker: !!s.saker };
+      const post = { hash: e.hash, svar: valt === undefined ? null : valt, saker: !!s.saker };
+      if (utan) sparat[e.id] = { ...(sparat[e.id] || {}), utanText: post };
+      else sparat[e.id] = { ...post, ...(sparat[e.id] && sparat[e.id].utanText ? { utanText: sparat[e.id].utanText } : {}) };
       n++;
     }
     // Ta bort svar för uppgifter som inte längre finns

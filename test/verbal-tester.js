@@ -35,7 +35,61 @@ function checkVerbalTask(HP, t, task) {
       for (const d of p.distraktorer) if (!texter.includes(d.text)) errs.push(`lösningen förklarar inte "${d.text}"`);
     }
   }
+  if (t.delprov === 'LÄS') {
+    const q = HP.lasbank.hamtaFraga(task.params && task.params.id);
+    if (!q) errs.push('uppgiften pekar inte på någon fråga i textbanken');
+    else {
+      const text = HP.lasbank.hamtaText(q.textId);
+      if (`las-${q.typ}` !== t.id) errs.push(`frågan ${q.id} är av typen ${q.typ} men kom från ${t.id}`);
+      if (task.params.text !== text.id) errs.push('uppgiften pekar på fel text');
+      if (task.lasText !== HP.lasbank.textHtml(text)) errs.push('uppgiften visar inte rätt text');
+      if (avHtml(alt[task.rattIndex].html) !== q.ratt) errs.push(`facit "${avHtml(alt[task.rattIndex].html)}" är inte textbankens "${q.ratt}"`);
+      const losning = avHtml(task.losning.join(' '));
+      if (!losning.includes(q.belagg)) errs.push('lösningen citerar inte belägget i texten');
+      if (!losning.includes(q.forklaring)) errs.push('lösningen saknar förklaringen');
+      for (const f of q.fel) if (!losning.includes(f.text)) errs.push(`lösningen förklarar inte "${f.text}"`);
+    }
+  }
   return errs;
+}
+
+/** Datanivå: textbanken för LÄS. */
+const MIN_TEXTER = 15;
+const AMNEN = ['samhälle', 'historia', 'naturvetenskap', 'ekonomi', 'psykologi', 'kultur'];
+function testaLasbank(HP) {
+  const fel = [];
+  const L = HP.lasbank;
+  if (L.texter.length < MIN_TEXTER) fel.push(`textbanken har ${L.texter.length} texter (minst ${MIN_TEXTER})`);
+  for (const a of AMNEN) if (!L.texter.some((t) => t.amne === a)) fel.push(`inga texter om ${a}`);
+  for (const typ of Object.keys(L.TYPER)) if (!L.fragor.some((q) => q.typ === typ)) fel.push(`inga frågor av typen ${typ}`);
+  for (const n of [1, 2, 3]) if (!L.texter.some((t) => t.svarighet === n)) fel.push(`inga texter på nivå ${n}`);
+  const ids = new Set();
+  for (const t of L.texter) {
+    const f = (m) => fel.push(`${t.id}: ${m}`);
+    if (ids.has(t.id)) f('dubblett');
+    ids.add(t.id);
+    if (!AMNEN.includes(t.amne)) f(`okänt ämne ${t.amne}`);
+    if (![1, 2, 3].includes(t.svarighet)) f(`svårighet ${t.svarighet}`);
+    if (t.antalOrd < 300 || t.antalOrd > 900) f(`${t.antalOrd} ord (ska vara 300–900)`);
+    if (t.fragor.length < 2 || t.fragor.length > 4) f(`${t.fragor.length} frågor (ska vara 2–4)`);
+    if (new Set(t.fragor.map((q) => norm(q.fraga))).size !== t.fragor.length) f('två frågor har samma lydelse');
+    for (const q of t.fragor) {
+      const g = (m) => fel.push(`${q.id}: ${m}`);
+      if (!L.TYPER[q.typ]) g(`okänd frågetyp ${q.typ}`);
+      const alla = [q.ratt, ...q.fel.map((x) => x.text)];
+      if (q.fel.length !== 3) g(`${q.fel.length} felaktiga alternativ (ska vara 3)`);
+      if (new Set(alla.map(norm)).size !== alla.length) g('dubbletter bland alternativen');
+      for (const x of q.fel) if (!x.forklaring || !x.forklaring.trim()) g(`alternativet "${x.text}" saknar förklaring`);
+      if (!q.forklaring || !q.forklaring.trim()) g('saknar förklaring till rätt svar');
+      if (!q.belagg || !t.stycken.some((s) => s.includes(q.belagg))) g('belägget finns inte ordagrant i texten');
+      // Svaret får inte stå i frågan: belägget citeras inte i frågan och rätt svar är inte ett ordagrant citat ur frågan.
+      if (q.belagg && norm(q.fraga).includes(norm(q.belagg))) g('frågan innehåller belägget');
+      // Rätt svar ska inte sticka ut genom längden (vanlig ledtråd utan att läsa texten).
+      const langd = q.fel.map((x) => x.text.length);
+      if (q.ratt.length > 1.6 * Math.max(...langd)) g('rätt svar är mycket längre än alla felaktiga alternativ');
+    }
+  }
+  return fel;
 }
 
 /** Datanivå: varje post i ordbanken. */
@@ -131,4 +185,4 @@ function testaBlindtest(HP, delprov) {
   return blind.granska(HP, delprov).map((f) => `blindtest ${delprov} – ${f.id}: ${f.orsak}`);
 }
 
-module.exports = { ANTAL_ALT, checkVerbalTask, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };
+module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };

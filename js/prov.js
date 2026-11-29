@@ -127,7 +127,9 @@
     }
     for (const inp of document.querySelectorAll('[data-anpassat]')) {
       inp.addEventListener('input', () => {
-        anpassat.delar[inp.dataset.anpassat] = Math.max(0, Math.min(40, parseInt(inp.value, 10) || 0));
+        // LÄS begränsas av hur många frågor textbanken har.
+        const max = inp.dataset.anpassat === 'LÄS' ? Math.min(40, HP.lasbank.fragor.length) : 40;
+        anpassat.delar[inp.dataset.anpassat] = Math.max(0, Math.min(max, parseInt(inp.value, 10) || 0));
         if (anpassat.minuter == null) $('#anpassat-tid').value = ex.standardTid(anpassat.delar);
         uppdateraAnpassat();
       });
@@ -199,10 +201,12 @@
     let gruppTag = '';
     if (ref.grupp) {
       const idx = P.refs.map((r, j) => (r.grupp === ref.grupp ? j + 1 : 0)).filter(Boolean);
-      gruppTag = `<span class="tag tag-grupp">Uppgift ${idx[0]}–${idx[idx.length - 1]} hör till diagrammet</span>`;
+      gruppTag = `<span class="tag tag-grupp">Uppgift ${idx[0]}–${idx[idx.length - 1]} hör till ${t.lasText ? 'texten' : 'diagrammet'}</span>`;
     }
     $('#prov-meta').innerHTML = `<span class="tag">${t.delprov} – ${HP.DELPROV[t.delprov]}</span><span class="tag">${iDelprov} av ${antalDelprov}</span>${gruppTag}`;
     $('#prov-text').innerHTML = A.uppgiftHtml(t);
+    if (t.lasText && HP.lasUI) HP.lasUI.koppla($('#prov-uppgift'), ref.grupp || t.params.text);
+    else $('#prov-uppgift').classList.remove('las-lage');
     renderAlternativ();
     const m = $('#prov-markera');
     m.setAttribute('aria-pressed', String(P.markerad[i]));
@@ -411,7 +415,7 @@
             <span class="g-tid">${tidText(u.tidMs)}</span>
           </summary>
           <div class="g-innehall">
-            <div class="task-body">${A.uppgiftHtml(t)}</div>
+            <div class="task-body">${A.uppgiftHtml(t, { kompakt: true })}</div>
             <ol class="alternativ">${alt}</ol>
             <p class="g-svar">Ditt svar: <strong>${u.svar === null ? 'inget' : B[u.svar]}</strong> · Rätt svar: <strong>${B[t.rattIndex]}</strong></p>
             ${status === 'fel' && vald.misstag ? `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>` : ''}

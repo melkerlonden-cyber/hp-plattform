@@ -1,0 +1,332 @@
+{
+ "biblioteket-1": {
+  "hash": "1mzcw4a",
+  "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
+  "saker": true,
+  "utanText": {
+   "hash": "1mzcw4a",
+   "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
+   "saker": false
+  }
+ },
+ "biblioteket-2": {
+  "hash": "vr0423",
+  "svar": "Hur många olika slags ärenden besökarna kommer med",
+  "saker": true,
+  "utanText": {
+   "hash": "vr0423",
+   "svar": "Hur många som använder biblioteket, oavsett om de lånar",
+   "saker": false
+  }
+ },
+ "brevet-1": {
+  "hash": "1rc0hiq",
+  "svar": "De sammanfattade det förra brevet och svarade punkt för punkt",
+  "saker": true,
+  "utanText": {
+   "hash": "1rc0hiq",
+   "svar": "De sammanfattade det förra brevet och svarade punkt för punkt",
+   "saker": false
+  }
+ },
+ "brevet-2": {
+  "hash": "m8ctjv",
+  "svar": "Som ett galler av bokstäver",
+  "saker": true,
+  "utanText": {
+   "hash": "m8ctjv",
+   "svar": "Som ett galler av bokstäver",
+   "saker": false
+  }
+ },
+ "brevet-3": {
+  "hash": "ci77yh",
+  "svar": "Ett inlägg i ett samtal",
+  "saker": true,
+  "utanText": {
+   "hash": "ci77yh",
+   "svar": "Ett inlägg i ett samtal",
+   "saker": false
+  }
+ },
+ "dialekter-1": {
+  "hash": "1qiajo9",
+  "svar": "Början av 1900-talet",
+  "saker": true,
+  "utanText": {
+   "hash": "1qiajo9",
+   "svar": "Mitten av 1800-talet",
+   "saker": false
+  }
+ },
+ "dialekter-2": {
+  "hash": "7og41",
+  "svar": "En mindre ort i Norrland",
+  "saker": true,
+  "utanText": {
+   "hash": "7og41",
+   "svar": "En mindre ort i Norrland",
+   "saker": false
+  }
+ },
+ "gatlyktan-1": {
+  "hash": "phmfuk",
+  "svar": "Teatrar och kaféer",
+  "saker": true,
+  "utanText": {
+   "hash": "phmfuk",
+   "svar": "Teatrar och kaféer",
+   "saker": false
+  }
+ },
+ "gatlyktan-2": {
+  "hash": "pes2ze",
+  "svar": "Den förändrade både stadslivet och stadens sociala karta",
+  "saker": true,
+  "utanText": {
+   "hash": "pes2ze",
+   "svar": "Den förändrade både stadslivet och stadens sociala karta",
+   "saker": false
+  }
+ },
+ "glomska-1": {
+  "hash": "1gu46gw",
+  "svar": "Ett minne som verkade borta dyker upp med överraskande skärpa",
+  "saker": true,
+  "utanText": {
+   "hash": "1gu46gw",
+   "svar": "Ett minne som verkade borta dyker upp med överraskande skärpa",
+   "saker": false
+  }
+ },
+ "glomska-2": {
+  "hash": "11abkkb",
+  "svar": "Vad man åt till lunch i tisdags",
+  "saker": true,
+  "utanText": {
+   "hash": "11abkkb",
+   "svar": "Var man har lagt nycklarna",
+   "saker": false
+  }
+ },
+ "glomska-3": {
+  "hash": "hriv40",
+  "svar": "En sortering",
+  "saker": true,
+  "utanText": {
+   "hash": "hriv40",
+   "svar": "En gallring",
+   "saker": false
+  }
+ },
+ "gratis-1": {
+  "hash": "1ym5tnq",
+  "svar": "Läser villkoren och byter till en konkurrent",
+  "saker": true,
+  "utanText": {
+   "hash": "1ym5tnq",
+   "svar": "Läser villkoren och byter till en konkurrent",
+   "saker": false
+  }
+ },
+ "gratis-2": {
+  "hash": "hvhizj",
+  "svar": "En reklamskylt som utlovar bästa priset",
+  "saker": true,
+  "utanText": {
+   "hash": "hvhizj",
+   "svar": "Ett lån med dold ränta",
+   "saker": false
+  }
+ },
+ "istiden-1": {
+  "hash": "1fywyor",
+  "svar": "Som en bekväm etikett",
+  "saker": true,
+  "utanText": {
+   "hash": "1fywyor",
+   "svar": "Som en bekväm etikett",
+   "saker": false
+  }
+ },
+ "istiden-2": {
+  "hash": "1wjlwfr",
+  "svar": "Kortare växtsäsong och dåliga skördar flera år i rad",
+  "saker": true,
+  "utanText": {
+   "hash": "1wjlwfr",
+   "svar": "Kortare växtsäsong och dåliga skördar flera år i rad",
+   "saker": false
+  }
+ },
+ "kalendern-1": {
+  "hash": "1szn3r6",
+  "svar": "Hur svårt det är att hålla fast vid en långsam reform",
+  "saker": true,
+  "utanText": {
+   "hash": "1szn3r6",
+   "svar": "Hur svårt det är att hålla fast vid en långsam reform",
+   "saker": false
+  }
+ },
+ "kalendern-2": {
+  "hash": "1tl1d4k",
+  "svar": "Förvirring kring avtal, leveranser och räntor",
+  "saker": true,
+  "utanText": {
+   "hash": "1tl1d4k",
+   "svar": "Förvirring kring avtal, leveranser och räntor",
+   "saker": false
+  }
+ },
+ "kon-1": {
+  "hash": "1gqrtmq",
+  "svar": "Säkerhetskontroll på flygplatser och museibiljetter som går förbi kön",
+  "saker": true,
+  "utanText": {
+   "hash": "1gqrtmq",
+   "svar": "Säkerhetskontroll på flygplatser och förtursarmband i nöjesparker",
+   "saker": false
+  }
+ },
+ "kon-2": {
+  "hash": "xsbkfk",
+  "svar": "Som det finns för lite av",
+  "saker": true,
+  "utanText": {
+   "hash": "xsbkfk",
+   "svar": "Som det finns för lite av",
+   "saker": false
+  }
+ },
+ "kontoret-1": {
+  "hash": "4dm6ud",
+  "svar": "Att de är billigare per anställd och gör det lättare att växa",
+  "saker": true,
+  "utanText": {
+   "hash": "4dm6ud",
+   "svar": "Att de är billigare per anställd och gör det lättare att växa",
+   "saker": false
+  }
+ },
+ "kontoret-2": {
+  "hash": "1mk0elq",
+  "svar": "Ställa upp höga bokhyllor som avskärmningar",
+  "saker": true,
+  "utanText": {
+   "hash": "1mk0elq",
+   "svar": "Bygga in små rum i de öppna kontoren",
+   "saker": false
+  }
+ },
+ "oversattaren-1": {
+  "hash": "mrts1u",
+  "svar": "Värmland",
+  "saker": true,
+  "utanText": {
+   "hash": "mrts1u",
+   "svar": "Dalarna",
+   "saker": false
+  }
+ },
+ "oversattaren-2": {
+  "hash": "1424u5e",
+  "svar": "I den finstilta tryckortsuppgiften längst bak",
+  "saker": true,
+  "utanText": {
+   "hash": "1424u5e",
+   "svar": "Med liten stil på en av de inledande sidorna",
+   "saker": false
+  }
+ },
+ "oversattaren-3": {
+  "hash": "2ipzor",
+  "svar": "Den kan bli två mycket olika böcker",
+  "saker": true,
+  "utanText": {
+   "hash": "2ipzor",
+   "svar": "Den kan bli två mycket olika böcker",
+   "saker": false
+  }
+ },
+ "plogen-1": {
+  "hash": "1ymztqa",
+  "svar": "Att fåglarna lättare kan höra varandras läten",
+  "saker": true,
+  "utanText": {
+   "hash": "1ymztqa",
+   "svar": "Att fåglarna lättare kan hålla ögonen på varandra",
+   "saker": false
+  }
+ },
+ "plogen-2": {
+  "hash": "1dydla2",
+  "svar": "Flygplansingenjörer",
+  "saker": true,
+  "utanText": {
+   "hash": "1dydla2",
+   "svar": "Flygplansingenjörer",
+   "saker": false
+  }
+ },
+ "reparera-1": {
+  "hash": "shvugh",
+  "svar": "Strumpor, cyklar och radioapparater",
+  "saker": true,
+  "utanText": {
+   "hash": "shvugh",
+   "svar": "Strumpor, cyklar och radioapparater",
+   "saker": false
+  }
+ },
+ "reparera-2": {
+  "hash": "1vyqcq6",
+  "svar": "Att produkterna blir tunnare och tåligare mot stötar",
+  "saker": true,
+  "utanText": {
+   "hash": "1vyqcq6",
+   "svar": "Att produkterna blir tunnare och tåligare mot vatten",
+   "saker": false
+  }
+ },
+ "svampnatet-1": {
+  "hash": "1wvo2ef",
+  "svar": "Genom att märka kväve i ett träd och hitta spår av det i ett grannträd",
+  "saker": true,
+  "utanText": {
+   "hash": "1wvo2ef",
+   "svar": "Genom att märka kol i ett träd och hitta spår av det i ett grannträd",
+   "saker": true
+  }
+ },
+ "svampnatet-2": {
+  "hash": "6251qn",
+  "svar": "Som en metafor som riskerar att tas bokstavligt",
+  "saker": true,
+  "utanText": {
+   "hash": "6251qn",
+   "svar": "Som en metafor som riskerar att tas bokstavligt",
+   "saker": false
+  }
+ },
+ "valet-1": {
+  "hash": "13ak6xl",
+  "svar": "En hylla med trettio sorters tandkräm",
+  "saker": true,
+  "utanText": {
+   "hash": "13ak6xl",
+   "svar": "En hylla med trettio sorters tandkräm",
+   "saker": false
+  }
+ },
+ "valet-2": {
+  "hash": "vzcf2m",
+  "svar": "Försäkringar som skiljer sig i finstilta villkor",
+  "saker": true,
+  "utanText": {
+   "hash": "vzcf2m",
+   "svar": "Mobilabonnemang med olika surfmängd",
+   "saker": false
+  }
+ }
+}
