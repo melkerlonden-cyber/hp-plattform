@@ -2236,3 +2236,7 @@ body[data-vy='las'] .del-rad {
   color: var(--accent);
   border-bottom: 2px solid var(--accent);
 }
+
+/* Paus mellan provpassen i helt prov */
+.card.paus h2 { margin-top: 0; }
+.paus-klocka { font-size: 1.4rem; font-variant-numeric: tabular-nums; margin: 1rem 0; }

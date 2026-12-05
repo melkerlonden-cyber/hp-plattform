@@ -42,9 +42,14 @@
       id: 'helt',
       del: 'helt',
       namn: 'Helt prov',
-      beskrivning: 'Ett kvantitativt och ett verbalt provpass i följd: 80 uppgifter på 110 minuter (utan paus mellan passen).',
+      beskrivning: 'Ett kvantitativt och ett verbalt provpass, 55 minuter vardera, med en valfri paus emellan – som på högskoleprovet.',
       delar: { XYZ: 12, KVA: 10, NOG: 6, DTK: 12, ORD: 10, 'LÄS': 10, MEK: 10, ELF: 10 },
       minuter: 110,
+      // Passen har var sin tid. Tid som blir över i ett pass förs inte över till nästa.
+      sektioner: [
+        { namn: 'Kvantitativ del', del: 'kvant', minuter: 55 },
+        { namn: 'Verbal del', del: 'verbal', minuter: 55 },
+      ],
     },
   };
 
@@ -238,5 +243,20 @@
     return HP.generateTask(t, { niva: ref.niva, seed: ref.seed, fraga: ref.fraga });
   }
 
-  HP.exam = { ORDNING, saknade, standardTid, nivaPlan, skapa, bygg, textNyckel, tillganglig: (pass) => saknade(pass.delar).length === 0 };
+  /**
+   * Passets tidsavsnitt som indexintervall i uppgiftslistan: [{ namn, fran, till, minuter }].
+   * Pass utan sektioner har ett enda avsnitt. Uppgifterna ligger i ORDNING, så kvantdelen
+   * kommer före den verbala och varje avsnitt är sammanhängande.
+   */
+  function sektioner(pass, refs) {
+    if (!pass.sektioner) return [{ namn: pass.namn, fran: 0, till: refs.length, minuter: pass.minuter }];
+    const ut = [];
+    for (const s of pass.sektioner) {
+      const idx = refs.map((r, i) => (HP.delFor(r.delprov) === s.del ? i : -1)).filter((i) => i >= 0);
+      if (idx.length) ut.push({ namn: s.namn, fran: idx[0], till: idx[idx.length - 1] + 1, minuter: s.minuter });
+    }
+    return ut;
+  }
+
+  HP.exam = { ORDNING, sektioner, saknade, standardTid, nivaPlan, skapa, bygg, textNyckel, tillganglig: (pass) => saknade(pass.delar).length === 0 };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

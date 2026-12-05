@@ -188,8 +188,11 @@ Tio frågor som gick att lösa utan text togs bort.
 
 - **Kvantitativt provpass**: 12 XYZ, 10 KVA, 6 NOG, 12 DTK på 55 minuter.
 - **Verbalt provpass**: 10 ORD, 10 LÄS, 10 MEK, 10 ELF på 55 minuter.
-- **Helt prov**: båda passen i följd, 80 uppgifter på 110 minuter. Syns under både
-  Matte och Svenska; resultatet visas per delprov.
+- **Helt prov**: kvantdelen och den verbala delen, 55 minuter vardera, med en valfri
+  paus emellan som på HP. Tid som blir över förs inte över, och efter pausen går det
+  inte att gå tillbaka till kvantdelen. Pausklockan startar när kvantdelen avslutas
+  (eller tiden tar slut) och nästa del startar först på knapptryck; pausen sparas om
+  sidan laddas om. Syns under både Matte och Svenska; resultatet visas per delprov.
 
 ## Lägga till en mall
 

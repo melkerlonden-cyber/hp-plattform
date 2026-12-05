@@ -37,6 +37,18 @@
       .map((d) => `${delar[d]} ${d}`)
       .join(', ');
 
+  // ---------- Avsnitt (helt prov: kvantdel, paus, verbaldel) ----------
+  /** Avsnitten i ett pågående prov. Äldre sparade prov saknar avsnitt och har ett enda. */
+  const avsnitt = (p) => p.sektioner || [{ namn: p.pass.namn, fran: 0, till: p.refs.length, minuter: p.pass.minuter }];
+  const aktAvsnitt = (p) => avsnitt(p)[p.sektion || 0];
+  const sistaAvsnitt = (p) => (p.sektion || 0) === avsnitt(p).length - 1;
+
+  /** Avslutar det aktuella avsnittet vid tidpunkten t och går in i pausen före nästa. */
+  function tillPaus(p, t) {
+    p.anvandMs = (p.anvandMs || 0) + (Math.min(t, p.deadline) - (p.sektionStart ?? p.startad));
+    p.paus = { startad: Math.min(t, p.deadline) };
+  }
+
   // ---------- Tid per uppgift ----------
   function startaSegment() {
     segmentStart = Date.now();
@@ -62,7 +74,12 @@
   function renderStart() {
     const pag = hist.hamtaPagaende();
     let pagHtml = '';
-    if (pag && !P && pag.deadline <= Date.now()) {
+    if (pag && !P && !pag.paus && pag.deadline <= Date.now() && !sistaAvsnitt(pag)) {
+      // Tiden för ett tidigare avsnitt tog slut medan sidan var stängd: provet går till pausen.
+      tillPaus(pag, Date.now());
+      hist.sparaPagaende(pag);
+    }
+    if (pag && !P && !pag.paus && pag.deadline <= Date.now()) {
       // Tiden tog slut medan sidan var stängd: lämna in automatiskt.
       const res = slutfor({ ...pag, tasks: pag.refs.map(ex.bygg) }, true);
       hist.spara(res);
@@ -72,7 +89,7 @@
     } else if (P || pag) {
       const p = P || pag;
       pagHtml = `<div class="card notis">
-        <strong>Du har ett pågående prov:</strong> ${p.pass.namn}, ${mmss(p.deadline - Date.now())} kvar.
+        <strong>Du har ett pågående prov:</strong> ${p.pass.namn}, ${p.paus ? `paus före ${avsnitt(p)[(p.sektion || 0) + 1].namn.toLowerCase()}` : `${mmss(p.deadline - Date.now())} kvar`}.
         <div class="knapprad"><button type="button" class="btn btn-primary btn-small" id="prov-fortsatt">Fortsätt provet</button>
         <button type="button" class="btn btn-small btn-ghost btn-danger" id="prov-avbryt">Avbryt och kasta provet</button></div></div>`;
     }
@@ -98,7 +115,7 @@
       const saknas = ex.saknade(pass.delar);
       return `<div class="card pass-kort${ok ? '' : ' inaktiv'}">
         <div><h2>${pass.namn}</h2><p class="hint">${pass.beskrivning}</p>
-        <p class="pass-fakta">${antalUppg(pass.delar)} uppgifter · ${pass.minuter} minuter</p>
+        <p class="pass-fakta">${antalUppg(pass.delar)} uppgifter · ${pass.sektioner ? `${pass.sektioner.map((s) => s.minuter).join(' + ')} minuter, valfri paus emellan` : `${pass.minuter} minuter`}</p>
         ${ok ? '' : `<p class="hint">Kräver ${saknas.join(' och ')}, som inte finns i plattformen ännu.</p>`}</div>
         <button type="button" class="btn btn-primary" data-starta-pass="${pass.id}" ${ok && !(P || pag) ? '' : 'disabled'}>Starta</button>
       </div>`;
@@ -168,8 +185,14 @@
       tidMs: Array(n).fill(0),
       aktuell: 0,
       startad: nu,
-      deadline: nu + pass.minuter * 60000,
+      sektioner: ex.sektioner(pass, prov.uppgifter),
+      sektion: 0,
+      sektionStart: nu,
+      anvandMs: 0,
+      pausMs: 0,
+      paus: null,
     };
+    P.deadline = nu + P.sektioner[0].minuter * 60000;
     segmentAktivt = false;
     spara();
     A.show('prov');
@@ -184,6 +207,10 @@
   // ---------- Provet ----------
   function visaProv() {
     if (!P) return A.show('prov-start');
+    if (P.paus) return renderPaus();
+    $('#prov-paus').hidden = true;
+    $('#prov-arbete').hidden = false;
+    $('#prov-till-oversikt').hidden = false;
     startaSegment();
     startaTimer();
     $('#prov-bekrafta').hidden = true;
@@ -196,7 +223,8 @@
     const n = P.tasks.length;
     const iDelprov = P.refs.filter((r, j) => j <= i && r.delprov === t.delprov).length;
     const antalDelprov = P.refs.filter((r) => r.delprov === t.delprov).length;
-    $('#prov-nr').textContent = `Uppgift ${i + 1} av ${n}`;
+    const av = aktAvsnitt(P);
+    $('#prov-nr').textContent = `Uppgift ${i + 1} av ${n}` + (avsnitt(P).length > 1 ? ` · ${av.namn}` : '');
     // DTK: visa vilka uppgifter som hör till samma diagram.
     const ref = P.refs[i];
     let gruppTag = '';
@@ -212,8 +240,8 @@
     const m = $('#prov-markera');
     m.setAttribute('aria-pressed', String(P.markerad[i]));
     m.textContent = P.markerad[i] ? '⚑ Markerad' : '⚑ Markera';
-    $('#prov-forra').disabled = i === 0;
-    $('#prov-nasta').textContent = i === n - 1 ? 'Till översikten' : 'Nästa →';
+    $('#prov-forra').disabled = i === av.fran;
+    $('#prov-nasta').textContent = i === av.till - 1 ? 'Till översikten' : 'Nästa →';
     renderOversikt();
     tick();
   }
@@ -243,7 +271,8 @@
   }
 
   function gaTill(k) {
-    if (k < 0 || k >= P.tasks.length) return;
+    const av = aktAvsnitt(P);
+    if (P.paus || k < av.fran || k >= av.till) return;
     stangSegment();
     P.aktuell = k;
     $('#prov-bekrafta').hidden = true;
@@ -253,13 +282,15 @@
   }
 
   function renderOversikt() {
-    const n = P.tasks.length;
-    const besvarade = P.svar.filter((s) => s !== null).length;
-    const markerade = P.markerad.filter(Boolean).length;
-    const grupper = ex.ORDNING.filter((d) => P.refs.some((r) => r.delprov === d)).map((d) => {
+    const av = aktAvsnitt(P);
+    const iAv = (k) => k >= av.fran && k < av.till;
+    const n = av.till - av.fran;
+    const besvarade = P.svar.filter((s, k) => iAv(k) && s !== null).length;
+    const markerade = P.markerad.filter((m, k) => iAv(k) && m).length;
+    const grupper = ex.ORDNING.filter((d) => P.refs.some((r, k) => iAv(k) && r.delprov === d)).map((d) => {
       const rutor = P.refs
         .map((r, k) => ({ r, k }))
-        .filter(({ r }) => r.delprov === d)
+        .filter(({ r, k }) => iAv(k) && r.delprov === d)
         .map(({ k }) => {
           const kl = ['ov-ruta', P.svar[k] !== null ? 'besvarad' : '', P.markerad[k] ? 'markerad' : '', k === P.aktuell ? 'aktuell' : ''].join(' ');
           const etikett = `Uppgift ${k + 1}${P.svar[k] !== null ? ', besvarad' : ', obesvarad'}${P.markerad[k] ? ', markerad' : ''}`;
@@ -269,30 +300,33 @@
       return `<div class="ov-grupp"><div class="ov-rubrik">${d}</div><div class="ov-grid">${rutor}</div></div>`;
     });
     $('#prov-oversikt').innerHTML = `
-      <h2>Översikt</h2>
+      <h2>Översikt${avsnitt(P).length > 1 ? ` – ${av.namn.toLowerCase()}` : ''}</h2>
       <p class="hint">Besvarade: ${besvarade} av ${n} · Markerade: ${markerade}</p>
       ${grupper.join('')}
       <p class="legend"><i class="lg besvarad"></i>besvarad <i class="lg"></i>obesvarad <i class="lg markerad"></i>markerad</p>
-      <button type="button" class="btn btn-primary btn-block" id="prov-lamna">Lämna in provet</button>`;
+      <button type="button" class="btn btn-primary btn-block" id="prov-lamna">${sistaAvsnitt(P) ? 'Lämna in provet' : `Avsluta ${av.namn.toLowerCase()}`}</button>`;
     for (const b of document.querySelectorAll('#prov-oversikt [data-ga]')) b.addEventListener('click', () => gaTill(Number(b.dataset.ga)));
     $('#prov-lamna').addEventListener('click', bekrafta);
   }
 
   function bekrafta() {
-    const obesvarade = P.svar.filter((s) => s === null).length;
-    const markerade = P.markerad.filter(Boolean).length;
+    const av = aktAvsnitt(P);
+    const iAv = (k) => k >= av.fran && k < av.till;
+    const obesvarade = P.svar.filter((s, k) => iAv(k) && s === null).length;
+    const markerade = P.markerad.filter((m, k) => iAv(k) && m).length;
+    const sista = sistaAvsnitt(P);
     const el = $('#prov-bekrafta');
     const varningar = [];
     if (obesvarade) varningar.push(`${obesvarade} obesvarade`);
     if (markerade) varningar.push(`${markerade} markerade`);
     el.innerHTML = `
-      <p><strong>Vill du lämna in provet?</strong></p>
-      <p>${varningar.length ? `Du har ${varningar.join(' och ')} uppgifter. ` : 'Alla uppgifter är besvarade. '}Du har ${mmss(P.deadline - Date.now())} kvar. Efter inlämning går det inte att ändra svaren.</p>
-      <div class="knapprad"><button type="button" class="btn btn-primary" id="prov-lamna-ja">Ja, lämna in</button>
+      <p><strong>${sista ? 'Vill du lämna in provet?' : `Vill du avsluta ${av.namn.toLowerCase()}?`}</strong></p>
+      <p>${varningar.length ? `Du har ${varningar.join(' och ')} uppgifter. ` : 'Alla uppgifter är besvarade. '}Du har ${mmss(P.deadline - Date.now())} kvar. ${sista ? 'Efter inlämning går det inte att ändra svaren.' : 'Tid som blir över förs inte över, och svaren går inte att ändra efteråt. Sedan kan du ta en paus.'}</p>
+      <div class="knapprad"><button type="button" class="btn btn-primary" id="prov-lamna-ja">${sista ? 'Ja, lämna in' : 'Ja, avsluta'}</button>
       <button type="button" class="btn" id="prov-lamna-nej">Fortsätt provet</button></div>`;
     el.hidden = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    $('#prov-lamna-ja').addEventListener('click', () => lamnaIn(false));
+    $('#prov-lamna-ja').addEventListener('click', () => (sista ? lamnaIn(false) : avslutaAvsnitt()));
     $('#prov-lamna-nej').addEventListener('click', () => (el.hidden = true));
   }
 
@@ -303,13 +337,68 @@
 
   function tick() {
     if (!P) return;
+    if (P.paus) return tickPaus();
     const kvar = P.deadline - Date.now();
     const el = $('#prov-tid');
     el.textContent = mmss(kvar);
     el.classList.toggle('varning', kvar <= 5 * 60000 && kvar > 60000);
     el.classList.toggle('kritisk', kvar <= 60000);
     el.setAttribute('aria-label', `${mmss(kvar)} kvar`);
-    if (kvar <= 0) lamnaIn(true);
+    if (kvar <= 0) {
+      if (sistaAvsnitt(P)) lamnaIn(true);
+      else avslutaAvsnitt();
+    }
+  }
+
+  // ---------- Paus mellan avsnitten ----------
+  function avslutaAvsnitt() {
+    stangSegment();
+    segmentAktivt = false;
+    tillPaus(P, Date.now());
+    spara();
+    renderPaus();
+    window.scrollTo(0, 0);
+  }
+
+  function renderPaus() {
+    const nasta = avsnitt(P)[(P.sektion || 0) + 1];
+    const forra = aktAvsnitt(P);
+    $('#prov-arbete').hidden = true;
+    $('#prov-till-oversikt').hidden = true;
+    $('#prov-nr').textContent = 'Paus';
+    const el = $('#prov-paus');
+    el.hidden = false;
+    el.innerHTML = `
+      <h2>${forra.namn} är klar</h2>
+      <p>På högskoleprovet är det paus mellan provpassen. Pausen är valfri: ta den tid du behöver – sträck på dig, drick vatten – eller fortsätt direkt. Klockan för nästa del startar först när du trycker på knappen.</p>
+      <p class="paus-klocka" aria-live="off">Paus: <strong id="prov-paus-tid">0:00</strong></p>
+      <p class="hint">Nästa: ${nasta.namn.toLowerCase()}, ${nasta.till - nasta.fran} uppgifter på ${nasta.minuter} minuter.</p>
+      <button type="button" class="btn btn-primary btn-block" id="prov-paus-klar">Starta ${nasta.namn.toLowerCase()}</button>`;
+    $('#prov-paus-klar').addEventListener('click', efterPaus);
+    startaTimer();
+    tickPaus();
+  }
+
+  function tickPaus() {
+    const el = $('#prov-paus-tid');
+    if (el) el.textContent = mmss(Date.now() - P.paus.startad);
+    const t = $('#prov-tid');
+    t.textContent = '';
+    t.classList.remove('varning', 'kritisk');
+  }
+
+  function efterPaus() {
+    const nu = Date.now();
+    P.pausMs = (P.pausMs || 0) + (nu - P.paus.startad);
+    P.paus = null;
+    P.sektion = (P.sektion || 0) + 1;
+    const av = aktAvsnitt(P);
+    P.sektionStart = nu;
+    P.deadline = nu + av.minuter * 60000;
+    P.aktuell = av.fran;
+    spara();
+    visaProv();
+    window.scrollTo(0, 0);
   }
 
   // ---------- Inlämning ----------
@@ -322,7 +411,8 @@
       pass: p.pass,
       seed: p.seed,
       tidsslut,
-      tidAnvandMs: slut - p.startad,
+      tidAnvandMs: (p.anvandMs || 0) + (slut - (p.sektionStart ?? p.startad)),
+      ...(p.pausMs ? { pausMs: Math.round(p.pausMs) } : {}),
       uppgifter: p.refs.map((r, i) => ({
         ...r,
         svar: p.svar[i],
@@ -431,7 +521,7 @@
     const antalLang = lang.filter(Boolean).length;
     el.innerHTML = `
       <h1>Resultat: ${res.pass.namn}</h1>
-      <p class="lead">${datum(res.t)} kl. ${klockslag(res.t)} · ${res.tidsslut ? 'Tiden tog slut.' : `Inlämnat efter ${tidText(res.tidAnvandMs)} av ${res.pass.minuter} min.`}</p>
+      <p class="lead">${datum(res.t)} kl. ${klockslag(res.t)} · ${res.tidsslut ? 'Tiden tog slut.' : `Inlämnat efter ${tidText(res.tidAnvandMs)} av ${res.pass.minuter} min.`}${res.pausMs ? ` Paus: ${tidText(res.pausMs)}.` : ''}</p>
       <div class="stat-grid">
         <div class="stat"><div class="stat-value">${s.ratt}/${s.antal}</div><div class="stat-label">rätt</div></div>
         <div class="stat"><div class="stat-value">${A.pct(s.ratt / s.antal)}</div><div class="stat-label">andel rätt</div></div>
@@ -522,14 +612,14 @@
 
   $('#prov-forra').addEventListener('click', () => gaTill(P.aktuell - 1));
   $('#prov-nasta').addEventListener('click', () => {
-    if (P.aktuell === P.tasks.length - 1) $('#prov-oversikt').scrollIntoView({ behavior: 'smooth' });
+    if (P.aktuell === aktAvsnitt(P).till - 1) $('#prov-oversikt').scrollIntoView({ behavior: 'smooth' });
     else gaTill(P.aktuell + 1);
   });
   $('#prov-markera').addEventListener('click', markera);
   $('#prov-till-oversikt').addEventListener('click', () => $('#prov-oversikt').scrollIntoView({ behavior: 'smooth' }));
 
   document.addEventListener('keydown', (e) => {
-    if (A.view !== 'prov' || !P || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (A.view !== 'prov' || !P || P.paus || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('input, textarea')) return;
     const k = e.key.toLowerCase();
     const idx = A.tangentIndex(k, P.tasks[P.aktuell].alternativ.length);
@@ -559,7 +649,7 @@
   setInterval(() => {
     if (!P) {
       const pag = hist.hamtaPagaende();
-      if (pag && pag.deadline <= Date.now() && A.view === 'prov-start') renderStart();
+      if (pag && !pag.paus && pag.deadline <= Date.now() && A.view === 'prov-start') renderStart();
     }
   }, 5000);
 })();

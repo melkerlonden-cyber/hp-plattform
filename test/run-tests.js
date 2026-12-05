@@ -379,6 +379,23 @@ function testaProv() {
     }
   }
 
+  // Helt prov: kvantdel och verbaldel med var sin tid, sammanhängande och i den ordningen.
+  for (const pass of Object.values(HP.PROVPASS).filter((p) => ex.tillganglig(p))) {
+    const prov = ex.skapa(pass, 7);
+    const sek = ex.sektioner(pass, prov.uppgifter);
+    const n = prov.uppgifter.length;
+    if (sek[0].fran !== 0 || sek[sek.length - 1].till !== n) fel.push(`${pass.id}: avsnitten täcker inte alla uppgifter`);
+    for (let i = 1; i < sek.length; i++) if (sek[i].fran !== sek[i - 1].till) fel.push(`${pass.id}: avsnitten är inte sammanhängande`);
+    if (sek.reduce((s, a) => s + a.minuter, 0) !== pass.minuter) fel.push(`${pass.id}: avsnittens tid summerar inte till ${pass.minuter} min`);
+    if (pass.del === 'helt') {
+      if (sek.length !== 2) fel.push(`helt prov har ${sek.length} avsnitt (ska vara 2, med paus emellan)`);
+      for (const [k, del] of [[0, 'kvant'], [1, 'verbal']]) {
+        const s = sek[k];
+        if (!s || prov.uppgifter.slice(s.fran, s.till).some((r) => HP.delFor(r.delprov) !== del)) fel.push(`helt prov: avsnitt ${k + 1} innehåller annat än ${del}`);
+      }
+    } else if (sek.length !== 1) fel.push(`${pass.id}: ${sek.length} avsnitt (ska vara 1)`);
+  }
+
   const konfig = [
     ...Object.values(HP.PROVPASS).filter((p) => ex.tillganglig(p)),
     { id: 'litet', delar: { XYZ: 1 }, minuter: 2 },
