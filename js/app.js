@@ -23,6 +23,8 @@
     skal: null, // varför uppgiften valdes (smart träning)
     smartDelprov: '',
     del: 'kvant',
+    kontroller: [], // uppgiftstyper som ska tillbaka som kontroll (HP.omtag)
+    sett: new Set(), // verbala ord/frågor som visats i omgången
   };
   state.del = laddaDel();
 
@@ -196,6 +198,7 @@
     state.smart = null;
     state.session = { antal: 0, ratt: 0 };
     state.senasteMall = null;
+    state.kontroller = [];
     show('traning');
     nextTask();
   }
@@ -203,6 +206,7 @@
   function startaSmart() {
     state.smart = { delprov: state.smartDelprov || undefined, del: state.del };
     state.session = { antal: 0, ratt: 0 };
+    state.kontroller = [];
     state.senasteMall = null;
     show('traning');
     nextTask();
@@ -273,7 +277,42 @@
     startaTraning();
   }
 
+  /** En planerad kontroll av en uppgiftstyp man övat på, om den är på tur. */
+  function kontrollPaTur() {
+    const { kontroll, lista } = HP.omtag.nastaKontroll(state.kontroller, state.session.antal);
+    if (!kontroll) return false;
+    state.kontroller = lista;
+    const tmpl = HP.getTemplate(kontroll.mall);
+    const forra = state.task;
+    const t = forra && forra.mall === kontroll.mall ? HP.omtag.tvilling(forra, { niva: kontroll.niva, sett: state.sett }) : HP.generateTask(tmpl, { niva: HP.omtag.nivaFor(tmpl, kontroll.niva) });
+    t.omtagTyp = 'kontroll';
+    state.task = t;
+    state.skal = { typ: 'repetition', text: 'Kontroll: en uppgiftstyp du nyss övade på efter ett fel.' };
+    state.senasteMall = t.mall;
+    state.svarat = false;
+    state.start = performance.now();
+    renderTask();
+    return true;
+  }
+
+  /** "Prova en liknande" / "Prova en lättare": ny uppgift ur samma mall. */
+  function omtag(typ) {
+    const t0 = state.task;
+    const orig = t0.omtagOrig || { mall: t0.mall, niva: t0.niva };
+    const t = typ === 'lattare' ? HP.omtag.lattare(t0, { sett: state.sett }) : HP.omtag.tvilling(t0, { sett: state.sett });
+    // Finns ingen lättare nivå blir det en ny liknande uppgift – och det sägs rakt ut.
+    const ingenLattare = typ === 'lattare' && t.niva >= t0.niva;
+    t.omtagTyp = ingenLattare ? 'liknande' : typ;
+    t.omtagOrig = orig;
+    state.task = t;
+    state.skal = ingenLattare ? { typ: 'repetition', text: 'Det finns ingen lättare nivå för den här uppgiftstypen – här är en till liknande.' } : null;
+    state.svarat = false;
+    state.start = performance.now();
+    renderTask();
+  }
+
   function nextTask() {
+    if (kontrollPaTur()) return;
     if (state.smart) return nextSmart();
     state.skal = null;
     const varianter = HP.findVariants(filterArgs());
@@ -312,9 +351,11 @@
     const skal = $('#uppgift-skal');
     skal.hidden = !state.skal;
     if (state.skal) skal.innerHTML = `<span class="skal-ikon" aria-hidden="true">${state.skal.typ === 'repetition' ? '↻' : '◎'}</span> ${state.skal.text}`;
-    $('#uppgift-meta').innerHTML = [t.delprov, HP.OMRADEN[t.omrade], `Nivå ${t.niva} · ${NIVA_NAMN[t.niva]}`]
-      .map((s) => `<span class="tag">${s}</span>`)
-      .join('');
+    const OMTAG_ETIKETT = { liknande: 'Liknande uppgift', lattare: 'Lättare variant', kontroll: 'Kontroll' };
+    $('#uppgift-meta').innerHTML =
+      (t.omtagTyp ? `<span class="tag tag-omtag">${OMTAG_ETIKETT[t.omtagTyp]}</span>` : '') +
+      [t.delprov, HP.OMRADEN[t.omrade], `Nivå ${t.niva} · ${NIVA_NAMN[t.niva]}`].map((s) => `<span class="tag">${s}</span>`).join('');
+    if (t.params && t.params.id && HP.getTemplate(t.mall).verbal) state.sett.add(t.params.id);
 
     $('#uppgift-text').innerHTML = uppgiftHtml(t);
     if (t.lasText && HP.lasUI) HP.lasUI.koppla($('#uppgift'), t.params.text);
@@ -336,6 +377,32 @@
     $('#session').textContent = s.antal ? `${s.ratt} av ${s.antal} rätt` : 'Ny omgång';
   }
 
+  /**
+   * Efter fel svar: "Så här löser du" med uppgiftens egna steg och en rad om det valda
+   * misstaget, och en knapp för att göra om. Fel på en liknande uppgift ger en lättare
+   * variant och en tydlig länk till genomgången.
+   */
+  function felHtml(t, i, tid) {
+    const s = HP.omtag.saHarLoser(t, i);
+    const verbal = HP.getTemplate(t.mall).verbal;
+    const andraFelet = t.omtagTyp === 'liknande';
+    const knapp = andraFelet
+      ? `<button type="button" class="btn btn-primary" data-omtag="lattare">Prova en lättare variant</button>`
+      : `<button type="button" class="btn btn-primary" data-omtag="liknande">Prova en liknande</button>`;
+    const lankar = genomgangLankar(t);
+    return `<p class="fb-rubrik bad">Fel – rätt svar är ${BOKSTAV[t.rattIndex]}.</p>
+      <div class="sa-har">
+        <h3>Så här löser du</h3>
+        <ol class="sa-har-steg">${s.steg.map((x) => `<li>${x}</li>`).join('')}</ol>
+        ${s.misstag ? `<p class="sa-har-misstag">${s.misstag}</p>` : ''}
+      </div>
+      ${andraFelet && lankar ? `<div class="omtag-genomgang">${lankar.replace('Se genomgången:', 'Gå igenom området:')}</div>` : ''}
+      <div class="knapprad omtag-knappar">${knapp}</div>
+      ${t.losning.length > s.steg.length ? `<details class="hela-losningen"><summary>Hela lösningen</summary><ol class="losning">${t.losning.map((x) => `<li>${x}</li>`).join('')}</ol></details>` : ''}
+      ${!andraFelet ? lankar : ''}
+      <p class="tid">Tid: ${Math.round(tid / 1000)} s${verbal ? '' : ''}</p>`;
+  }
+
   function answer(i) {
     if (state.svarat || !state.task) return;
     state.svarat = true;
@@ -354,16 +421,21 @@
       else b.classList.add('nedtonad');
     });
 
-    const vald = t.alternativ[i];
+    // Rätt på en liknande/lättare uppgift: uppgiftstypen kommer tillbaka som kontroll.
+    let kontrollInfo = '';
+    if (ok && (t.omtagTyp === 'liknande' || t.omtagTyp === 'lattare')) {
+      state.kontroller = HP.omtag.planeraKontroll(state.kontroller, t.omtagOrig, state.session.antal);
+      kontrollInfo = `<p class="omtag-info">Snyggt! Uppgiftstypen kommer tillbaka som kontroll om ca ${HP.omtag.REGLER.kontrollEfter} uppgifter.</p>`;
+    }
     const fb = $('#uppgift-feedback');
-    fb.innerHTML = `
-      <p class="fb-rubrik ${ok ? 'ok' : 'bad'}">${ok ? 'Rätt!' : `Fel – rätt svar är ${BOKSTAV[t.rattIndex]}.`}</p>
-      ${!ok && vald.misstag ? (HP.getTemplate(t.mall).verbal ? `<p class="misstag"><strong>Du valde ”${vald.html}”:</strong> ${vald.misstag}</p>` : `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>`) : ''}
-      <h3>Lösning</h3>
-      <ol class="losning">${t.losning.map((s) => `<li>${s}</li>`).join('')}</ol>
-      ${ok ? '' : genomgangLankar(t)}
-      <p class="tid">Tid: ${Math.round(tid / 1000)} s</p>`;
+    fb.innerHTML = ok
+      ? `<p class="fb-rubrik ok">Rätt!</p>${kontrollInfo}
+        <h3>Lösning</h3>
+        <ol class="losning">${t.losning.map((s) => `<li>${s}</li>`).join('')}</ol>
+        <p class="tid">Tid: ${Math.round(tid / 1000)} s</p>`
+      : felHtml(t, i, tid);
     fb.hidden = false;
+    for (const b of fb.querySelectorAll('[data-omtag]')) b.addEventListener('click', () => omtag(b.dataset.omtag));
     if (t.lasText && HP.lasUI) HP.lasUI.kopplaBelagg($('#uppgift'));
     const nasta = $('#nasta');
     nasta.hidden = false;
@@ -509,6 +581,12 @@
     if (idx !== undefined && !state.svarat) {
       e.preventDefault();
       answer(idx);
+    } else if (k === 'l' && state.svarat) {
+      const b = document.querySelector('#uppgift-feedback [data-omtag]');
+      if (b) {
+        e.preventDefault();
+        b.click();
+      }
     } else if (k === 'enter' && state.svarat) {
       e.preventDefault();
       nextTask();

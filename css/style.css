@@ -2057,3 +2057,62 @@ body[data-vy='las'] .del-rad {
   border-top: 1px dashed var(--border);
   padding-top: 0.4rem;
 }
+
+/* ---------- Fel → förstå → gör om ---------- */
+.sa-har {
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  margin: 0.6rem 0;
+}
+
+.sa-har h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.sa-har-steg {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.sa-har-steg li {
+  margin-bottom: 0.3rem;
+}
+
+.sa-har-misstag {
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+}
+
+.omtag-knappar {
+  margin: 0.6rem 0;
+}
+
+.omtag-genomgang {
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  margin: 0.6rem 0;
+}
+
+.omtag-genomgang .se-genomgang {
+  margin: 0;
+  font-weight: 600;
+}
+
+.omtag-info {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.tag-omtag {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.hela-losningen summary {
+  cursor: pointer;
+  color: var(--accent);
+  margin: 0.4rem 0;
+}

@@ -33,6 +33,7 @@ const HP = globalThis.HP;
 const checkers = require('./checkers.js');
 const verbal = require('./verbal-tester.js');
 const lagring = require('./lagring-tester.js');
+const omtag = require('./omtag-tester.js');
 
 const problems = [];
 
@@ -810,6 +811,13 @@ if (!FILTER || 'delar'.includes(FILTER)) {
     rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
     failed += fel.length;
   }
+}
+
+// ---------- Fel → förstå → gör om ----------
+if (!FILTER || 'omtag'.includes(FILTER)) {
+  const fel = omtag.testaOmtag(HP);
+  rows.push({ id: 'fel → förstå → gör om', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
 }
 
 // ---------- Rapport ----------

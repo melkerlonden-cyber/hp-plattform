@@ -65,6 +65,17 @@ Testet (`node test/run-tests.js genomgang`) kontrollerar att
 - stilen följs: högst 3 meningar och 300 tecken per stycke
 - varje område med mallar har en genomgång och varje uppgift får en länk
 
+## Fel → förstå → gör om
+
+Efter ett fel svar i träningen (inte i provläget) visas "Så här löser du": två till
+fyra steg ur uppgiftens egen lösning, med uppgiftens egna tal, och en rad om just
+det misstag svaret motsvarar ("Du valde C – men (1) räcker redan själv"). Knappen
+"Prova en liknande" (tangent L) ger en uppgift ur samma mall och nivå med nytt
+innehåll – för verbala delprov aldrig samma ord eller fråga igen. Rätt på den →
+uppgiftstypen kommer tillbaka som kontroll om ca 10 uppgifter. Fel igen → en
+lättare variant (nivå −1, om den finns) och en tydlig länk till genomgången.
+Logiken finns i `js/omtag.js`, testerna i `test/omtag-tester.js`.
+
 ## Matte och Svenska
 
 Plattformen är uppdelad i två delar som man växlar mellan högst upp:
