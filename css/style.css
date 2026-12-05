@@ -2212,3 +2212,27 @@ body[data-vy='las'] .del-rad {
 .niva-klar[hidden] {
   display: none;
 }
+
+/* ---------- MEK ---------- */
+.mek-text {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.mek-lucka {
+  display: inline-block;
+  min-width: 4.2em;
+  border-bottom: 2px solid var(--accent);
+  margin: 0 0.15em;
+  text-align: center;
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: 700;
+  vertical-align: baseline;
+}
+
+.mek-ifylld {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}

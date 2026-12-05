@@ -787,4 +787,5 @@ Object.assign(module.exports, {
   // Verbal strategi: inga räknade värden. Orden kontrolleras mot ordbanken i run-tests.js.
   'ord-strategi': () => ({}),
   'las-strategi': () => ({}),
+  'mek-strategi': () => ({}),
 });

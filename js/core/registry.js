@@ -49,6 +49,10 @@
     'las-slutsats': 'Slutsatser',
     'las-syfte': 'Syfte och hållning',
     'las-ord': 'Ord i sammanhanget',
+    'mek-samband': 'Sambandsord',
+    'mek-motsats': 'Logiska motsatser',
+    'mek-flera': 'Flera luckor',
+    'mek-nyans': 'Ord och nyanser',
   };
 
   HP.templates = [];

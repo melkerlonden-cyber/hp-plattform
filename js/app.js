@@ -260,6 +260,7 @@
       if (opt.kompakt) return `<details class="las-hopfalld"><summary>Visa texten</summary><div class="las-text">${t.lasText}</div></details><p class="fraga">${t.fraga}</p>`;
       return `${HP.lasUI ? HP.lasUI.vaxlareHtml() : ''}<div class="las-text">${t.lasText}</div><p class="fraga">${t.fraga}</p>`;
     }
+    if (t.delprov === 'MEK') return `<p class="ord-instruktion">Vilket alternativ passar bäst i ${(t.fraga.match(/mek-lucka/g) || []).length > 1 ? 'luckorna' : 'luckan'}?</p>${t.fraga}`;
     if (t.delprov === 'ORD') return `<p class="ord-instruktion">Vilket alternativ betyder ungefär samma sak?</p><p class="ord-ord">${t.fraga}</p>`;
     if (t.diagram) return `${t.diagram}<p class="fraga">${t.fraga}</p>`;
     return `<p class="fraga">${t.fraga}</p>${t.figur}`;

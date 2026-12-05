@@ -35,6 +35,20 @@ function checkVerbalTask(HP, t, task) {
       for (const d of p.distraktorer) if (!texter.includes(d.text)) errs.push(`lösningen förklarar inte "${d.text}"`);
     }
   }
+  if (t.delprov === 'MEK') {
+    const p = HP.mekbank.hamta(task.params && task.params.id);
+    if (!p) errs.push('uppgiften pekar inte på någon post i MEK-banken');
+    else {
+      if (`mek-${p.typ}` !== t.id) errs.push(`posten ${p.id} är av typen ${p.typ} men kom från ${t.id}`);
+      if (avHtml(alt[task.rattIndex].html) !== HP.mekbank.altText(p.ratt)) errs.push('facit är inte bankens rätta ord');
+      const luckor = (task.fraga.match(/class="mek-lucka"/g) || []).length;
+      if (luckor !== p.luckor) errs.push(`frågan visar ${luckor} luckor, posten har ${p.luckor}`);
+      const losning = avHtml(task.losning.join(' '));
+      for (const o of p.ratt) if (!losning.includes(o)) errs.push(`den ifyllda meningen saknar "${o}"`);
+      if (!losning.includes(p.forklaring)) errs.push('lösningen saknar förklaringen');
+      for (const f of p.fel) if (!losning.includes(HP.mekbank.altText(f.ord))) errs.push(`lösningen förklarar inte "${HP.mekbank.altText(f.ord)}"`);
+    }
+  }
   if (t.delprov === 'LÄS') {
     const q = HP.lasbank.hamtaFraga(task.params && task.params.id);
     if (!q) errs.push('uppgiften pekar inte på någon fråga i textbanken');
@@ -51,6 +65,44 @@ function checkVerbalTask(HP, t, task) {
     }
   }
   return errs;
+}
+
+/** Datanivå: MEK-banken. */
+const MIN_MEK = 60;
+function testaMekbank(HP) {
+  const fel = [];
+  const M = HP.mekbank;
+  if (M.lista.length < MIN_MEK) fel.push(`MEK-banken har ${M.lista.length} uppgifter (minst ${MIN_MEK})`);
+  for (const typ of Object.keys(M.TYPER)) {
+    const n = M.lista.filter((p) => p.typ === typ).length;
+    if (n < 10) fel.push(`bara ${n} MEK-uppgifter av typen ${typ}`);
+    for (const s of [1, 2, 3]) if (!M.lista.some((p) => p.typ === typ && p.svarighet === s)) fel.push(`inga MEK-uppgifter av typen ${typ} på nivå ${s}`);
+  }
+  if (!M.lista.some((p) => p.luckor >= 2)) fel.push('inga MEK-uppgifter med flera luckor');
+  const ids = new Set();
+  const texter = new Set();
+  for (const p of M.lista) {
+    const f = (m) => fel.push(`${p.id}: ${m}`);
+    if (ids.has(p.id)) f('dubblett-id');
+    ids.add(p.id);
+    if (texter.has(p.text)) f('samma text som en annan uppgift');
+    texter.add(p.text);
+    if (!M.TYPER[p.typ]) f(`okänd typ ${p.typ}`);
+    if (![1, 2, 3].includes(p.svarighet)) f(`svårighet ${p.svarighet}`);
+    if (p.luckor < 1 || p.luckor > 3) f(`${p.luckor} luckor (ska vara 1–3)`);
+    if (p.typ === 'flera' && p.luckor < 2) f('typen flera luckor har bara en lucka');
+    if (p.ratt.length !== p.luckor) f(`rätt svar har ${p.ratt.length} ord men texten ${p.luckor} luckor`);
+    if (p.fel.length !== 3) f(`${p.fel.length} felaktiga alternativ (ska vara 3)`);
+    for (const x of p.fel) {
+      if (x.ord.length !== p.luckor) f(`alternativet "${M.altText(x.ord)}" har fel antal ord`);
+      if (!x.forklaring || !x.forklaring.trim()) f(`alternativet "${M.altText(x.ord)}" saknar förklaring`);
+    }
+    const alla = [p.ratt, ...p.fel.map((x) => x.ord)].map((o) => norm(M.altText(o)));
+    if (new Set(alla).size !== alla.length) f('dubbletter bland alternativen');
+    if (!p.forklaring || !p.forklaring.trim()) f('saknar förklaring till rätt svar');
+    if (p.osaker && !p.not) f('osäker men saknar notering');
+  }
+  return fel;
 }
 
 /** Datanivå: textbanken för LÄS. */
@@ -191,4 +243,4 @@ function testaBlindtest(HP, delprov) {
   return blind.granska(HP, delprov).map((f) => `blindtest ${delprov} – ${f.id}: ${f.orsak}`);
 }
 
-module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };
+module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaMekbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };

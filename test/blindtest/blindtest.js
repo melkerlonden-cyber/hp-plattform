@@ -42,6 +42,16 @@ function enheter(HP, delprov) {
       ratt: p.ratt,
     }));
   }
+  if (delprov === 'MEK') {
+    return HP.mekbank.lista.map((p) => ({
+      id: p.id,
+      hash: HP.mekbank.hash(p),
+      fraga: `Vilket alternativ passar bäst i luckan/luckorna?\n   ${HP.mekbank.textRen(p)}`,
+      text: '',
+      alternativ: [p.ratt, ...p.fel.map((f) => f.ord)].map(HP.mekbank.altText),
+      ratt: HP.mekbank.altText(p.ratt),
+    }));
+  }
   if (delprov === 'LÄS') {
     return HP.lasbank.fragor.map((q) => {
       const t = HP.lasbank.hamtaText(q.textId);

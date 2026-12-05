@@ -156,6 +156,16 @@ Läsläget (Svenska → Läsförståelse) visar en hel text med alla dess frågo
 mobil växlar man mellan text och frågor utan att tappa läsplatsen, och "Visa i
 texten" markerar belägget.
 
+## Verbalt: MEK
+
+Uppgiftsbanken (`js/data/mek/`) har 64 egna uppgifter med 1–3 luckor och fyra
+alternativ, 16 av varje typ: sambandsord, logiska motsatser, flera luckor och
+ord och nyanser. Varje uppgift har en förklaring till rätt svar och en till varje
+felaktigt alternativ. Blindtestad: alla 64 rätt och säkra (två omformulerades efter
+första rundan).
+
+    node test/blindtest/blindtest.js status MEK
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`
@@ -176,6 +186,7 @@ texten" markerar belägget.
 - `js/core/ordbank.js`, `js/data/` – ordbanken för ORD
 - `js/ordkort.js`, `js/ordkort-ui.js` – ordkort
 - `js/core/lasbank.js`, `js/data/las/`, `js/templates/las/`, `js/las-ui.js` – LÄS
+- `js/core/mekbank.js`, `js/data/mek/`, `js/templates/mek/` – MEK
 - `test/blindtest/` – blindtest av verbala uppgifter
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

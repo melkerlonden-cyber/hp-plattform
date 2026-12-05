@@ -798,7 +798,7 @@ function testaGenomgangar() {
       else if (p.ratt !== ratt) fel.push(`${g.id}: ${ord} betyder "${p.ratt}" i ordbanken, inte "${ratt}"`);
       else if (!JSON.stringify(HP.genomgang.bygg(g).kort).includes(ratt)) fel.push(`${g.id}: betydelsen av ${ord} nämns inte`);
     }
-  for (const d of ['KVA', 'NOG', 'ORD', 'LÄS']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
+  for (const d of ['KVA', 'NOG', 'ORD', 'LÄS', 'MEK']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
   return [...new Set(fel)];
 }
 
@@ -815,6 +815,15 @@ if (!FILTER || 'ord'.includes(FILTER) || FILTER.startsWith('ord')) {
     [`ordbank (${HP.ordbank.lista.length} ord)`, verbal.testaOrdbank(HP)],
     ['ordkort', verbal.testaOrdkort(HP)],
     ['blindtest ORD', verbal.testaBlindtest(HP, 'ORD')],
+  ]) {
+    rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+    failed += fel.length;
+  }
+}
+if (!FILTER || 'mek'.includes(FILTER) || FILTER.startsWith('mek')) {
+  for (const [namn, fel] of [
+    [`MEK-bank (${HP.mekbank.lista.length} uppgifter)`, verbal.testaMekbank(HP)],
+    ['blindtest MEK', verbal.testaBlindtest(HP, 'MEK')],
   ]) {
     rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
     failed += fel.length;

@@ -1,0 +1,322 @@
+{
+ "mek-f01": {
+  "hash": "1443rat",
+  "svar": "ostadigt – in",
+  "saker": true
+ },
+ "mek-f02": {
+  "hash": "144fuys",
+  "svar": "dåliga – goda",
+  "saker": true
+ },
+ "mek-f03": {
+  "hash": "1x5asvi",
+  "svar": "ålägger – informera",
+  "saker": true
+ },
+ "mek-f04": {
+  "hash": "1rczcxi",
+  "svar": "kort – lång",
+  "saker": true
+ },
+ "mek-f05": {
+  "hash": "1cxwwbk",
+  "svar": "tillräckligt – presentera",
+  "saker": true
+ },
+ "mek-f06": {
+  "hash": "jl8m06",
+  "svar": "bättre – lugnare",
+  "saker": true
+ },
+ "mek-f07": {
+  "hash": "1mvd1a",
+  "svar": "förnekar – understryker",
+  "saker": true
+ },
+ "mek-f08": {
+  "hash": "1jthiby",
+  "svar": "mindre – ökat",
+  "saker": true
+ },
+ "mek-f09": {
+  "hash": "ty1ohy",
+  "svar": "bred – särskilda",
+  "saker": true
+ },
+ "mek-f10": {
+  "hash": "14uotv2",
+  "svar": "långtgående – mildare",
+  "saker": true
+ },
+ "mek-f11": {
+  "hash": "soclee",
+  "svar": "negativ – positiv",
+  "saker": true
+ },
+ "mek-f12": {
+  "hash": "rle00",
+  "svar": "lätt – starkt",
+  "saker": true
+ },
+ "mek-f13": {
+  "hash": "bntm99",
+  "svar": "upprepas – sant",
+  "saker": true
+ },
+ "mek-f14": {
+  "hash": "xzutyi",
+  "svar": "enkel – svår",
+  "saker": true
+ },
+ "mek-f15": {
+  "hash": "1uh4yke",
+  "svar": "högkonjunkturen – vände",
+  "saker": true
+ },
+ "mek-f16": {
+  "hash": "1s4ksae",
+  "svar": "långsamma – mer – tillförlitliga",
+  "saker": true
+ },
+ "mek-m01": {
+  "hash": "r6zi32",
+  "svar": "magert",
+  "saker": true
+ },
+ "mek-m02": {
+  "hash": "1vo915d",
+  "svar": "avfolkats",
+  "saker": true
+ },
+ "mek-m03": {
+  "hash": "esop02",
+  "svar": "stränga",
+  "saker": true
+ },
+ "mek-m04": {
+  "hash": "c1j8st",
+  "svar": "invecklade",
+  "saker": true
+ },
+ "mek-m05": {
+  "hash": "iqmxm0",
+  "svar": "förlegad",
+  "saker": true
+ },
+ "mek-m06": {
+  "hash": "1u45sel",
+  "svar": "koncist",
+  "saker": true
+ },
+ "mek-m07": {
+  "hash": "1p14p6l",
+  "svar": "tydligt",
+  "saker": true
+ },
+ "mek-m08": {
+  "hash": "1yga987",
+  "svar": "frispråkiga",
+  "saker": true
+ },
+ "mek-m09": {
+  "hash": "d5mrty",
+  "svar": "tvivelaktiga",
+  "saker": true
+ },
+ "mek-m10": {
+  "hash": "r7he4c",
+  "svar": "enkelt",
+  "saker": true
+ },
+ "mek-m11": {
+  "hash": "1thk2zd",
+  "svar": "obetydlig",
+  "saker": true
+ },
+ "mek-m12": {
+  "hash": "1v0ehkk",
+  "svar": "öppna",
+  "saker": true
+ },
+ "mek-m13": {
+  "hash": "ez8jdb",
+  "svar": "partisk",
+  "saker": true
+ },
+ "mek-m14": {
+  "hash": "1q3ns2l",
+  "svar": "motsade",
+  "saker": true
+ },
+ "mek-m15": {
+  "hash": "lvyk3g",
+  "svar": "kyliga",
+  "saker": true
+ },
+ "mek-m16": {
+  "hash": "1925tko",
+  "svar": "banta",
+  "saker": true
+ },
+ "mek-n01": {
+  "hash": "1wusup",
+  "svar": "trodde",
+  "saker": true
+ },
+ "mek-n02": {
+  "hash": "139y6w4",
+  "svar": "tillsatte",
+  "saker": true
+ },
+ "mek-n03": {
+  "hash": "1x4p1y7",
+  "svar": "förutse",
+  "saker": true
+ },
+ "mek-n04": {
+  "hash": "li8bca",
+  "svar": "motiverade",
+  "saker": true
+ },
+ "mek-n05": {
+  "hash": "szgsar",
+  "svar": "stoppade",
+  "saker": true
+ },
+ "mek-n06": {
+  "hash": "e6x545",
+  "svar": "informera",
+  "saker": true
+ },
+ "mek-n07": {
+  "hash": "1s0o0i9",
+  "svar": "lindrar",
+  "saker": true
+ },
+ "mek-n08": {
+  "hash": "e9szvt",
+  "svar": "konstaterade",
+  "saker": true
+ },
+ "mek-n09": {
+  "hash": "1vv26ih",
+  "svar": "infekterad",
+  "saker": true
+ },
+ "mek-n10": {
+  "hash": "1wl0pkw",
+  "svar": "en varning",
+  "saker": true
+ },
+ "mek-n11": {
+  "hash": "afr77j",
+  "svar": "påvisade",
+  "saker": true
+ },
+ "mek-n12": {
+  "hash": "2qujv2",
+  "svar": "skilja",
+  "saker": true
+ },
+ "mek-n13": {
+  "hash": "1d03hg9",
+  "svar": "väckte",
+  "saker": true
+ },
+ "mek-n14": {
+  "hash": "yrfxjf",
+  "svar": "vågade",
+  "saker": true
+ },
+ "mek-n15": {
+  "hash": "hz7bto",
+  "svar": "besöktes",
+  "saker": true
+ },
+ "mek-n16": {
+  "hash": "13j201n",
+  "svar": "omfattande",
+  "saker": true
+ },
+ "mek-s01": {
+  "hash": "1vt9l3x",
+  "svar": "Därför",
+  "saker": true
+ },
+ "mek-s02": {
+  "hash": "1ov0q59",
+  "svar": "Trots det",
+  "saker": true
+ },
+ "mek-s03": {
+  "hash": "1djmlem",
+  "svar": "men",
+  "saker": true
+ },
+ "mek-s04": {
+  "hash": "17ica7q",
+  "svar": "utan",
+  "saker": true
+ },
+ "mek-s05": {
+  "hash": "xbfwh0",
+  "svar": "I själva verket",
+  "saker": true
+ },
+ "mek-s06": {
+  "hash": "b6bam4",
+  "svar": "vilket ledde till att",
+  "saker": true
+ },
+ "mek-s07": {
+  "hash": "10da457",
+  "svar": "Likväl",
+  "saker": true
+ },
+ "mek-s08": {
+  "hash": "ytc9mn",
+  "svar": "ändå",
+  "saker": true
+ },
+ "mek-s09": {
+  "hash": "3c42mx",
+  "svar": "Dessutom",
+  "saker": true
+ },
+ "mek-s10": {
+  "hash": "1kpefdk",
+  "svar": "desto bättre",
+  "saker": true
+ },
+ "mek-s11": {
+  "hash": "1rmd1b",
+  "svar": "om än",
+  "saker": true
+ },
+ "mek-s12": {
+  "hash": "1d8lxvh",
+  "svar": "för den sakens skull",
+  "saker": true
+ },
+ "mek-s13": {
+  "hash": "1k0tq6s",
+  "svar": "såvida inte",
+  "saker": true
+ },
+ "mek-s14": {
+  "hash": "1y9vwyd",
+  "svar": "Samtidigt",
+  "saker": true
+ },
+ "mek-s15": {
+  "hash": "3r1r21",
+  "svar": "Ändå",
+  "saker": true
+ },
+ "mek-s16": {
+  "hash": "1xotbyb",
+  "svar": "även om",
+  "saker": true
+ }
+}
