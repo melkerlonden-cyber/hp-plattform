@@ -51,6 +51,17 @@
       .join('');
   }
 
+  /** Nivåbanorna för genomgångens områden (områdets sida). */
+  function banorHtml(g) {
+    const rader = (g.omraden || []).map((o) => {
+      const t = HP.templates.find((x) => x.omrade === o);
+      if (!t) return '';
+      const st = HP.banor.status(HP.progress.all(), t.delprov, o);
+      return `<li><span class="bana-omrade">${HP.OMRADEN[o]}</span>${HP.banor.html(st)}<span class="hint">${HP.banor.krav(st, t.delprov)}</span></li>`;
+    });
+    return rader.filter(Boolean).length ? `<h2 class="gg-rubrik">Dina nivåbanor</h2><ul class="bana-lista">${rader.join('')}</ul>` : '';
+  }
+
   // ---------- En genomgång ----------
   function oppna(id) {
     const g = HP.genomgang.hamta(id);
@@ -77,6 +88,7 @@
     if (k.typ === 'slut') {
       markeraLast(g.id);
       html += `<p>Du har gått igenom hela genomgången. Nu är det dags att använda den.</p>
+        ${banorHtml(g)}
         <div class="knapprad"><button type="button" class="btn btn-primary" id="gg-trana">Träna på det här området</button>
         <button type="button" class="btn" data-goto="genomgangar">Fler genomgångar</button></div>`;
     } else html += k.html;

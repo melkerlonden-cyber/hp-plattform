@@ -34,6 +34,7 @@ const checkers = require('./checkers.js');
 const verbal = require('./verbal-tester.js');
 const lagring = require('./lagring-tester.js');
 const omtag = require('./omtag-tester.js');
+const banor = require('./banor-tester.js');
 
 const problems = [];
 
@@ -817,6 +818,13 @@ if (!FILTER || 'delar'.includes(FILTER)) {
 if (!FILTER || 'omtag'.includes(FILTER)) {
   const fel = omtag.testaOmtag(HP);
   rows.push({ id: 'fel → förstå → gör om', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
+// ---------- Nivåbanor ----------
+if (!FILTER || 'banor'.includes(FILTER)) {
+  const fel = banor.testaBanor(HP);
+  rows.push({ id: 'nivåbanor', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
   failed += fel.length;
 }
 

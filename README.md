@@ -76,6 +76,24 @@ uppgiftstypen kommer tillbaka som kontroll om ca 10 uppgifter. Fel igen → en
 lättare variant (nivå −1, om den finns) och en tydlig länk till genomgången.
 Logiken finns i `js/omtag.js`, testerna i `test/omtag-tester.js`.
 
+## Nivåbanor
+
+Varje område har en bana med nivå 1–5 (`js/banor.js`). En nivå är klar vid minst
+5 godkända av de senaste 6 försöken på nivån, varav minst 2 i rad. Godkänt = rätt,
+tillräckligt svår uppgift och inom delprovets tidsbudget.
+
+| Nivå | Uppgifternas svårighet | Tid |
+|---|---|---|
+| 1 | lätt | inom tidsbudgeten |
+| 2 | medel | inom tidsbudgeten |
+| 3 | medel | inom 75 % av budgeten |
+| 4 | svår (svåra HP-uppgifter) | inom tidsbudgeten |
+| 5 | svår | inom 75 % av budgeten |
+
+Banan räknas fram ur den sparade historiken, så befintlig statistik ger
+startnivån och inget sparat ändras. Den visas vid områdesvalet, i statistiken och
+på genomgångens sista kort; "Nivå klar!" visas kort när en nivå klaras.
+
 ## Matte och Svenska
 
 Plattformen är uppdelad i två delar som man växlar mellan högst upp:

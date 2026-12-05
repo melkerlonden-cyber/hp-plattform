@@ -152,6 +152,8 @@
       }
     );
 
+    renderValdBana();
+
     const nivaer = [1, 2, 3].map((n) => ({
       value: n,
       label: `${n} · ${NIVA_NAMN[n]}`,
@@ -192,6 +194,26 @@
         : 'Börja med några uppgifter så lär sig träningen var du behöver öva mest.';
 
     saveSettings();
+  }
+
+  /** Nivåbanan för det valda området, med knapp för att träna på rätt nivå. */
+  function renderValdBana() {
+    const el = $('#val-bana');
+    const f = state.filter;
+    const t = f.omrade && HP.templates.find((x) => x.omrade === f.omrade && (!f.delprov || x.delprov === f.delprov));
+    el.hidden = !t;
+    if (!t) return;
+    const st = HP.banor.status(HP.progress.all(), t.delprov, t.omrade);
+    const niva = HP.banor.traningsNiva(st);
+    el.innerHTML = `<div class="bana-rad">${HP.banor.html(st)}</div>
+      <p class="hint">${HP.banor.krav(st, t.delprov)}</p>
+      ${st.klar ? '' : `<button type="button" class="btn btn-small" id="trana-bana">Träna på din nivå (${NIVA_NAMN[niva].toLowerCase()})</button>`}`;
+    const b = $('#trana-bana');
+    if (b) b.addEventListener('click', () => {
+      f.niva = niva;
+      saveSettings();
+      startaTraning();
+    });
   }
 
   function startaTraning() {
@@ -377,6 +399,17 @@
     $('#session').textContent = s.antal ? `${s.ratt} av ${s.antal} rätt` : 'Ny omgång';
   }
 
+  /** Kort markering när en nivå i banan klaras – ingen animation, försvinner av sig själv. */
+  let nivaKlarTimer = null;
+  function visaNivaKlar(t, niva) {
+    if (!niva) return;
+    const el = $('#niva-klar');
+    el.innerHTML = `<strong>★ Nivå ${niva} klar!</strong> ${HP.OMRADEN[t.omrade]}${niva < HP.banor.REGLER.nivaer ? ` – nivå ${niva + 1} upplåst` : ' – hela banan klar'}`;
+    el.hidden = false;
+    clearTimeout(nivaKlarTimer);
+    nivaKlarTimer = setTimeout(() => (el.hidden = true), 3500);
+  }
+
   /**
    * Efter fel svar: "Så här löser du" med uppgiftens egna steg och en rad om det valda
    * misstaget, och en knapp för att göra om. Fel på en liknande uppgift ger en lättare
@@ -409,7 +442,9 @@
     const t = state.task;
     const ok = i === t.rattIndex;
     const tid = performance.now() - state.start;
+    const banaFore = HP.banor.status(HP.progress.all(), t.delprov, t.omrade);
     HP.progress.record(t, ok, tid, state.smart ? 'smart' : 'fri');
+    visaNivaKlar(t, HP.banor.nyttKlar(banaFore, HP.banor.status(HP.progress.all(), t.delprov, t.omrade)));
     state.session.antal++;
     if (ok) state.session.ratt++;
     renderSession();
@@ -497,7 +532,7 @@
       .map((o) => {
         const svag = svagaKeys.has(`${o.delprov}|${o.omrade}`);
         return `<div class="bar-row${svag ? ' svag' : ''}">
-          <span class="namn">${HP.OMRADEN[o.omrade]}${svag ? '<span class="badge">Svag</span>' : ''}<small>${o.delprov} · ${o.antal} st</small></span>
+          <span class="namn">${HP.OMRADEN[o.omrade]}${svag ? '<span class="badge">Svag</span>' : ''}<small>${o.delprov} · ${o.antal} st</small>${HP.banor.html(HP.banor.status(HP.progress.all(), o.delprov, o.omrade), { kort: true })}</span>
           <span class="bar"><span style="width:${o.andel * 100}%"></span></span><span class="pct">${pct(o.andel)}</span></div>`;
       })
       .join('');
@@ -595,6 +630,12 @@
 
   HP.app = {
     tranaPa,
+    get filter() {
+      return state.filter;
+    },
+    get uppgift() {
+      return state.task;
+    },
     valjDel,
     get del() {
       return state.del;

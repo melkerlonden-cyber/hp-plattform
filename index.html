@@ -64,6 +64,7 @@
         <fieldset>
           <legend>Område</legend>
           <div class="chips" id="val-omrade"></div>
+          <div class="bana-ruta" id="val-bana" hidden></div>
         </fieldset>
         <fieldset>
           <legend>Svårighet</legend>
@@ -207,6 +208,9 @@
     </section>
   </main>
 
+  <!-- Kort markering när en nivå i en bana klaras -->
+  <div class="niva-klar" id="niva-klar" role="status" aria-live="polite" hidden></div>
+
   <!-- Kärna (laddas även av testskriptet, i samma ordning) -->
   <script src="js/core/random.js"></script>
   <script src="js/core/fraction.js"></script>
@@ -329,6 +333,7 @@
   <script src="js/adaptiv.js"></script>
   <script src="js/ordkort.js"></script>
   <script src="js/omtag.js"></script>
+  <script src="js/banor.js"></script>
 
   <!-- Provgenerator -->
   <script src="js/exam.js"></script>

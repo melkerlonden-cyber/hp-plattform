@@ -2116,3 +2116,99 @@ body[data-vy='las'] .del-rad {
   color: var(--accent);
   margin: 0.4rem 0;
 }
+
+/* ---------- Nivåbanor ---------- */
+.bana {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-top: 0.15rem;
+}
+
+.bana-steg {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.bana-steg.klar {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.bana-steg.aktuell {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bana-text {
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.bar-row .namn .bana {
+  display: flex;
+}
+
+.bar-row .bana-steg {
+  width: 1.05rem;
+  height: 1.05rem;
+  font-size: 0.6rem;
+  border-width: 1px;
+}
+
+.bana-ruta {
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.bana-ruta .hint {
+  margin: 0.4rem 0;
+}
+
+.bana-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bana-lista li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.bana-omrade {
+  font-weight: 600;
+}
+
+.niva-klar {
+  position: fixed;
+  left: 50%;
+  top: 4.2rem;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: min(92vw, 420px);
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+  font-size: 0.95rem;
+}
+
+.niva-klar[hidden] {
+  display: none;
+}
