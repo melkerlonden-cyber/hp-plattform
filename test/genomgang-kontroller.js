@@ -788,4 +788,5 @@ Object.assign(module.exports, {
   'ord-strategi': () => ({}),
   'las-strategi': () => ({}),
   'mek-strategi': () => ({}),
+  'elf-strategi': () => ({}),
 });

@@ -393,6 +393,9 @@ function testaProv() {
     { id: 'las-max', delar: { 'LÄS': 40 }, minuter: 60 },
     { id: 'las-lite', delar: { 'LÄS': 3 }, minuter: 5 },
     { id: 'verbalt-utan-mek-elf', delar: { ORD: 10, 'LÄS': 10 }, minuter: 30 },
+    { id: 'elf', delar: { ELF: 10 }, minuter: 14 },
+    { id: 'elf-max', delar: { ELF: 35 }, minuter: 50 },
+    { id: 'elf-lite', delar: { ELF: 3 }, minuter: 5 },
   ];
   let antalProv = 0;
 
@@ -425,7 +428,7 @@ function testaProv() {
 
       // Samma mall används inte två gånger när det finns tillräckligt många mallar
       for (const d of ex.ORDNING) {
-        if (d === 'LÄS') continue; // LÄS väljer texter, inte mallar (en mall per frågetyp)
+        if (d === 'LÄS' || d === 'ELF') continue; // LÄS och ELF väljer texter, inte mallar (en mall per frågetyp)
         // DTK: en mall per diagramgrupp
         const mallar = d === 'DTK' ? [...new Map(u.filter((x) => x.delprov === d).map((x) => [x.grupp, x.mall])).values()] : u.filter((x) => x.delprov === d).map((x) => x.mall);
         const tillgangliga = HP.templates.filter((t) => t.delprov === d).length;
@@ -445,17 +448,19 @@ function testaProv() {
         if (new Set(medlem.map((x) => x.fraga)).size !== medlem.length && medlem.length <= HP.getTemplate(medlem[0].mall).fragor.length) f('samma fråga två gånger i en diagramgrupp');
       }
 
-      // LÄS: frågorna till en text ligger i följd, visar samma text och hör till den
-      const las = u.map((x, j) => ({ ...x, j })).filter((x) => x.delprov === 'LÄS');
+      // LÄS och ELF: frågorna till en text ligger i följd, visar samma text och hör till den
+      for (const [dp, bank] of [['LÄS', HP.lasbank], ['ELF', HP.elfbank]]) {
+      const las = u.map((x, j) => ({ ...x, j })).filter((x) => x.delprov === dp);
       for (const g of new Set(las.map((x) => x.grupp))) {
         const medlem = las.filter((x) => x.grupp === g);
-        if (!g || !g.startsWith('las:')) f('LÄS-fråga saknar textgrupp');
+        if (!g || !g.startsWith(`${bank.prefix}:`)) f(`${dp}-fråga saknar textgrupp`);
         if (medlem[medlem.length - 1].j - medlem[0].j !== medlem.length - 1) f(`texten ${g} har frågor som inte ligger i följd`);
         if (new Set(medlem.map((x) => prov.tasks[x.j].lasText)).size !== 1) f(`frågorna i ${g} visar olika texter`);
-        for (const x of medlem) if (`las:${prov.tasks[x.j].params.text}` !== g) f(`frågan ${x.fraga} hör inte till texten ${g}`);
-        const t = HP.lasbank.hamtaText(g.slice(4));
-        if (medlem.length < 2 && las.length >= 2) f(`texten ${g} har bara en fråga`);
+        for (const x of medlem) if (`${bank.prefix}:${prov.tasks[x.j].params.text}` !== g) f(`frågan ${x.fraga} hör inte till texten ${g}`);
+        const t = bank.hamtaText(g.slice(bank.prefix.length + 1));
         if (!t) f(`texten ${g} finns inte`);
+        else if (medlem.length < 2 && t.fragor.length >= 2 && las.length >= 2) f(`texten ${g} har bara en fråga`);
+      }
       }
 
       // Blandad svårighet när delprovet är tillräckligt stort
@@ -798,7 +803,7 @@ function testaGenomgangar() {
       else if (p.ratt !== ratt) fel.push(`${g.id}: ${ord} betyder "${p.ratt}" i ordbanken, inte "${ratt}"`);
       else if (!JSON.stringify(HP.genomgang.bygg(g).kort).includes(ratt)) fel.push(`${g.id}: betydelsen av ${ord} nämns inte`);
     }
-  for (const d of ['KVA', 'NOG', 'ORD', 'LÄS', 'MEK']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
+  for (const d of ['KVA', 'NOG', 'ORD', 'LÄS', 'MEK', 'ELF']) if (!HP.genomgangar.some((g) => g.strategi === d)) fel.push(`${d} saknar strategigenomgång`);
   return [...new Set(fel)];
 }
 
@@ -815,6 +820,15 @@ if (!FILTER || 'ord'.includes(FILTER) || FILTER.startsWith('ord')) {
     [`ordbank (${HP.ordbank.lista.length} ord)`, verbal.testaOrdbank(HP)],
     ['ordkort', verbal.testaOrdkort(HP)],
     ['blindtest ORD', verbal.testaBlindtest(HP, 'ORD')],
+  ]) {
+    rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+    failed += fel.length;
+  }
+}
+if (!FILTER || 'elf'.includes(FILTER) || FILTER.startsWith('elf')) {
+  for (const [namn, fel] of [
+    [`textbank ELF (${HP.elfbank.texter.length} texter, ${HP.elfbank.fragor.length} frågor)`, verbal.testaElfbank(HP)],
+    ['blindtest ELF (med och utan text)', verbal.testaBlindtest(HP, 'ELF')],
   ]) {
     rows.push({ id: namn, niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
     failed += fel.length;

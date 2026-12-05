@@ -1,0 +1,352 @@
+{
+ "accents-1": {
+  "hash": "11bjkka",
+  "svar": "Some speakers with only a slight accent",
+  "saker": true,
+  "utanText": {
+   "hash": "11bjkka",
+   "svar": "Some speakers with only a slight accent",
+   "saker": false
+  }
+ },
+ "artifacts-1": {
+  "hash": "1msevpx",
+  "svar": "It describes how the debate is usually framed as an either-or question",
+  "saker": true,
+  "utanText": {
+   "hash": "1msevpx",
+   "svar": "It explains how objects ended up in foreign museums",
+   "saker": false
+  }
+ },
+ "artifacts-2": {
+  "hash": "1bm6xq9",
+  "svar": "An object found in a joint excavation",
+  "saker": true,
+  "utanText": {
+   "hash": "1bm6xq9",
+   "svar": "An object found in a joint excavation",
+   "saker": false
+  }
+ },
+ "artifacts-3": {
+  "hash": "2yemw8",
+  "svar": "allow for",
+  "saker": true,
+  "utanText": {
+   "hash": "2yemw8",
+   "svar": "allow for",
+   "saker": false
+  }
+ },
+ "bird-counts-1": {
+  "hash": "9tjccw",
+  "svar": "Some birds are counted twice",
+  "saker": true,
+  "utanText": {
+   "hash": "9tjccw",
+   "svar": "Some birds are counted twice",
+   "saker": false
+  }
+ },
+ "boredom-1": {
+  "hash": "k4l984",
+  "svar": "however",
+  "saker": true,
+  "utanText": {
+   "hash": "k4l984",
+   "svar": "however",
+   "saker": false
+  }
+ },
+ "boredom-2": {
+  "hash": "479khc",
+  "svar": "silenced",
+  "saker": true,
+  "utanText": {
+   "hash": "479khc",
+   "svar": "followed",
+   "saker": false
+  }
+ },
+ "boredom-3": {
+  "hash": "rzop5p",
+  "svar": "necessarily",
+  "saker": true,
+  "utanText": {
+   "hash": "rzop5p",
+   "svar": "necessarily",
+   "saker": false
+  }
+ },
+ "coffee-houses-1": {
+  "hash": "cmwxu8",
+  "svar": "freely",
+  "saker": true,
+  "utanText": {
+   "hash": "cmwxu8",
+   "svar": "freely",
+   "saker": false
+  }
+ },
+ "coffee-houses-2": {
+  "hash": "1vwpczp",
+  "svar": "developed",
+  "saker": true,
+  "utanText": {
+   "hash": "1vwpczp",
+   "svar": "developed",
+   "saker": false
+  }
+ },
+ "coffee-houses-3": {
+  "hash": "o4kcv2",
+  "svar": "faced with",
+  "saker": true,
+  "utanText": {
+   "hash": "o4kcv2",
+   "svar": "faced with",
+   "saker": false
+  }
+ },
+ "coffee-houses-4": {
+  "hash": "98vige",
+  "svar": "Even so",
+  "saker": true,
+  "utanText": {
+   "hash": "98vige",
+   "svar": "Even so",
+   "saker": false
+  }
+ },
+ "deadlines-1": {
+  "hash": "1fekamn",
+  "svar": "They are useful when they are realistic",
+  "saker": true,
+  "utanText": {
+   "hash": "1fekamn",
+   "svar": "They are useful when they are realistic",
+   "saker": false
+  }
+ },
+ "handwriting-1": {
+  "hash": "kz80t",
+  "svar": "Typing makes notes easier to organize and search",
+  "saker": true,
+  "utanText": {
+   "hash": "kz80t",
+   "svar": "Typing makes notes easier to organize and search",
+   "saker": false
+  }
+ },
+ "map-projections-1": {
+  "hash": "w4mzoz",
+  "svar": "the general problem, a famous example, a criticism, a conclusion",
+  "saker": true,
+  "utanText": {
+   "hash": "w4mzoz",
+   "svar": "the general problem, a famous example, a criticism, a conclusion",
+   "saker": false
+  }
+ },
+ "map-projections-2": {
+  "hash": "1liwi01",
+  "svar": "Some show the whole world as an oval",
+  "saker": true,
+  "utanText": {
+   "hash": "1liwi01",
+   "svar": "Some show the whole world as an oval",
+   "saker": false
+  }
+ },
+ "museum-quiet-1": {
+  "hash": "118x520",
+  "svar": "It makes it easier to look at a single work for a long time",
+  "saker": true,
+  "utanText": {
+   "hash": "118x520",
+   "svar": "It makes it easier to look at a single work for a long time",
+   "saker": false
+  }
+ },
+ "rain-forecast-1": {
+  "hash": "kmevpn",
+  "svar": "Take an umbrella if getting wet would be a problem",
+  "saker": true,
+  "utanText": {
+   "hash": "kmevpn",
+   "svar": "Take an umbrella if getting wet would be a problem",
+   "saker": false
+  }
+ },
+ "repair-cafes-1": {
+  "hash": "l69ylf",
+  "svar": "Visitors change how they view broken things",
+  "saker": true,
+  "utanText": {
+   "hash": "l69ylf",
+   "svar": "Visitors change how they view broken things",
+   "saker": false
+  }
+ },
+ "seed-vaults-1": {
+  "hash": "g0a8jf",
+  "svar": "Keeping a photograph of a friend",
+  "saker": true,
+  "utanText": {
+   "hash": "g0a8jf",
+   "svar": "Taking out an insurance policy",
+   "saker": false
+  }
+ },
+ "seed-vaults-2": {
+  "hash": "1lla7hd",
+  "svar": "Theft",
+  "saker": true,
+  "utanText": {
+   "hash": "1lla7hd",
+   "svar": "Theft",
+   "saker": false
+  }
+ },
+ "teen-sleep-1": {
+  "hash": "1qob4j1",
+  "svar": "Schools should ask how much flexibility they can offer, since the cause is biological",
+  "saker": true,
+  "utanText": {
+   "hash": "1qob4j1",
+   "svar": "Schools should combine later starts with clearer rules on screens, since both matter",
+   "saker": false
+  }
+ },
+ "teen-sleep-2": {
+  "hash": "17re4b1",
+  "svar": "School buses would have to change their routes",
+  "saker": true,
+  "utanText": {
+   "hash": "17re4b1",
+   "svar": "Part-time jobs do not move with the timetable",
+   "saker": false
+  }
+ },
+ "teen-sleep-3": {
+  "hash": "1leg1qq",
+  "svar": "Teenagers are given the least flexibility although their clocks differ most",
+  "saker": true,
+  "utanText": {
+   "hash": "1leg1qq",
+   "svar": "Teenagers are given the least flexibility although their clocks differ most",
+   "saker": false
+  }
+ },
+ "teen-sleep-4": {
+  "hash": "pnzsjk",
+  "svar": "basis",
+  "saker": true,
+  "utanText": {
+   "hash": "pnzsjk",
+   "svar": "basis",
+   "saker": false
+  }
+ },
+ "tipping-1": {
+  "hash": "1wuutfz",
+  "svar": "To get better service on a later visit",
+  "saker": true,
+  "utanText": {
+   "hash": "1wuutfz",
+   "svar": "To be seen by others as fair",
+   "saker": false
+  }
+ },
+ "tipping-2": {
+  "hash": "imd68u",
+  "svar": "The time of day",
+  "saker": true,
+  "utanText": {
+   "hash": "imd68u",
+   "svar": "The time of day",
+   "saker": false
+  }
+ },
+ "tipping-3": {
+  "hash": "cy19vv",
+  "svar": "travellers' confusion, an economic puzzle, arguments for and against, no simple solution",
+  "saker": true,
+  "utanText": {
+   "hash": "cy19vv",
+   "svar": "travellers' confusion, an economic puzzle, arguments for and against, no simple solution",
+   "saker": false
+  }
+ },
+ "urban-trees-1": {
+  "hash": "3qaim",
+  "svar": "Caring for existing trees matters as much as planting new ones",
+  "saker": true,
+  "utanText": {
+   "hash": "3qaim",
+   "svar": "Caring for existing trees matters as much as planting new ones",
+   "saker": false
+  }
+ },
+ "urban-trees-2": {
+  "hash": "127x2e4",
+  "svar": "Too little light between tall buildings",
+  "saker": true,
+  "utanText": {
+   "hash": "127x2e4",
+   "svar": "Too little light between tall buildings",
+   "saker": false
+  }
+ },
+ "urban-trees-3": {
+  "hash": "viwew5",
+  "svar": "how trees cool, why planting is popular, why young trees die, a conclusion",
+  "saker": true,
+  "utanText": {
+   "hash": "viwew5",
+   "svar": "how trees cool, why planting is popular, why young trees die, a conclusion",
+   "saker": false
+  }
+ },
+ "urban-trees-4": {
+  "hash": "1ne611n",
+  "svar": "It explains why many new trees die and what that means for budgets",
+  "saker": true,
+  "utanText": {
+   "hash": "1ne611n",
+   "svar": "It explains why many new trees die and what that means for budgets",
+   "saker": false
+  }
+ },
+ "volunteering-1": {
+  "hash": "1n8dwue",
+  "svar": "receive",
+  "saker": true,
+  "utanText": {
+   "hash": "1n8dwue",
+   "svar": "receive",
+   "saker": false
+  }
+ },
+ "volunteering-2": {
+  "hash": "9ntb8f",
+  "svar": "In fact",
+  "saker": true,
+  "utanText": {
+   "hash": "9ntb8f",
+   "svar": "In fact",
+   "saker": false
+  }
+ },
+ "volunteering-3": {
+  "hash": "lbodd5",
+  "svar": "stay",
+  "saker": true,
+  "utanText": {
+   "hash": "lbodd5",
+   "svar": "stay",
+   "saker": false
+  }
+ }
+}

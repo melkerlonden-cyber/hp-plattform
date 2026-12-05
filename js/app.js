@@ -485,7 +485,7 @@
     const kol = Object.values(HP.DELAR)
       .map((d) => {
         const s = HP.progress.stats({ del: d.id });
-        const antalProv = prov.filter((p) => HP.delForProv(p) === d.id).length;
+        const antalProv = prov.filter((p) => HP.delForProv(p) === d.id || HP.delForProv(p) === 'helt').length;
         return `<button type="button" class="oversikt-del${d.id === state.del ? ' aktiv' : ''}" data-byt-del="${d.id}">
           <span class="oversikt-namn">${d.namn}</span>
           <span class="oversikt-tal">${s.totalt.antal ? pct(s.totalt.andel) : '–'}</span>

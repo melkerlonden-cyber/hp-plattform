@@ -142,16 +142,18 @@ texten som belägg och en förklaring till varför varje felaktigt alternativ ä
 
 **Dubbelt blindtest.** En agent som läser texten måste svara rätt och säkert.
 En annan agent ser bara frågorna, utan text, och får inte vara säker på rätt
-svar – annars går frågan att besvara utan att läsa. Där frågor gällde välkända
-fakta har textens detalj ändrats, så att den som bara går på förkunskaper väljer
-fel.
+svar – annars går frågan att besvara utan att läsa. Frågor som läckte togs
+bort i stället för att fakta ändrades; texter som bygger på en påhittad studie är
+märkta som fiktiva. Huvudbudskap- och slutsatsfrågor har minst två lika nyanserade
+alternativ, där bara ett stämmer med textens argument.
 
     node test/blindtest/blindtest.js status LÄS
     node test/blindtest/blindtest.js fragor LÄS fragor.txt                   # med text
     node test/blindtest/blindtest.js fragor LÄS utan.txt --alla --utan-text  # utan text
     node test/blindtest/blindtest.js importera LÄS svar.json fragor.txt.nr.json [--utan-text]
 
-I provet kommer frågorna till en text i följd, och ingen text får bara en fråga.
+I provet kommer frågorna till en text i följd, och en text med flera frågor delas
+aldrig upp så att bara en av dem kommer med.
 Läsläget (Svenska → Läsförståelse) visar en hel text med alla dess frågor. På
 mobil växlar man mellan text och frågor utan att tappa läsplatsen, och "Visa i
 texten" markerar belägget.
@@ -165,6 +167,29 @@ felaktigt alternativ. Blindtestad: alla 64 rätt och säkra (två omformulerades
 första rundan).
 
     node test/blindtest/blindtest.js status MEK
+
+## Verbalt: ELF
+
+Textbanken (`js/data/elf/`) har 16 egna engelska texter med 35 frågor: korta
+texter med en fråga (80–300 ord), lucktexter med flera luckor och längre texter
+(220–900 ord) med 2–4 frågor. Frågetyperna är desamma som i LÄS plus lucktext.
+Frågor och alternativ är på engelska; förklaringar på svenska, och varje text har
+en ordlista med svåra engelska ord (visas i lösningen). Samma bank och mallar som
+LÄS (`HP.skapaTextbank`), så läsläge, "Så här löser du" och "Prova en liknande"
+fungerar likadant.
+
+Dubbelt blindtest som LÄS: alla 35 rätt och säkra med text, ingen säker utan text.
+Tio frågor som gick att lösa utan text togs bort.
+
+    node test/blindtest/blindtest.js status ELF
+    node test/blindtest/blindtest.js fragor ELF utan.txt --alla --utan-text --isolerad
+
+## Provpass
+
+- **Kvantitativt provpass**: 12 XYZ, 10 KVA, 6 NOG, 12 DTK på 55 minuter.
+- **Verbalt provpass**: 10 ORD, 10 LÄS, 10 MEK, 10 ELF på 55 minuter.
+- **Helt prov**: båda passen i följd, 80 uppgifter på 110 minuter. Syns under både
+  Matte och Svenska; resultatet visas per delprov.
 
 ## Lägga till en mall
 
@@ -181,12 +206,13 @@ första rundan).
 - `js/prov.js` – provläget
 - `js/adaptiv.js` – smart träning
 - `js/genomgangar/`, `js/genomgang-ui.js` – genomgångar
-- `js/templates/` – uppgiftsmallar (XYZ, KVA, NOG, DTK, ORD)
+- `js/templates/` – uppgiftsmallar (XYZ, KVA, NOG, DTK, ORD, LÄS, MEK, ELF)
 - `js/core/delar.js` – delarna Matte och Svenska
 - `js/core/ordbank.js`, `js/data/` – ordbanken för ORD
 - `js/ordkort.js`, `js/ordkort-ui.js` – ordkort
 - `js/core/lasbank.js`, `js/data/las/`, `js/templates/las/`, `js/las-ui.js` – LÄS
 - `js/core/mekbank.js`, `js/data/mek/`, `js/templates/mek/` – MEK
+- `js/data/elf/`, `js/templates/elf/` – ELF (textbanken i `js/core/lasbank.js`)
 - `test/blindtest/` – blindtest av verbala uppgifter
 - `js/progress.js` – progression i localStorage
 - `js/app.js` – gränssnittet

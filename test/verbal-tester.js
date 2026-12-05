@@ -49,14 +49,16 @@ function checkVerbalTask(HP, t, task) {
       for (const f of p.fel) if (!losning.includes(HP.mekbank.altText(f.ord))) errs.push(`lösningen förklarar inte "${HP.mekbank.altText(f.ord)}"`);
     }
   }
-  if (t.delprov === 'LÄS') {
-    const q = HP.lasbank.hamtaFraga(task.params && task.params.id);
+  if (t.delprov === 'LÄS' || t.delprov === 'ELF') {
+    const bank = t.delprov === 'LÄS' ? HP.lasbank : HP.elfbank;
+    const q = bank.hamtaFraga(task.params && task.params.id);
     if (!q) errs.push('uppgiften pekar inte på någon fråga i textbanken');
     else {
-      const text = HP.lasbank.hamtaText(q.textId);
-      if (`las-${q.typ}` !== t.id) errs.push(`frågan ${q.id} är av typen ${q.typ} men kom från ${t.id}`);
+      const text = bank.hamtaText(q.textId);
+      if (`${bank.prefix}-${q.typ}` !== t.id) errs.push(`frågan ${q.id} är av typen ${q.typ} men kom från ${t.id}`);
       if (task.params.text !== text.id) errs.push('uppgiften pekar på fel text');
-      if (task.lasText !== HP.lasbank.textHtml(text)) errs.push('uppgiften visar inte rätt text');
+      if (task.lasText !== bank.textHtml(text)) errs.push('uppgiften visar inte rätt text');
+      if (t.delprov === 'ELF') for (const [en, sv] of text.ordlista) if (!avHtml(task.losning.join(' ')).includes(`${en} – ${sv}`)) errs.push(`lösningen saknar ordlistans "${en}"`);
       if (avHtml(alt[task.rattIndex].html) !== q.ratt) errs.push(`facit "${avHtml(alt[task.rattIndex].html)}" är inte textbankens "${q.ratt}"`);
       const losning = avHtml(task.losning.join(' '));
       if (!losning.includes(q.belagg)) errs.push('lösningen citerar inte belägget i texten');
@@ -113,8 +115,30 @@ const MIN_FRAGOR = 73;
 const MIN_PER_TYP = { huvudbudskap: 12, slutsats: 8 };
 const AMNEN = ['samhälle', 'historia', 'naturvetenskap', 'ekonomi', 'psykologi', 'kultur'];
 function testaLasbank(HP) {
+  return testaTextbank(HP, HP.lasbank, { minTexter: MIN_TEXTER, minFragor: MIN_FRAGOR, minPerTyp: MIN_PER_TYP });
+}
+
+/** ELF: korta texter (en fråga), lucktexter och längre texter; svenska förklaringar och ordlista. */
+function testaElfbank(HP) {
+  const fel = testaTextbank(HP, HP.elfbank, { minTexter: 15, minFragor: 30, minPerTyp: { huvudbudskap: 3, slutsats: 3, lucka: 6 }, elf: true });
+  const L = HP.elfbank;
+  const korta = L.texter.filter((t) => t.fragor.length === 1).length;
+  const luck = L.texter.filter((t) => t.fragor.some((q) => q.typ === 'lucka')).length;
+  const langa = L.texter.filter((t) => t.fragor.length >= 2 && !t.fragor.some((q) => q.typ === 'lucka')).length;
+  if (korta < 3) fel.push(`bara ${korta} korta ELF-texter med en fråga (minst 3)`);
+  if (luck < 2) fel.push(`bara ${luck} lucktexter (minst 2)`);
+  if (langa < 5) fel.push(`bara ${langa} längre ELF-texter (minst 5)`);
+  // "Prova en liknande" kräver minst två frågor av varje typ.
+  for (const typ of Object.keys(L.TYPER)) if (L.fragor.filter((q) => q.typ === typ).length < 2) fel.push(`färre än två ELF-frågor av typen ${typ}`);
+  return fel;
+}
+
+const SVENSKA = /[åäö]|\b(och|att|det|inte|som|är|med|för|på|ingen|texten|säger|nämns|ger|en|ett)\b/i;
+const ENGELSKA = /\b(the|which|what|why|of|text|to|is)\b/i;
+
+function testaTextbank(HP, L, regler) {
   const fel = [];
-  const L = HP.lasbank;
+  const MIN_TEXTER = regler.minTexter, MIN_FRAGOR = regler.minFragor, MIN_PER_TYP = regler.minPerTyp;
   if (L.texter.length < MIN_TEXTER) fel.push(`textbanken har ${L.texter.length} texter (minst ${MIN_TEXTER})`);
   if (L.fragor.length < MIN_FRAGOR) fel.push(`textbanken har ${L.fragor.length} frågor (minst ${MIN_FRAGOR})`);
   for (const [typ, min] of Object.entries(MIN_PER_TYP)) { const n = L.fragor.filter((q) => q.typ === typ).length; if (n < min) fel.push(`${n} frågor av typen ${typ} (minst ${min})`); }
@@ -128,8 +152,19 @@ function testaLasbank(HP) {
     ids.add(t.id);
     if (!AMNEN.includes(t.amne)) f(`okänt ämne ${t.amne}`);
     if (![1, 2, 3].includes(t.svarighet)) f(`svårighet ${t.svarighet}`);
-    if (t.antalOrd < 300 || t.antalOrd > 900) f(`${t.antalOrd} ord (ska vara 300–900)`);
-    if (t.fragor.length < 2 || t.fragor.length > 4) f(`${t.fragor.length} frågor (ska vara 2–4)`);
+    if (regler.elf) {
+      // ELF: korta texter med en fråga (80–300 ord), lucktexter (150–600 ord), längre texter (220–900 ord).
+      const lucktext = t.fragor.some((q) => q.typ === 'lucka');
+      const [min, max] = t.fragor.length === 1 ? [80, 300] : lucktext ? [150, 600] : [220, 900];
+      if (t.antalOrd < min || t.antalOrd > max) f(`${t.antalOrd} ord (ska vara ${min}–${max})`);
+      if (t.fragor.length > 4) f(`${t.fragor.length} frågor (högst 4)`);
+      if (t.ordlista.length < 3) f(`ordlistan har ${t.ordlista.length} ord (minst 3)`);
+      for (const [en, sv] of t.ordlista) if (!(t.titel + ' ' + t.stycken.join(' ')).toLowerCase().includes(en.toLowerCase().split(' ')[0])) f(`ordlistans "${en}" finns inte i texten`);
+      for (const [en, sv] of t.ordlista) if (!sv || !sv.trim()) f(`"${en}" saknar översättning`);
+    } else {
+      if (t.antalOrd < 300 || t.antalOrd > 900) f(`${t.antalOrd} ord (ska vara 300–900)`);
+      if (t.fragor.length < 2 || t.fragor.length > 4) f(`${t.fragor.length} frågor (ska vara 2–4)`);
+    }
     if (new Set(t.fragor.map((q) => norm(q.fraga))).size !== t.fragor.length) f('två frågor har samma lydelse');
     for (const q of t.fragor) {
       const g = (m) => fel.push(`${q.id}: ${m}`);
@@ -145,6 +180,17 @@ function testaLasbank(HP) {
       // Rätt svar ska inte sticka ut genom längden (vanlig ledtråd utan att läsa texten).
       const langd = q.fel.map((x) => x.text.length);
       if (q.ratt.length > 1.6 * Math.max(...langd)) g('rätt svar är mycket längre än alla felaktiga alternativ');
+      if (regler.elf) {
+        if (!ENGELSKA.test(q.fraga) || /[åäö]/i.test(q.fraga)) g('frågan är inte på engelska');
+        if (/[åäö]/i.test([q.ratt, ...q.fel.map((x) => x.text)].join(' '))) g('alternativen är inte på engelska');
+        if (!SVENSKA.test(q.forklaring)) g('förklaringen är inte på svenska');
+        for (const x of q.fel) if (!SVENSKA.test(x.forklaring)) g(`förklaringen till "${x.text}" är inte på svenska`);
+        if (q.typ === 'lucka') {
+          const nr = (/\((\d)\)/.exec(q.fraga) || [])[1];
+          if (!nr || !t.stycken.join(' ').includes(`[${nr}]`)) g('luckan i frågan finns inte i texten');
+          else if (!q.belagg.includes(`[${nr}]`)) g('belägget visar inte luckan');
+        }
+      }
     }
   }
   return fel;
@@ -243,4 +289,4 @@ function testaBlindtest(HP, delprov) {
   return blind.granska(HP, delprov).map((f) => `blindtest ${delprov} – ${f.id}: ${f.orsak}`);
 }
 
-module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaMekbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };
+module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaElfbank, testaMekbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };

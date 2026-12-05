@@ -93,7 +93,7 @@
     }
 
     const del = A.del;
-    const kort = Object.values(HP.PROVPASS).filter((pass) => pass.del === del).map((pass) => {
+    const kort = Object.values(HP.PROVPASS).filter((pass) => pass.del === del || pass.del === 'helt').map((pass) => {
       const ok = ex.tillganglig(pass);
       const saknas = ex.saknade(pass.delar);
       return `<div class="card pass-kort${ok ? '' : ' inaktiv'}">
@@ -127,8 +127,9 @@
     }
     for (const inp of document.querySelectorAll('[data-anpassat]')) {
       inp.addEventListener('input', () => {
-        // LÄS begränsas av hur många frågor textbanken har.
-        const max = inp.dataset.anpassat === 'LÄS' ? Math.min(40, HP.lasbank.fragor.length) : 40;
+        // LÄS och ELF begränsas av hur många frågor textbanken har.
+        const bank = { 'LÄS': HP.lasbank, ELF: HP.elfbank }[inp.dataset.anpassat];
+        const max = bank ? Math.min(40, bank.fragor.length) : 40;
         anpassat.delar[inp.dataset.anpassat] = Math.max(0, Math.min(max, parseInt(inp.value, 10) || 0));
         if (anpassat.minuter == null) $('#anpassat-tid').value = ex.standardTid(anpassat.delar);
         uppdateraAnpassat();
@@ -451,7 +452,7 @@
   // ---------- Provhistorik i statistikvyn ----------
   HP.provStatistikHtml = function (del) {
     // Visar bara delens prov; historiken själv ändras inte.
-    const alla = hist.alla().filter((p) => !del || HP.delForProv(p) === del).slice().sort((a, b) => a.t - b.t);
+    const alla = hist.alla().filter((p) => !del || HP.delForProv(p) === del || HP.delForProv(p) === 'helt').slice().sort((a, b) => a.t - b.t);
     if (!alla.length) {
       return `<h2 class="sektion">Prov</h2><div class="card empty">Inga prov i ${del ? HP.DELAR[del].namn : "någon del"} än.<br><br>
         <button type="button" class="btn btn-primary" data-goto="prov-start">Gör ett prov</button></div>`;

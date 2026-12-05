@@ -52,12 +52,13 @@ function enheter(HP, delprov) {
       ratt: HP.mekbank.altText(p.ratt),
     }));
   }
-  if (delprov === 'LÄS') {
-    return HP.lasbank.fragor.map((q) => {
-      const t = HP.lasbank.hamtaText(q.textId);
+  if (delprov === 'LÄS' || delprov === 'ELF') {
+    const bank = delprov === 'LÄS' ? HP.lasbank : HP.elfbank;
+    return bank.fragor.map((q) => {
+      const t = bank.hamtaText(q.textId);
       return {
         id: q.id,
-        hash: HP.lasbank.hash(q),
+        hash: bank.hash(q),
         fraga: q.fraga,
         textId: t.id,
         text: [t.titel, ...t.stycken].join('\n\n'),

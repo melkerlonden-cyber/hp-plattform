@@ -38,6 +38,14 @@
       delar: { ORD: 10, 'LÄS': 10, MEK: 10, ELF: 10 },
       minuter: 55,
     },
+    helt: {
+      id: 'helt',
+      del: 'helt',
+      namn: 'Helt prov',
+      beskrivning: 'Ett kvantitativt och ett verbalt provpass i följd: 80 uppgifter på 110 minuter (utan paus mellan passen).',
+      delar: { XYZ: 12, KVA: 10, NOG: 6, DTK: 12, ORD: 10, 'LÄS': 10, MEK: 10, ELF: 10 },
+      minuter: 110,
+    },
   };
 
   /** Delprov i passet som saknar mallar. */
@@ -80,8 +88,8 @@
         skapaDTK(rng, antal, uppgifter, tasks, texter);
         continue;
       }
-      if (delprov === 'LÄS') {
-        skapaLAS(rng, antal, uppgifter, tasks, texter);
+      if (delprov === 'LÄS' || delprov === 'ELF') {
+        skapaText(rng, antal, uppgifter, tasks, texter, delprov === 'LÄS' ? HP.lasbank : HP.elfbank);
         continue;
       }
       const mallar = rng.shuffle(HP.templates.filter((t) => t.delprov === delprov));
@@ -123,19 +131,30 @@
   }
 
   /**
-   * LÄS: alla frågor till en text kommer i följd (som på HP). Texterna väljs
-   * omväxlande från de olika svårighetsnivåerna och ordnas från lätt till svår.
-   * Räcker inte den sista textens frågor jämnt tas de första av dem.
+   * LÄS och ELF: alla frågor till en text kommer i följd (som på HP). Texterna
+   * väljs omväxlande från de olika svårighetsnivåerna och ordnas från lätt till
+   * svår. Räcker inte den sista textens frågor jämnt tas de första av dem. En
+   * text med flera frågor får aldrig bara en (korta ELF-texter har bara en fråga).
    */
-  function skapaLAS(rng, antal, uppgifter, tasks, texter) {
-    const perNiva = [1, 2, 3].map((n) => rng.shuffle(HP.lasbank.texter.filter((t) => t.svarighet === n)));
+  function skapaText(rng, antal, uppgifter, tasks, texter, bank) {
+    const perNiva = [1, 2, 3].map((n) => rng.shuffle(bank.texter.filter((t) => t.svarighet === n)));
     const pool = [];
-    for (let i = 0; pool.length < HP.lasbank.texter.length; i++) for (const lista of perNiva) if (lista[i]) pool.push(lista[i]);
+    for (let i = 0; pool.length < bank.texter.length; i++) for (const lista of perNiva) if (lista[i]) pool.push(lista[i]);
     const valda = [];
     let kvar = antal;
     for (const t of pool) {
       if (kvar <= 0) break;
-      // Ingen text ska få bara en fråga: ta då en fråga från en tidigare text med fler än två.
+      if (valda.some((x) => x.t === t)) continue;
+      // En kort text med en enda fråga passar precis när en fråga återstår.
+      if (kvar === 1) {
+        const kort = pool.find((x) => x.fragor.length === 1 && !valda.some((y) => y.t === x));
+        if (kort) {
+          valda.push({ t: kort, fragor: kort.fragor.slice() });
+          kvar = 0;
+          break;
+        }
+      }
+      // Ingen text med flera frågor ska få bara en: ta då en fråga från en tidigare text med fler än två.
       if (kvar === 1 && valda.length) {
         const v = valda.find((x) => x.fragor.length > 2);
         if (v) {
@@ -155,15 +174,15 @@
       valda.push({ t, fragor: t.fragor.slice(0, kvar) });
       kvar -= Math.min(kvar, t.fragor.length);
     }
-    if (kvar > 0) throw new Error(`Textbanken har bara ${antal - kvar} LÄS-frågor.`);
+    if (kvar > 0) throw new Error(`Textbanken har bara ${antal - kvar} ${bank.delprov}-frågor.`);
     valda.sort((a, b) => a.t.svarighet - b.t.svarighet);
     for (const { t, fragor } of valda) {
       for (const q of fragor) {
         const s = rng.int(0, 4294967295);
-        const mall = HP.lasMall(q);
+        const mall = HP.textMall(bank, q);
         const task = HP.generateTask(mall, { niva: t.svarighet, seed: s, fraga: q.id });
         texter.add(textNyckel(task));
-        uppgifter.push({ mall: mall.id, niva: t.svarighet, seed: s, fraga: q.id, grupp: `las:${t.id}`, delprov: 'LÄS', omrade: mall.omrade });
+        uppgifter.push({ mall: mall.id, niva: t.svarighet, seed: s, fraga: q.id, grupp: `${bank.prefix}:${t.id}`, delprov: bank.delprov, omrade: mall.omrade });
         tasks.push(task);
       }
     }

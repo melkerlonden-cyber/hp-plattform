@@ -97,7 +97,10 @@ function testaDelar(HP) {
   if (new Set(alla).size !== alla.length) fel.push('ett delprov ligger i två delar');
   for (const t of HP.templates) if (!HP.delFor(t.delprov)) fel.push(`mallen ${t.id} hör inte till någon del`);
   for (const p of Object.values(HP.PROVPASS)) {
-    if (!HP.DELAR[p.del]) fel.push(`provpasset ${p.id} saknar del`);
+    if (p.del === 'helt') {
+      // Helt prov: båda delarna
+      for (const del of Object.keys(HP.DELAR)) if (!Object.keys(p.delar).some((d) => HP.delFor(d) === del)) fel.push(`helt prov saknar ${del}`);
+    } else if (!HP.DELAR[p.del]) fel.push(`provpasset ${p.id} saknar del`);
     else for (const d of Object.keys(p.delar)) if (HP.delFor(d) !== p.del) fel.push(`provpasset ${p.id} innehåller ${d} från fel del`);
   }
   for (const g of HP.genomgangar) {
