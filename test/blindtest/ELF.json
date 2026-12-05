@@ -9,6 +9,26 @@
    "saker": false
   }
  },
+ "adult-learners-1": {
+  "hash": "p2wdsc",
+  "svar": "A lack of time and a fear of sounding bad",
+  "saker": true,
+  "utanText": {
+   "hash": "p2wdsc",
+   "svar": "A lack of time and a fear of sounding bad",
+   "saker": false
+  }
+ },
+ "adult-learners-2": {
+  "hash": "nzmojj",
+  "svar": "Many stop in the early weeks, when they still sound bad",
+  "saker": true,
+  "utanText": {
+   "hash": "nzmojj",
+   "svar": "Many stop in the early weeks, when they still sound bad",
+   "saker": false
+  }
+ },
  "artifacts-1": {
   "hash": "1msevpx",
   "svar": "It describes how the debate is usually framed as an either-or question",
@@ -76,6 +96,26 @@
   "utanText": {
    "hash": "rzop5p",
    "svar": "necessarily",
+   "saker": false
+  }
+ },
+ "clock-change-1": {
+  "hash": "1snn58d",
+  "svar": "Ending the clock changes means choosing what to give up",
+  "saker": true,
+  "utanText": {
+   "hash": "1snn58d",
+   "svar": "Ending the clock changes means choosing what to give up",
+   "saker": false
+  }
+ },
+ "clock-change-2": {
+  "hash": "1wsoiqo",
+  "svar": "The changes will probably stay until countries agree on one time",
+  "saker": true,
+  "utanText": {
+   "hash": "1wsoiqo",
+   "svar": "The changes will probably stay until countries agree on one time",
    "saker": false
   }
  },
@@ -169,6 +209,46 @@
    "saker": false
   }
  },
+ "newcomers-1": {
+  "hash": "ygmmrg",
+  "svar": "Prevent new arrivals, but judge established species by their effects",
+  "saker": true,
+  "utanText": {
+   "hash": "ygmmrg",
+   "svar": "Prevent new arrivals, but judge established species by their effects",
+   "saker": false
+  }
+ },
+ "newcomers-2": {
+  "hash": "bgfku0",
+  "svar": "It matters little for the question of prevention",
+  "saker": true,
+  "utanText": {
+   "hash": "bgfku0",
+   "svar": "It matters little for the question of prevention",
+   "saker": false
+  }
+ },
+ "open-offices-1": {
+  "hash": "ijgfwp",
+  "svar": "Open offices are mainly chosen to save money, whatever the stated reason",
+  "saker": true,
+  "utanText": {
+   "hash": "ijgfwp",
+   "svar": "Open offices are mainly chosen to save money, whatever the stated reason",
+   "saker": false
+  }
+ },
+ "open-offices-2": {
+  "hash": "82hz2m",
+  "svar": "To say openly that the main aim is to reduce costs",
+  "saker": true,
+  "utanText": {
+   "hash": "82hz2m",
+   "svar": "To add quiet rooms so that staff can concentrate",
+   "saker": false
+  }
+ },
  "rain-forecast-1": {
   "hash": "kmevpn",
   "svar": "Take an umbrella if getting wet would be a problem",
@@ -206,6 +286,46 @@
   "utanText": {
    "hash": "1lla7hd",
    "svar": "Theft",
+   "saker": false
+  }
+ },
+ "self-checkout-1": {
+  "hash": "wgg7a2",
+  "svar": "Self-checkouts work when customers save time, not when they just do staff work",
+  "saker": true,
+  "utanText": {
+   "hash": "wgg7a2",
+   "svar": "Self-checkouts work when customers save time, not when they just do staff work",
+   "saker": false
+  }
+ },
+ "self-checkout-2": {
+  "hash": "8m2607",
+  "svar": "They are finding out where the machines are useful",
+  "saker": true,
+  "utanText": {
+   "hash": "8m2607",
+   "svar": "They are finding out where the machines are useful",
+   "saker": false
+  }
+ },
+ "standing-desks-1": {
+  "hash": "yum3ct",
+  "svar": "The problem with sitting is too little movement, not the position itself",
+  "saker": true,
+  "utanText": {
+   "hash": "yum3ct",
+   "svar": "The problem with sitting is too little movement, not the position itself",
+   "saker": false
+  }
+ },
+ "standing-desks-2": {
+  "hash": "1citdw0",
+  "svar": "That encouraging staff to move matters more than the desks",
+  "saker": true,
+  "utanText": {
+   "hash": "1citdw0",
+   "svar": "That encouraging staff to move matters more than the desks",
    "saker": false
   }
  },

@@ -29,6 +29,36 @@
    "saker": false
   }
  },
+ "arbetsveckan-1": {
+  "hash": "16npahm",
+  "svar": "Vinsten kom av att arbetet organiserades om",
+  "saker": true,
+  "utanText": {
+   "hash": "16npahm",
+   "svar": "Vinsten kom av att arbetet organiserades om",
+   "saker": false
+  }
+ },
+ "arbetsveckan-2": {
+  "hash": "1jkoamb",
+  "svar": "Om arbetstiden ska kortas är ytterst en värderingsfråga",
+  "saker": true,
+  "utanText": {
+   "hash": "1jkoamb",
+   "svar": "Om arbetstiden ska kortas är ytterst en värderingsfråga",
+   "saker": false
+  }
+ },
+ "arbetsveckan-3": {
+  "hash": "1sqs10k",
+  "svar": "Det saknas då en press att genomföra dem",
+  "saker": true,
+  "utanText": {
+   "hash": "1sqs10k",
+   "svar": "Det saknas då en press att genomföra dem",
+   "saker": false
+  }
+ },
  "biblioteket-1": {
   "hash": "1dttp8w",
   "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
@@ -126,6 +156,26 @@
   "utanText": {
    "hash": "7og41",
    "svar": "En mindre ort i Norrland",
+   "saker": false
+  }
+ },
+ "flyttfaglar-1": {
+  "hash": "2g0st6",
+  "svar": "Hur fåglar håller riktningen är känt, men hur de vet var de är är oklart",
+  "saker": true,
+  "utanText": {
+   "hash": "2g0st6",
+   "svar": "Hur fåglar håller riktningen är känt, men hur de vet var de är är oklart",
+   "saker": false
+  }
+ },
+ "flyttfaglar-2": {
+  "hash": "1niux6m",
+  "svar": "För att visa att man kan veta riktningen utan att veta var man är",
+  "saker": true,
+  "utanText": {
+   "hash": "1niux6m",
+   "svar": "För att visa att man kan veta riktningen utan att veta var man är",
    "saker": false
   }
  },
@@ -409,6 +459,36 @@
    "saker": false
   }
  },
+ "laxor-1": {
+  "hash": "17ql7kc",
+  "svar": "Läxor bör bara gälla sådant som eleven redan lärt sig i skolan",
+  "saker": true,
+  "utanText": {
+   "hash": "17ql7kc",
+   "svar": "Läxor bör bara gälla sådant som eleven redan lärt sig i skolan",
+   "saker": false
+  }
+ },
+ "laxor-2": {
+  "hash": "196fwkf",
+  "svar": "Att den riskerar att gynna elever som får hjälp hemma",
+  "saker": true,
+  "utanText": {
+   "hash": "196fwkf",
+   "svar": "Att den riskerar att gynna elever som får hjälp hemma",
+   "saker": false
+  }
+ },
+ "laxor-3": {
+  "hash": "81pl6r",
+  "svar": "Att den kan vara lämplig för vissa elever men inte för andra",
+  "saker": true,
+  "utanText": {
+   "hash": "81pl6r",
+   "svar": "Att den kan vara lämplig för vissa elever men inte för andra",
+   "saker": false
+  }
+ },
  "ljudboken-1": {
   "hash": "p8b9or",
   "svar": "Man kan stanna upp, gå tillbaka och jämföra med en tabell",
@@ -559,6 +639,86 @@
    "saker": false
   }
  },
+ "oversattning-1": {
+  "hash": "14is99",
+  "svar": "En dikt bör helst finnas i flera översättningar med olika prioriteringar",
+  "saker": true,
+  "utanText": {
+   "hash": "14is99",
+   "svar": "En dikt bör helst finnas i flera översättningar med olika prioriteringar",
+   "saker": false
+  }
+ },
+ "oversattning-2": {
+  "hash": "y3duug",
+  "svar": "Att översättaren redovisar vad som prioriterats och varför",
+  "saker": true,
+  "utanText": {
+   "hash": "y3duug",
+   "svar": "Att översättaren redovisar vad som prioriterats och varför",
+   "saker": false
+  }
+ },
+ "oversattning-3": {
+  "hash": "grmoga",
+  "svar": "Att läsaren har fått tonen men inte vet vad som faktiskt står",
+  "saker": true,
+  "utanText": {
+   "hash": "grmoga",
+   "svar": "Att läsaren har fått tonen men inte vet vad som faktiskt står",
+   "saker": false
+  }
+ },
+ "panten-1": {
+  "hash": "tzthys",
+  "svar": "Burken har ett värde även för den som inte slängde den",
+  "saker": true,
+  "utanText": {
+   "hash": "tzthys",
+   "svar": "Burken har ett värde även för den som inte slängde den",
+   "saker": false
+  }
+ },
+ "panten-2": {
+  "hash": "1gqdyt",
+  "svar": "Att ge föremålet ett värde som går att lösa in",
+  "saker": true,
+  "utanText": {
+   "hash": "1gqdyt",
+   "svar": "Att ge föremålet ett värde som går att lösa in",
+   "saker": false
+  }
+ },
+ "panten-3": {
+  "hash": "18wceqm",
+  "svar": "Panten måste vara värd mer än besväret",
+  "saker": true,
+  "utanText": {
+   "hash": "18wceqm",
+   "svar": "Panten måste vara värd mer än besväret",
+   "saker": false
+  }
+ },
+ "placebo-1": {
+  "hash": "ixj3od",
+  "svar": "Placebo kan lindra hur besvär upplevs men påverkar sällan själva sjukdomen",
+  "saker": true,
+  "utanText": {
+   "hash": "ixj3od",
+   "svar": "Placebo kan lindra hur besvär upplevs men påverkar sällan själva sjukdomen",
+   "saker": false
+  }
+ },
+ "placebo-2": {
+  "hash": "fydzqf",
+  "svar": "Att det kan vara försvarbart, men inte som ersättning för behandling av sjukdom",
+  "saker": true,
+  "utanText": {
+   "hash": "fydzqf",
+   "svar": "Att det kan vara försvarbart, men inte som ersättning för behandling av sjukdom",
+   "saker": false
+  }
+ },
  "planering-1": {
   "hash": "1feqchz",
   "svar": "Att arbetet tenderar att fylla ut den tid som finns",
@@ -689,6 +849,36 @@
    "saker": false
   }
  },
+ "trycket-1": {
+  "hash": "1atevg7",
+  "svar": "Att tryckerierna sålde böcker till många köpare",
+  "saker": true,
+  "utanText": {
+   "hash": "1atevg7",
+   "svar": "Att alfabetet bara hade några tiotal tecken",
+   "saker": false
+  }
+ },
+ "trycket-2": {
+  "hash": "uiaffa",
+  "svar": "För att visa att antalet tecken inte räcker som förklaring",
+  "saker": true,
+  "utanText": {
+   "hash": "uiaffa",
+   "svar": "För att visa att antalet tecken inte räcker som förklaring",
+   "saker": false
+  }
+ },
+ "trycket-3": {
+  "hash": "cwqcdn",
+  "svar": "Den begränsades mest av att böckerna inte såldes",
+  "saker": true,
+  "utanText": {
+   "hash": "cwqcdn",
+   "svar": "Den begränsades mest av skriftens många tecken",
+   "saker": false
+  }
+ },
  "valet-1": {
   "hash": "13ak6xl",
   "svar": "En hylla med trettio sorters tandkräm",
@@ -726,6 +916,26 @@
   "utanText": {
    "hash": "t2bdkd",
    "svar": "Olyckan, förhöret, felen i bygget, en tolkning, bärgningen",
+   "saker": false
+  }
+ },
+ "vittnen-1": {
+  "hash": "1pxqxtm",
+  "svar": "Att vittnets säkerhet växer efteråt utan att minnet blir bättre",
+  "saker": true,
+  "utanText": {
+   "hash": "1pxqxtm",
+   "svar": "Att vittnets säkerhet växer efteråt utan att minnet blir bättre",
+   "saker": false
+  }
+ },
+ "vittnen-2": {
+  "hash": "1cjvioi",
+  "svar": "Att säkerheten säger lite om den inte fanns från början",
+  "saker": true,
+  "utanText": {
+   "hash": "1cjvioi",
+   "svar": "Att säkerheten säger lite om den inte fanns från början",
    "saker": false
   }
  }

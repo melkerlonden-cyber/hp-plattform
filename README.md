@@ -134,7 +134,7 @@ nya ord är på gång samtidigt.
 
 ## Verbalt: LÄS
 
-Textbanken (`js/data/las/`) har 30 sakprosatexter (73 frågor) på 300–900 ord inom samhälle,
+Textbanken (`js/data/las/`) har 38 sakprosatexter (94 frågor, varav 20 huvudbudskap och 17 slutsats) på 300–900 ord inom samhälle,
 historia, naturvetenskap, ekonomi, psykologi och kultur, med 2–4 frågor per
 text. Frågetyperna är huvudbudskap, detaljer, slutsatser, syfte och hållning
 samt ord i sammanhanget. Varje fråga har en förklaring, ett ordagrant citat ur
@@ -170,7 +170,7 @@ första rundan).
 
 ## Verbalt: ELF
 
-Textbanken (`js/data/elf/`) har 16 egna engelska texter med 35 frågor: korta
+Textbanken (`js/data/elf/`) har 22 egna engelska texter med 47 frågor (9 huvudbudskap, 9 slutsats): korta
 texter med en fråga (80–300 ord), lucktexter med flera luckor och längre texter
 (220–900 ord) med 2–4 frågor. Frågetyperna är desamma som i LÄS plus lucktext.
 Frågor och alternativ är på engelska; förklaringar på svenska, och varje text har
@@ -178,8 +178,9 @@ en ordlista med svåra engelska ord (visas i lösningen). Samma bank och mallar 
 LÄS (`HP.skapaTextbank`), så läsläge, "Så här löser du" och "Prova en liknande"
 fungerar likadant.
 
-Dubbelt blindtest som LÄS: alla 35 rätt och säkra med text, ingen säker utan text.
-Tio frågor som gick att lösa utan text togs bort.
+Dubbelt blindtest som LÄS: alla 47 rätt och säkra med text, ingen säker och rätt utan
+text. Frågor som gick att lösa utan text (ofta för att de byggde på kända studier)
+togs bort eller skrevs om.
 
     node test/blindtest/blindtest.js status ELF
     node test/blindtest/blindtest.js fragor ELF utan.txt --alla --utan-text --isolerad

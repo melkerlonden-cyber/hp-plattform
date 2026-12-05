@@ -111,8 +111,8 @@ function testaMekbank(HP) {
 const MIN_TEXTER = 30;
 // Mål: 80 frågor och 15 per typ (huvudbudskap, slutsats). 11 frågor som gick att lösa
 // utan texten togs bort; gränserna står på nuvarande nivå tills banken fylls på.
-const MIN_FRAGOR = 73;
-const MIN_PER_TYP = { huvudbudskap: 12, slutsats: 8 };
+const MIN_FRAGOR = 80;
+const MIN_PER_TYP = { huvudbudskap: 15, slutsats: 15 };
 const AMNEN = ['samhälle', 'historia', 'naturvetenskap', 'ekonomi', 'psykologi', 'kultur'];
 function testaLasbank(HP) {
   return testaTextbank(HP, HP.lasbank, { minTexter: MIN_TEXTER, minFragor: MIN_FRAGOR, minPerTyp: MIN_PER_TYP });
@@ -120,7 +120,7 @@ function testaLasbank(HP) {
 
 /** ELF: korta texter (en fråga), lucktexter och längre texter; svenska förklaringar och ordlista. */
 function testaElfbank(HP) {
-  const fel = testaTextbank(HP, HP.elfbank, { minTexter: 15, minFragor: 30, minPerTyp: { huvudbudskap: 3, slutsats: 3, lucka: 6 }, elf: true });
+  const fel = testaTextbank(HP, HP.elfbank, { minTexter: 15, minFragor: 30, minPerTyp: { huvudbudskap: 8, slutsats: 8, lucka: 6 }, elf: true });
   const L = HP.elfbank;
   const korta = L.texter.filter((t) => t.fragor.length === 1).length;
   const luck = L.texter.filter((t) => t.fragor.some((q) => q.typ === 'lucka')).length;
