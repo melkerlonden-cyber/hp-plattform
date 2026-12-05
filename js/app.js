@@ -372,7 +372,7 @@
     const t = state.task;
     const skal = $('#uppgift-skal');
     skal.hidden = !state.skal;
-    if (state.skal) skal.innerHTML = `<span class="skal-ikon" aria-hidden="true">${state.skal.typ === 'repetition' ? '↻' : '◎'}</span> ${state.skal.text}`;
+    if (state.skal) skal.innerHTML = `<span class="skal-ikon" aria-hidden="true">${state.skal.bana === 'utmaning' ? '▲' : state.skal.typ === 'repetition' || state.skal.bana === 'repetition' ? '↻' : '◎'}</span> ${state.skal.text}`;
     const OMTAG_ETIKETT = { liknande: 'Liknande uppgift', lattare: 'Lättare variant', kontroll: 'Kontroll' };
     $('#uppgift-meta').innerHTML =
       (t.omtagTyp ? `<span class="tag tag-omtag">${OMTAG_ETIKETT[t.omtagTyp]}</span>` : '') +

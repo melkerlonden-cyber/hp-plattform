@@ -9,8 +9,9 @@
  *     den en gång till efter repIntervall[1] uppgifter som kontroll.
  *  2. Annars väljs ett område med vikt efter hur svagt det är. Starka områden
  *     har en basvikt så att de ändå repeteras ibland. Nya områden prioriteras.
- *  3. Nivån per område anpassas: upp efter hojEfterRatt rätt i rad, ned efter
- *     sankEfterFel fel i rad.
+ *  3. Nivån följer områdets nivåbana (HP.banor) – det finns bara ett nivåsystem.
+ *     Med variation: REGLER.variation.pa på nuvarande nivå, .over från nivån
+ *     över (utmaning) och .under från nivån under (repetition).
  *     Efter en repetition kommer alltid en vanlig uppgift (högst varannan är repetition).
  *  4. Tid vägs in: rätt men långsammare än HP-takten räknas som ett halvt rätt.
  */
@@ -26,8 +27,7 @@
   const REF_TID = { XYZ: 60000, KVA: 60000, NOG: 100000, DTK: 115000, ORD: 18000, 'LÄS': 130000, MEK: 48000, ELF: 130000 };
 
   const REGLER = {
-    hojEfterRatt: 3, // så många snabba rätt i rad höjer nivån
-    sankEfterFel: 2, // så många fel i rad sänker nivån
+    variation: { pa: 0.7, over: 0.2, under: 0.1 }, // andel på nuvarande nivå i banan, nivån över och nivån under
     repIntervall: [3, 10], // repetition efter fel, och kontroll efter första rätt
     maxRepIRad: 1, // högst så många repetitioner i rad
     svagGrans: 0.6, // behärskning under detta = svagt område
@@ -39,7 +39,6 @@
     fonster: 12, // så många senaste försök per område räknas
   };
 
-  const NIVA_NAMN = { 1: 'lätt', 2: 'medel', 3: 'svår' };
   const omradeNyckel = (delprov, omrade) => `${delprov}|${omrade}`;
 
   /** Poäng för ett försök: fel 0, rätt men långsamt 0,5, rätt 1. */
@@ -77,39 +76,30 @@
    * Nivå för ett område genom att spela upp försöken i ordning.
    * @returns {{ niva, andring: 'hojd'|'sankt'|null, ratt, fel }}
    */
-  function niva(forsok, nivaer = [1, 2, 3]) {
-    const min = Math.min(...nivaer), max = Math.max(...nivaer);
-    let L = min, ratt = 0, fel = 0, andring = null;
-    for (const f of forsok) {
-      andring = null;
-      const p = poang(f);
-      if (p === 1) {
-        ratt++;
-        fel = 0;
-        if (ratt >= REGLER.hojEfterRatt) {
-          if (L < max) {
-            L++;
-            andring = 'hojd';
-          }
-          ratt = 0;
-        }
-      } else if (p === 0) {
-        fel++;
-        ratt = 0;
-        if (fel >= REGLER.sankEfterFel) {
-          if (L > min) {
-            L--;
-            andring = 'sankt';
-          }
-          fel = 0;
-        }
-      } else {
-        ratt = 0; // rätt men långsamt: varken höjning eller sänkning
-        fel = 0;
-      }
-    }
-    return { niva: L, andring, ratt, fel };
+  /**
+   * Banans nivå för nästa uppgift i ett område: oftast nuvarande nivå, ibland en
+   * utmaning (nivån över) eller en repetition (nivån under).
+   * @returns {{ niva: number, typ: 'nuvarande'|'utmaning'|'repetition', aktuell: number }}
+   */
+  function banaNiva(forsok, delprov, omrade, rng, variation = true) {
+    const st = HP.banor.status(forsok, delprov, omrade);
+    const max = HP.banor.REGLER.nivaer;
+    const aktuell = Math.min(st.niva, max);
+    if (!variation) return { niva: aktuell, typ: 'nuvarande', aktuell };
+    const r = rng.next();
+    const v = REGLER.variation;
+    if (r < v.pa) return { niva: aktuell, typ: 'nuvarande', aktuell };
+    if (r < v.pa + v.over) return aktuell < max ? { niva: aktuell + 1, typ: 'utmaning', aktuell } : { niva: aktuell, typ: 'nuvarande', aktuell };
+    return aktuell > 1 ? { niva: aktuell - 1, typ: 'repetition', aktuell } : { niva: aktuell, typ: 'nuvarande', aktuell };
   }
+
+  const BANA_TEXT = {
+    nuvarande: (b) => ` Nivå ${b.niva} i din bana.`,
+    utmaning: (b) => ` Utmaning: nivå ${b.niva} i banan (du är på nivå ${b.aktuell}).`,
+    repetition: (b) => ` Repetition: nivå ${b.niva} i banan (du är på nivå ${b.aktuell}).`,
+  };
+
+
 
   /** Uppgiftstyper som ska repeteras: [{ mall, due, steg, sedan }]. due = historikens längd när
    *  repetitionen är dags, dvs. efter repIntervall andra uppgifter. */
@@ -159,7 +149,6 @@
     return lista[lista.length - 1];
   }
 
-  const narmast = (nivaer, L) => nivaer.reduce((b, n) => (Math.abs(n - L) < Math.abs(b - L) ? n : b));
   const pct = (x) => `${Math.round(x * 100)} %`;
 
   /**
@@ -183,23 +172,21 @@
       const r = due[0];
       const t = HP.getTemplate(r.mall);
       const o = vikter.find((x) => x.nyckel === omradeNyckel(t.delprov, t.omrade));
-      const L = narmast(t.nivaer, niva(o.forsok, o.mallar.flatMap((m) => m.nivaer)).niva);
+      const b = banaNiva(forsok, t.delprov, t.omrade, rng, false);
+      const L = HP.banor.kravNiva(b.niva, t.id);
       const text =
         r.steg === 1
           ? `Repetition: du svarade fel på ${t.titel.toLowerCase()} för ${r.sedan} uppgifter sedan. Här är en ny variant.`
           : `Repetition: kontroll av ${t.titel.toLowerCase()}, som du först svarade fel på men sedan klarade.`;
-      return { template: t, niva: L, skal: { typ: 'repetition', text }, omrade: o };
+      return { template: t, niva: L, skal: { typ: 'repetition', text }, omrade: o, bana: b };
     }
 
     // 2. Område efter svaghet
     const o = viktatVal(rng, vikter);
-    const nivaer = [...new Set(o.mallar.flatMap((m) => m.nivaer))].sort();
-    const nv = niva(o.forsok, nivaer);
-    const L = narmast(nivaer, nv.niva);
+    const b = banaNiva(forsok, o.delprov, o.omrade, rng);
 
-    // 3. Mall i området: rätt nivå, helst inte samma som nyss
-    let kandidater = o.mallar.filter((t) => t.nivaer.includes(L));
-    if (!kandidater.length) kandidater = o.mallar;
+    // 3. Mall i området, helst inte samma som nyss; mallens nivå enligt banans krav
+    let kandidater = o.mallar;
     if (kandidater.length > 1) kandidater = kandidater.filter((t) => t.id !== senasteMall);
     const t = rng.pick(kandidater);
 
@@ -209,10 +196,9 @@
       svagt: `Svagt område: ${namn} (${o.delprov}, ${pct(o.beharskning)} behärskning).`,
       starkt: `Repetition av ett starkt område: ${namn} (${o.delprov}, ${pct(o.beharskning)}).`,
     }[o.kategori];
-    if (nv.andring === 'hojd') text += ` Nivån höjd till ${L} (${NIVA_NAMN[L]}) efter ${REGLER.hojEfterRatt} rätt i rad.`;
-    if (nv.andring === 'sankt') text += ` Nivån sänkt till ${L} (${NIVA_NAMN[L]}) efter ${REGLER.sankEfterFel} fel i rad.`;
-    return { template: t, niva: narmast(t.nivaer, L), skal: { typ: o.kategori, text }, omrade: o };
+    text += BANA_TEXT[b.typ](b);
+    return { template: t, niva: HP.banor.kravNiva(b.niva, t.id), skal: { typ: o.kategori, text, bana: b.typ }, omrade: o, bana: b };
   }
 
-  HP.adaptiv = { REGLER, REF_TID, poang, beharskning, niva, repetitioner, varRepetition, omradesVikter, valj, omradeNyckel };
+  HP.adaptiv = { REGLER, REF_TID, poang, beharskning, banaNiva, repetitioner, varRepetition, omradesVikter, valj, omradeNyckel };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

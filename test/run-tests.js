@@ -490,7 +490,7 @@ function testaAdaptiv() {
   const A = HP.adaptiv;
   // De överenskomna reglerna skrivs ut här – testet ska inte läsa dem från modulen,
   // annars följer det med om någon ändrar dem.
-  const R = { hojEfterRatt: 3, sankEfterFel: 2, repIntervall: [3, 10], svagGrans: 0.6 };
+  const R = { repIntervall: [3, 10], svagGrans: 0.6 };
   const LANGSAM_XYZ = 200000; // 200 s – klart långsammare än HP-takten för XYZ
   const SNABB_XYZ = 20000;
   const xyz = HP.templates.filter((t) => t.delprov === 'XYZ');
@@ -525,42 +525,70 @@ function testaAdaptiv() {
     if (!nytt || antal[nytt.nyckel] / N < 0.02) fel.push('nya områden prioriteras inte');
   }
 
-  // B. Nivåjustering enligt reglerna
+  // B. Nivån följer områdets nivåbana: ca 70 % nuvarande nivå, 20 % nivån över
+  //    (utmaning), 10 % nivån under (repetition). Andelarna är skrivna här, inte lästa ur modulen.
   {
-    const t = xyz.find((x) => x.nivaer.length === 3);
-    const ratt = (k, tid) => Array.from({ length: k }, () => mk(t, true, tid));
-    const felx = (k) => Array.from({ length: k }, () => mk(t, false));
-    const langsam = mk(t, true, LANGSAM_XYZ);
-    const fall = [
-      ['ingen historik', [], 1, null],
-      [`${R.hojEfterRatt} rätt i rad`, ratt(R.hojEfterRatt), 2, 'hojd'],
-      [`${R.hojEfterRatt - 1} rätt`, ratt(R.hojEfterRatt - 1), 1, null],
-      [`${2 * R.hojEfterRatt} rätt i rad`, ratt(2 * R.hojEfterRatt), 3, 'hojd'],
-      ['tak vid nivå 3', ratt(3 * R.hojEfterRatt), 3, null],
-      [`höjning och sedan ${R.sankEfterFel} fel`, [...ratt(R.hojEfterRatt), ...felx(R.sankEfterFel)], 1, 'sankt'],
-      ['golv vid nivå 1', felx(2 * R.sankEfterFel), 1, null],
-      ['långsamt rätt bryter serien', [...ratt(R.hojEfterRatt - 1), langsam, mk(t, true)], 1, null],
-      ['fel bryter serien av rätt', [...ratt(R.hojEfterRatt - 1), mk(t, false), mk(t, true)], 1, null],
-      ['rätt bryter serien av fel', [...ratt(2 * R.hojEfterRatt), mk(t, false), mk(t, true), mk(t, false)], 3, null],
-    ];
-    for (const [namn, hist, vantad, andring] of fall) {
-      const r = A.niva(hist, [1, 2, 3]);
-      if (r.niva !== vantad) fel.push(`nivå: "${namn}" gav nivå ${r.niva}, väntat ${vantad}`);
-      if (r.andring !== andring) fel.push(`nivå: "${namn}" gav ändring ${r.andring}, väntat ${andring}`);
-    }
-    if (A.niva(felx(5), [2, 3]).niva !== 2) fel.push('nivå: lägsta tillgängliga nivå respekteras inte');
-    // valj använder områdets nivå
-    const omr = xyz.filter((x) => x.omrade === t.omrade);
-    const hist = Array.from({ length: R.hojEfterRatt }, (_, i) => mk(omr[i % omr.length], true));
-    const rng = HP.createRng(5);
-    let traffar = 0, felaktiga = 0;
-    for (let i = 0; i < 300; i++) {
-      const v = A.valj(hist, rng, { delprov: 'XYZ' }, { repetition: false });
+    const VAR = { pa: 0.7, over: 0.2, under: 0.1 };
+    const MALL_NIVA = { 1: 1, 2: 2, 3: 2, 4: 3, 5: 3 };
+    const t = xyz.find((x) => x.nivaer.join() === '1,2,3');
+    const budget = HP.adaptiv.REF_TID.XYZ;
+    let klocka = 0;
+    const g = (niva, k) => Array.from({ length: k }, () => ({ ...mk(t, true, budget * 0.5, niva), t: ++klocka }));
+    // Historik som klarar nivå 1 och 2 i banan: aktuell nivå 3
+    const pa3 = [...g(1, 5), ...g(2, 5)];
+    if (HP.banor.status(pa3, 'XYZ', t.omrade).niva !== 3) fel.push('testhistoriken hamnar inte på banans nivå 3');
+    const filter = { delprov: 'XYZ' };
+    const rng = HP.createRng(77);
+    const antal = { 2: 0, 3: 0, 4: 0 };
+    const typer = { nuvarande: 0, utmaning: 0, repetition: 0 };
+    let N = 0;
+    for (let i = 0; i < 30000; i++) {
+      const v = A.valj(pa3, rng, filter, { repetition: false });
       if (v.omrade.omrade !== t.omrade) continue;
-      if (v.niva === 2 && v.skal.text.includes('Nivån höjd')) traffar++;
-      else felaktiga++;
+      N++;
+      if (!v.bana) {
+        fel.push('valet saknar banans nivå');
+        break;
+      }
+      antal[v.bana.niva] = (antal[v.bana.niva] || 0) + 1;
+      typer[v.bana.typ]++;
+      const vantadMallNiva = HP.banor.kravNiva(v.bana.niva, v.template.id);
+      if (v.niva !== vantadMallNiva) fel.push(`banans nivå ${v.bana.niva} gav mallnivå ${v.niva}, väntat ${vantadMallNiva}`);
+      if (!v.template.nivaer.includes(v.niva)) fel.push(`ogiltig nivå ${v.niva} för ${v.template.id}`);
+      const vantadTyp = { 3: 'nuvarande', 4: 'utmaning', 2: 'repetition' }[v.bana.niva];
+      if (v.bana.typ !== vantadTyp) fel.push(`nivå ${v.bana.niva} märktes ${v.bana.typ}`);
+      if (v.bana.typ === 'utmaning' && !/Utmaning/.test(v.skal.text)) fel.push('utmaningen syns inte i förklaringsraden');
+      if (v.bana.typ === 'repetition' && !/Repetition/.test(v.skal.text)) fel.push('repetitionen syns inte i förklaringsraden');
     }
-    if (!traffar || felaktiga) fel.push(`valj använder inte områdets höjda nivå (${traffar} rätt, ${felaktiga} fel)`);
+    const andel = (k) => (antal[k] || 0) / N;
+    if (N < 500) fel.push(`för få val i testområdet (${N})`);
+    if (Math.abs(andel(3) - VAR.pa) > 0.05) fel.push(`nuvarande nivå valdes ${(andel(3) * 100).toFixed(0)} % (ska vara ca 70 %)`);
+    if (Math.abs(andel(4) - VAR.over) > 0.05) fel.push(`nivån över valdes ${(andel(4) * 100).toFixed(0)} % (ska vara ca 20 %)`);
+    if (Math.abs(andel(2) - VAR.under) > 0.04) fel.push(`nivån under valdes ${(andel(2) * 100).toFixed(0)} % (ska vara ca 10 %)`);
+    // Mallnivåerna följer banan (nivå 4 = svår)
+    for (const [k, n] of Object.entries(MALL_NIVA)) if (HP.banor.kravNiva(Number(k), t.id) !== n) fel.push(`banans nivå ${k} ska ge mallnivå ${n}`);
+
+    // Ny elev: nivå 1, aldrig någon nivå 0; utmaning till nivå 2
+    const ny = {};
+    for (let i = 0; i < 3000; i++) {
+      const v = A.valj([], rng, { delprov: 'XYZ' }, { repetition: false });
+      ny[v.bana.niva] = (ny[v.bana.niva] || 0) + 1;
+      if (v.bana.niva < 1) fel.push('banans nivå under 1');
+    }
+    if (!(ny[2] > 0) || Object.keys(ny).some((k) => !['1', '2'].includes(k))) fel.push(`ny elev får nivåer ${JSON.stringify(ny)} (väntat 1 och ibland 2)`);
+    // Hela banan klar: aldrig nivå 6
+    const klar = [...g(1, 5), ...g(2, 5), ...g(2, 5), ...g(3, 5), ...g(3, 5)];
+    if (!HP.banor.status(klar, 'XYZ', t.omrade).klar) fel.push('testhistoriken klarar inte hela banan');
+    for (let i = 0; i < 2000; i++) {
+      const v = A.valj(klar, rng, filter, { repetition: false });
+      if (v.omrade.omrade === t.omrade && v.bana.niva > 5) fel.push('nivå över 5 valdes');
+    }
+    // Repetition med mellanrum tas på nuvarande nivå (ingen variation)
+    const Y = xyz.find((x) => x.omrade !== t.omrade);
+    const rep = A.valj([...pa3, { ...mk(t, false, 20000, 2), t: ++klocka }, ...Array.from({ length: 3 }, () => ({ ...mk(Y, true), t: ++klocka }))], rng, filter);
+    if (rep.skal.typ === 'repetition' && rep.template.id === t.id && (!rep.bana || rep.bana.typ !== 'nuvarande')) fel.push('repetition med mellanrum ska tas på nuvarande nivå i banan');
+    // Det gamla nivåsystemet finns inte kvar
+    if (A.niva || A.REGLER.hojEfterRatt || A.REGLER.sankEfterFel) fel.push('det gamla nivåsystemet (höj/sänk) finns kvar');
   }
 
   // C. Repetition med mellanrum
@@ -621,7 +649,6 @@ function testaAdaptiv() {
     const [b1, b2, b3] = [snabb, langsam, felx].map(A.beharskning);
     if (!(b1 > b2 && b2 > b3)) fel.push(`tid vägs inte in: snabbt rätt ${b1.toFixed(2)}, långsamt rätt ${b2.toFixed(2)}, fel ${b3.toFixed(2)}`);
     if (A.poang(langsam[0]) !== 0.5) fel.push('rätt men långsamt ska ge halv poäng');
-    if (A.niva(langsam, [1, 2, 3]).niva !== 1) fel.push('långsamma rätt svar ska inte höja nivån');
     if (A.beharskning(langsam) >= R.svagGrans) fel.push('ett område med bara långsamma rätt svar räknas inte som (delvis) svagt');
 
     // Tidsgränsen gäller per delprov (överenskomna budgetar, skrivna här och inte lästa från modulen)

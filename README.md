@@ -42,7 +42,9 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
   (ny variant) efter 3 andra uppgifter, och efter första rätt en gång till efter 10.
   Högst varannan uppgift är en repetition.
 - **Svaga områden oftare:** vikt = 0,2 + 2 · (1 − behärskning); nya områden får förtur.
-- **Nivå per område:** upp efter 3 snabba rätt i rad, ned efter 2 fel i rad.
+- **Nivå per område följer nivåbanan** (bara ett nivåsystem): ca 70 % av uppgifterna
+  på nuvarande nivå, 20 % från nivån över (utmaning, ▲) och 10 % från nivån under
+  (repetition, ↻). Förklaringsraden säger vilket det är.
 - **Tid:** rätt men långsammare än tidsbudgeten för delprovet räknas som ett halvt
   rätt (XYZ/KVA 60 s, NOG 100 s, DTK 115 s, ORD 18 s, MEK 48 s, LÄS/ELF 130 s).
 
