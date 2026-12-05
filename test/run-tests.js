@@ -711,6 +711,136 @@ if (!FILTER || 'adaptiv'.includes(FILTER)) {
   failed += fel.length;
 }
 
+// ---------- Smart träning: val innan start ----------
+function testaSmartVal() {
+  const fel = [];
+  const A = HP.adaptiv;
+  const NIVAER = 5; // banans nivåer, skrivet här
+  const mk = (t, ratt, niva = t.nivaer[0]) => ({ mall: t.id, delprov: t.delprov, omrade: t.omrade, niva, ratt, tidMs: 20000 });
+  const rng = HP.createRng(2024);
+  const nyckel = (t) => `${t.delprov}|${t.omrade}`;
+  const slumpHist = (n, del) => Array.from({ length: n }, () => {
+    const t = rng.pick(HP.templates.filter((x) => !del || HP.delFor(x.delprov) === del));
+    return mk(t, rng.chance(0.5), rng.pick(t.nivaer));
+  });
+
+  // A. Delprov och områden: bara valda uppgiftstyper – även repetitioner
+  {
+    const kva = HP.templates.filter((t) => t.delprov === 'KVA');
+    const omr = [...new Set(kva.map(nyckel))].slice(0, 2);
+    const filter = A.filterFranVal({ delprov: ['KVA'], omraden: omr }, 'kvant');
+    const utanfor = HP.templates.find((t) => t.delprov === 'XYZ');
+    for (let i = 0; i < 300; i++) {
+      // Felsvar utanför valen ska inte repeteras in i passet
+      const hist = [...slumpHist(rng.int(0, 30), 'kvant'), mk(utanfor, false), ...slumpHist(4, 'kvant')];
+      const v = A.valj(hist, rng, filter);
+      if (!omr.includes(nyckel(v.template))) { fel.push(`valt område ${nyckel(v.template)} utanför valen ${omr.join(', ')}`); break; }
+    }
+    const tva = A.filterFranVal({ delprov: ['XYZ', 'KVA'] }, 'kvant');
+    const sedda = new Set();
+    for (let i = 0; i < 400; i++) {
+      const v = A.valj(slumpHist(rng.int(0, 20), 'kvant'), rng, tva);
+      sedda.add(v.template.delprov);
+      if (!['XYZ', 'KVA'].includes(v.template.delprov)) { fel.push(`XYZ + KVA gav ${v.template.delprov}`); break; }
+    }
+    if (sedda.size !== 2) fel.push(`XYZ + KVA gav bara ${[...sedda].join(', ')}`);
+    // Repetition inom valen fungerar som vanligt
+    const X = kva.find((t) => nyckel(t) === omr[0]);
+    const Y = kva.find((t) => nyckel(t) === omr[1]) || X;
+    const v = A.valj([mk(Y, true), mk(X, false), mk(Y, true), mk(Y, true), mk(Y, true)], rng, filter);
+    if (v.skal.typ !== 'repetition' || v.template.id !== X.id) fel.push('repetition kommer inte inom valda områden');
+  }
+
+  // B. Fast nivå: alla uppgifter på vald nivå, även repetitioner
+  for (let k = 1; k <= NIVAER; k++) {
+    const filter = A.filterFranVal({ nivaLage: 'fast', niva: k }, 'kvant');
+    let reps = 0;
+    for (let i = 0; i < 300; i++) {
+      const hist = slumpHist(rng.int(0, 40), 'kvant');
+      const v = A.valj(hist, rng, filter);
+      if (v.skal.typ === 'repetition') reps++;
+      if (v.bana.niva !== k) { fel.push(`fast nivå ${k} gav banans nivå ${v.bana.niva}`); break; }
+      if (v.niva !== HP.banor.kravNiva(k, v.template.id)) { fel.push(`fast nivå ${k} gav mallnivå ${v.niva}`); break; }
+      if (v.skal.typ !== 'repetition' && !v.skal.text.includes(`Fast nivå ${k}`)) { fel.push('fast nivå syns inte i förklaringen'); break; }
+      HP.generateTask(v.template, { niva: v.niva, seed: i });
+    }
+    if (!reps) fel.push(`inga repetitioner med fast nivå ${k}`);
+  }
+
+  // C. Intervall: alltid inom intervallet; ny elev (nivå 1) med 2–4 får nivå 2
+  {
+    const filter = A.filterFranVal({ nivaLage: 'intervall', nivaMin: 2, nivaMax: 4 }, 'kvant');
+    const sett = new Set();
+    for (let i = 0; i < 600; i++) {
+      const v = A.valj(slumpHist(rng.int(0, 60), 'kvant'), rng, filter);
+      sett.add(v.bana.niva);
+      if (v.bana.niva < 2 || v.bana.niva > 4) { fel.push(`intervall 2–4 gav nivå ${v.bana.niva}`); break; }
+      if (v.niva !== HP.banor.kravNiva(v.bana.niva, v.template.id)) { fel.push('intervallets nivå ger fel mallnivå'); break; }
+    }
+    const ny = new Set();
+    for (let i = 0; i < 400; i++) ny.add(A.valj([], rng, filter, { repetition: false }).bana.niva);
+    // Banan säger nivå 1 (ibland utmaning 2) – hålls inom intervallet: alltid 2
+    if ([...ny].join() !== '2') fel.push(`ny elev med intervall 2–4 fick nivåer ${[...ny].join(', ')} (väntat bara 2)`);
+    // Intervall 1–5 = banan oförändrad (70/20/10 runt nivå 1: 1 och 2)
+    const hela = A.filterFranVal({ nivaLage: 'intervall', nivaMin: 1, nivaMax: 5 }, 'kvant');
+    let tvaa = 0;
+    for (let i = 0; i < 2000; i++) tvaa += A.valj([], rng, hela, { repetition: false }).bana.niva === 2;
+    if (Math.abs(tvaa / 2000 - 0.2) > 0.04) fel.push(`intervall 1–5 följer inte banan (${(tvaa / 20).toFixed(0)} % utmaning)`);
+  }
+
+  // D. Följ banan är standard och oförändrat
+  {
+    const std = A.standardVal();
+    if (std.nivaLage !== 'bana' || std.delprov.length || std.omraden.length || std.antal !== 0) fel.push('standardvalen ska vara alla delprov, alla områden, följ banan, obegränsat');
+    if (A.filterFranVal(std, 'kvant').nivaLage !== 'bana') fel.push('standardfiltret följer inte banan');
+  }
+
+  // E. Sparade val görs giltiga
+  {
+    const n = A.normaliseraVal({ delprov: ['KVA', 'ORD', 'XXX'], omraden: ['ORD|x', 'KVA|finnsinte'], nivaLage: 'konstig', niva: 9, nivaMin: 4, nivaMax: 2, antal: 7 }, 'kvant');
+    if (n.delprov.join() !== 'KVA') fel.push(`delprov från fel del/okända behålls: ${n.delprov}`);
+    if (n.omraden.length) fel.push('okända områden behålls');
+    if (n.nivaLage !== 'bana' || n.niva < 1 || n.niva > NIVAER) fel.push('ogiltig nivå behålls');
+    if (n.nivaMin > n.nivaMax) fel.push('intervallet vänds inte rätt');
+    if (n.antal !== 0) fel.push('ogiltigt antal behålls');
+    const kvaOmr = HP.templates.find((t) => t.delprov === 'KVA');
+    if (A.normaliseraVal({ delprov: ['XYZ'], omraden: [nyckel(kvaOmr)] }, 'kvant').omraden.length) fel.push('område utanför valda delprov behålls');
+    if (A.normaliseraVal(null, 'verbal').nivaLage !== 'bana' || A.normaliseraVal('skräp', 'verbal').delprov.length) fel.push('trasiga sparade val ger inte standard');
+    for (const a of [10, 20, 30, 0]) if (A.normaliseraVal({ antal: a }).antal !== a) fel.push(`antal ${a} accepteras inte`);
+  }
+
+  // F. Mina 3 svagaste: de tre testade områdena med lägst behärskning
+  {
+    const xyz = HP.templates.filter((t) => t.delprov === 'XYZ');
+    const omr = [...new Map(xyz.map((t) => [nyckel(t), t])).values()];
+    // Medvetet blandad ordning: svagast är område 3, sedan 4 och 1
+    const andel = [0.9, 0.3, 0.95, 0.1, 0.2];
+    const hist = [];
+    omr.slice(0, 5).forEach((t, i) => { for (let j = 0; j < 10; j++) hist.push(mk(t, j < andel[i] * 10)); });
+    const sv = A.svagaste(hist, { del: 'kvant' }, 3).map((o) => o.nyckel);
+    if (sv.join() !== [3, 4, 1].map((i) => nyckel(omr[i])).join()) fel.push(`svagaste gav ${sv.join(', ')}`);
+    if (A.svagaste([], { del: 'kvant' }).length) fel.push('svagaste utan historik ska vara tom');
+    if (A.svagaste(hist, { del: 'kvant', delprovLista: ['KVA'] }).length) fel.push('svagaste följer inte valda delprov');
+  }
+
+  // G. Kort beskrivning
+  {
+    const kva = HP.templates.find((t) => t.delprov === 'KVA');
+    const b = A.beskrivVal({ delprov: ['KVA'], omraden: [nyckel(kva)], nivaLage: 'fast', niva: 3 }, 'kvant');
+    if (b !== `KVA · ${HP.OMRADEN[kva.omrade]} · Nivå 3`) fel.push(`beskrivningen blev "${b}"`);
+    const b2 = A.beskrivVal({ delprov: ['XYZ', 'KVA'], nivaLage: 'intervall', nivaMin: 2, nivaMax: 4, antal: 20 }, 'kvant');
+    if (b2 !== 'XYZ + KVA · Nivå 2–4 · 20 uppgifter') fel.push(`beskrivningen blev "${b2}"`);
+    if (A.beskrivVal(A.standardVal(), 'verbal') !== 'Alla delprov · Följer banan') fel.push('standardbeskrivningen är fel');
+  }
+  return [...new Set(fel)];
+}
+
+if (!FILTER || 'smartval'.includes(FILTER)) {
+  const fel = testaSmartVal();
+  rows.push({ id: 'smart träning: val', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
 // ---------- Genomgångar ----------
 /**
  * För varje genomgång:

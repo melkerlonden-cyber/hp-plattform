@@ -59,12 +59,23 @@
     return sum / vikt;
   }
 
+  /**
+   * Matchar mallen filtret? Filtret kan ha:
+   *  del, delprov (ett), delprovLista (flera, tom = alla), omraden (nycklar "DELPROV|område", tom = alla).
+   */
+  function matchar(t, filter = {}) {
+    if (filter.delprov && t.delprov !== filter.delprov) return false;
+    if (filter.del && HP.delFor(t.delprov) !== filter.del) return false;
+    if (filter.delprovLista && filter.delprovLista.length && !filter.delprovLista.includes(t.delprov)) return false;
+    if (filter.omraden && filter.omraden.length && !filter.omraden.includes(omradeNyckel(t.delprov, t.omrade))) return false;
+    return true;
+  }
+
   /** Alla områden (med sina mallar) som matchar filtret. */
   function omraden(filter = {}) {
     const m = new Map();
     for (const t of HP.templates) {
-      if (filter.delprov && t.delprov !== filter.delprov) continue;
-      if (filter.del && HP.delFor(t.delprov) !== filter.del) continue;
+      if (!matchar(t, filter)) continue;
       const k = omradeNyckel(t.delprov, t.omrade);
       if (!m.has(k)) m.set(k, { nyckel: k, delprov: t.delprov, omrade: t.omrade, mallar: [] });
       m.get(k).mallar.push(t);
@@ -93,7 +104,27 @@
     return aktuell > 1 ? { niva: aktuell - 1, typ: 'repetition', aktuell } : { niva: aktuell, typ: 'nuvarande', aktuell };
   }
 
+  /**
+   * Nivån enligt valt nivåläge (filter.nivaLage):
+   *  'bana' (standard) – banans nivå med variation 70/20/10,
+   *  'fast' – alltid filter.niva,
+   *  'intervall' – banans nivå med variation, men hållen inom filter.nivaMin–nivaMax.
+   */
+  function nivaEnligtLage(forsok, delprov, omrade, rng, filter = {}, variation = true) {
+    const lage = filter.nivaLage || 'bana';
+    if (lage === 'fast') {
+      const aktuell = Math.min(HP.banor.status(forsok, delprov, omrade).niva, HP.banor.REGLER.nivaer);
+      return { niva: filter.niva, typ: 'fast', aktuell };
+    }
+    const b = banaNiva(forsok, delprov, omrade, rng, variation);
+    if (lage !== 'intervall') return b;
+    const niva = Math.max(filter.nivaMin, Math.min(filter.nivaMax, b.niva));
+    return niva === b.niva ? b : { niva, typ: 'intervall', aktuell: b.aktuell, min: filter.nivaMin, max: filter.nivaMax };
+  }
+
   const BANA_TEXT = {
+    fast: (b) => ` Fast nivå ${b.niva} (du är på nivå ${b.aktuell} i banan).`,
+    intervall: (b) => ` Nivå ${b.niva} – inom ditt intervall ${b.min}–${b.max} (du är på nivå ${b.aktuell} i banan).`,
     nuvarande: (b) => ` Nivå ${b.niva} i din bana.`,
     utmaning: (b) => ` Utmaning: nivå ${b.niva} i banan (du är på nivå ${b.aktuell}).`,
     repetition: (b) => ` Repetition: nivå ${b.niva} i banan (du är på nivå ${b.aktuell}).`,
@@ -163,7 +194,7 @@
     // 1. Repetition med mellanrum
     const due = repetitioner(forsok).filter((r) => {
       const t = HP.getTemplate(r.mall);
-      return r.due <= n && t && (!filter.delprov || t.delprov === filter.delprov) && (!filter.del || HP.delFor(t.delprov) === filter.del);
+      return r.due <= n && t && matchar(t, filter);
     });
     // Högst varannan uppgift är en repetition, så att nytt material hinner komma in.
     let repIRad = 0;
@@ -172,7 +203,7 @@
       const r = due[0];
       const t = HP.getTemplate(r.mall);
       const o = vikter.find((x) => x.nyckel === omradeNyckel(t.delprov, t.omrade));
-      const b = banaNiva(forsok, t.delprov, t.omrade, rng, false);
+      const b = nivaEnligtLage(forsok, t.delprov, t.omrade, rng, filter, false);
       const L = HP.banor.kravNiva(b.niva, t.id);
       const text =
         r.steg === 1
@@ -182,8 +213,9 @@
     }
 
     // 2. Område efter svaghet
+    if (!vikter.length) throw new Error('Smart träning: inga uppgiftstyper matchar valen');
     const o = viktatVal(rng, vikter);
-    const b = banaNiva(forsok, o.delprov, o.omrade, rng);
+    const b = nivaEnligtLage(forsok, o.delprov, o.omrade, rng, filter);
 
     // 3. Mall i området, helst inte samma som nyss; mallens nivå enligt banans krav
     let kandidater = o.mallar;
@@ -200,5 +232,56 @@
     return { template: t, niva: HP.banor.kravNiva(b.niva, t.id), skal: { typ: o.kategori, text, bana: b.typ }, omrade: o, bana: b };
   }
 
-  HP.adaptiv = { REGLER, REF_TID, poang, beharskning, banaNiva, repetitioner, varRepetition, omradesVikter, valj, omradeNyckel };
+  // ---------- Val inför smart träning ----------
+  const ANTAL_VAL = [10, 20, 30, 0]; // 0 = obegränsat
+  const NIVA_LAGEN = ['bana', 'fast', 'intervall'];
+  const standardVal = () => ({ delprov: [], omraden: [], nivaLage: 'bana', niva: 2, nivaMin: 2, nivaMax: 4, antal: 0 });
+
+  /** De n svagaste testade områdena (lägst behärskning först) inom filtret. */
+  function svagaste(forsok, filter = {}, n = 3) {
+    return omradesVikter(forsok, filter)
+      .filter((o) => o.kategori !== 'nytt')
+      .sort((a, b) => a.beharskning - b.beharskning)
+      .slice(0, n);
+  }
+
+  /** Gör sparade val giltiga för delen: okända delprov/områden tas bort, nivåer hålls inom 1–5. */
+  function normaliseraVal(val, del) {
+    const v = { ...standardVal(), ...(val && typeof val === 'object' ? val : {}) };
+    const finnsDelprov = (d) => HP.templates.some((t) => t.delprov === d && (!del || HP.delFor(d) === del));
+    v.delprov = Array.isArray(v.delprov) ? [...new Set(v.delprov.filter(finnsDelprov))] : [];
+    const finnsOmrade = (k) => HP.templates.some((t) => omradeNyckel(t.delprov, t.omrade) === k && (!del || HP.delFor(t.delprov) === del) && (!v.delprov.length || v.delprov.includes(t.delprov)));
+    v.omraden = Array.isArray(v.omraden) ? [...new Set(v.omraden.filter(finnsOmrade))] : [];
+    if (!NIVA_LAGEN.includes(v.nivaLage)) v.nivaLage = 'bana';
+    const max = HP.banor.REGLER.nivaer;
+    const heltal = (x, def) => (Number.isInteger(x) && x >= 1 && x <= max ? x : def);
+    v.niva = heltal(v.niva, 2);
+    v.nivaMin = heltal(v.nivaMin, 1);
+    v.nivaMax = heltal(v.nivaMax, max);
+    if (v.nivaMin > v.nivaMax) [v.nivaMin, v.nivaMax] = [v.nivaMax, v.nivaMin];
+    if (!ANTAL_VAL.includes(v.antal)) v.antal = 0;
+    return v;
+  }
+
+  /** Valen som filter till valj(). */
+  function filterFranVal(val, del) {
+    const v = normaliseraVal(val, del);
+    return { del, delprovLista: v.delprov, omraden: v.omraden, nivaLage: v.nivaLage, niva: v.niva, nivaMin: v.nivaMin, nivaMax: v.nivaMax };
+  }
+
+  /** Kort beskrivning av valen, t.ex. "KVA · Olikheter · Nivå 3 · 20 uppgifter". */
+  function beskrivVal(val, del) {
+    const v = normaliseraVal(val, del);
+    const delar = [v.delprov.length ? v.delprov.join(' + ') : 'Alla delprov'];
+    if (v.omraden.length === 1 || v.omraden.length === 2) delar.push(v.omraden.map((k) => HP.OMRADEN[k.split('|')[1]]).join(', '));
+    else if (v.omraden.length > 2) delar.push(`${v.omraden.length} områden`);
+    delar.push(v.nivaLage === 'fast' ? `Nivå ${v.niva}` : v.nivaLage === 'intervall' ? (v.nivaMin === v.nivaMax ? `Nivå ${v.nivaMin}` : `Nivå ${v.nivaMin}–${v.nivaMax}`) : 'Följer banan');
+    if (v.antal) delar.push(`${v.antal} uppgifter`);
+    return delar.join(' · ');
+  }
+
+  HP.adaptiv = {
+    REGLER, REF_TID, ANTAL_VAL, poang, beharskning, banaNiva, nivaEnligtLage, repetitioner, varRepetition, omradesVikter, valj, omradeNyckel,
+    matchar, svagaste, standardVal, normaliseraVal, filterFranVal, beskrivVal,
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -2240,3 +2240,68 @@ body[data-vy='las'] .del-rad {
 /* Paus mellan provpassen i helt prov */
 .card.paus h2 { margin-top: 0; }
 .paus-klocka { font-size: 1.4rem; font-variant-numeric: tabular-nums; margin: 1rem 0; }
+
+/* ---------- Smart träning: val innan start ---------- */
+.smart-val-text {
+  margin: 0.5rem 0 0.2rem;
+  font-weight: 600;
+}
+
+.sv-kort h2 {
+  margin-bottom: 0.4rem;
+}
+
+.sv-etikett,
+.sv-grupp-namn {
+  margin: 0.8rem 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sv-kort .hint {
+  margin-top: 0.6rem;
+}
+
+.sv-start {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -0.2rem;
+  padding: 0.7rem 0.2rem calc(0.7rem + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+.sv-sammanfattning {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.smart-rad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.7rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pass-klart {
+  text-align: center;
+}
+
+.pass-klart-tal {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 0.4rem 0;
+}
+
+.pass-klart .knapprad {
+  justify-content: center;
+  margin-top: 1rem;
+}

@@ -8,6 +8,7 @@
   const BOKSTAV = ['A', 'B', 'C', 'D', 'E'];
   const NIVA_NAMN = { 1: 'Lätt', 2: 'Medel', 3: 'Svår' };
   const SETTINGS_KEY = 'hp-plattform:installningar';
+  const SMART_KEY = 'hp-plattform:smart-val'; // valen inför smart träning, per del
   const DEL_KEY = 'hp-plattform:del'; // vald del: 'kvant' (Matte) eller 'verbal' (Svenska)
   const pct = (x) => `${Math.round(x * 100)} %`;
 
@@ -19,14 +20,15 @@
     start: 0,
     session: { antal: 0, ratt: 0 },
     senasteMall: null,
-    smart: null, // { delprov } när smart träning är igång
+    smart: null, // { filter, antal } när smart träning är igång
     skal: null, // varför uppgiften valdes (smart träning)
-    smartDelprov: '',
+    smartVal: null, // valen inför smart träning (sparas per del)
     del: 'kvant',
     kontroller: [], // uppgiftstyper som ska tillbaka som kontroll (HP.omtag)
     sett: new Set(), // verbala ord/frågor som visats i omgången
   };
   state.del = laddaDel();
+  state.smartVal = laddaSmartVal(state.del);
 
   function laddaDel() {
     try {
@@ -49,8 +51,28 @@
       /* ignoreras */
     }
     if (HP.delFor(state.filter.delprov) !== del) state.filter = { delprov: '', omrade: '', niva: 0 };
-    if (state.smartDelprov && HP.delFor(state.smartDelprov) !== del) state.smartDelprov = '';
+    state.smartVal = laddaSmartVal(del);
     if (vy !== false) show(vy || (['start', 'prov-start', 'genomgangar', 'statistik'].includes(state.view) ? state.view : 'start'));
+  }
+
+  // ---------- Val inför smart träning (sparas per del) ----------
+  function allaSmartVal() {
+    try {
+      const v = JSON.parse(localStorage.getItem(SMART_KEY) || '{}');
+      return v && typeof v === 'object' ? v : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function laddaSmartVal(del) {
+    return HP.adaptiv.normaliseraVal(allaSmartVal()[del], del);
+  }
+  function sparaSmartVal() {
+    try {
+      localStorage.setItem(SMART_KEY, JSON.stringify({ ...allaSmartVal(), [state.del]: state.smartVal }));
+    } catch (e) {
+      /* ignoreras */
+    }
   }
 
   // ---------- Inställningar ----------
@@ -91,7 +113,7 @@
     for (const b of document.querySelectorAll('.nav-btn')) {
       const aktiv =
         b.dataset.goto === view ||
-        (['traning', 'ordkort', 'las', 'las-lista'].includes(view) && b.dataset.goto === 'start') ||
+        (['traning', 'ordkort', 'las', 'las-lista', 'smart-val'].includes(view) && b.dataset.goto === 'start') ||
         (view.startsWith('prov') && b.dataset.goto === 'prov-start') ||
         (view === 'genomgang' && b.dataset.goto === 'genomgangar');
       if (aktiv) b.setAttribute('aria-current', 'page');
@@ -175,17 +197,9 @@
       ? `Idag i ${HP.DELAR[state.del].namn}: ${s.idag.antal} uppgifter, ${pct(s.idag.andel)} rätt.`
       : '';
 
-    // Smart träning: valfritt delprov
-    chipGroup(
-      $('#smart-delprov'),
-      [{ value: '', label: 'Alla' }, ...delprov.map((d) => ({ value: d, label: d }))],
-      state.smartDelprov,
-      (v) => {
-        state.smartDelprov = v;
-        renderSetup();
-      }
-    );
-    const vikter = HP.adaptiv.omradesVikter(HP.progress.all(), { delprov: state.smartDelprov || undefined, del: state.del });
+    // Smart träning: senaste valen och fokus
+    $('#smart-val-text').textContent = `Dina val: ${HP.adaptiv.beskrivVal(state.smartVal, state.del)}`;
+    const vikter = HP.adaptiv.omradesVikter(HP.progress.all(), HP.adaptiv.filterFranVal(state.smartVal, state.del));
     const svaga = vikter.filter((o) => o.kategori === 'svagt').sort((a, b) => a.beharskning - b.beharskning);
     $('#smart-info').textContent = svaga.length
       ? `Fokus just nu: ${svaga.slice(0, 3).map((o) => HP.OMRADEN[o.omrade] + ' (' + o.delprov + ')').join(', ')}.`
@@ -225,8 +239,108 @@
     nextTask();
   }
 
+  /** Inställningsrutan innan smart träning: delprov, områden, nivå och antal. */
+  function renderSmartVal() {
+    const v = (state.smartVal = HP.adaptiv.normaliseraVal(state.smartVal, state.del));
+    const uppdatera = (andring) => {
+      Object.assign(v, andring);
+      state.smartVal = HP.adaptiv.normaliseraVal(v, state.del);
+      renderSmartVal();
+    };
+    const toggla = (lista, x) => (lista.includes(x) ? lista.filter((y) => y !== x) : [...lista, x]);
+    const delprov = HP.DELAR[state.del].delprov.filter((d) => HP.templates.some((t) => t.delprov === d));
+    $('#sv-rubrik').textContent = `Smart träning – ${HP.DELAR[state.del].namn}`;
+
+    // 1. Delprov (flerval, tomt = alla)
+    $('#sv-delprov').innerHTML = '';
+    const chip = (label, pressed, onClick, extra = {}) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label;
+      b.disabled = !!extra.disabled;
+      if (extra.data) b.dataset.val = extra.data;
+      b.setAttribute('aria-pressed', String(pressed));
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    $('#sv-delprov').append(
+      chip('Alla', !v.delprov.length, () => uppdatera({ delprov: [] }), { data: '' }),
+      ...delprov.map((d) => chip(d, v.delprov.includes(d), () => {
+        const ny = toggla(v.delprov, d);
+        uppdatera({ delprov: ny.length === delprov.length ? [] : ny });
+      }, { data: d }))
+    );
+
+    // Områden: "Alla", "Mina 3 svagaste" och ett chip per område, grupperat per delprov
+    const filter = { del: state.del, delprovLista: v.delprov };
+    const svaga = HP.adaptiv.svagaste(HP.progress.all(), filter, 3).map((o) => o.nyckel);
+    const arSvaga = svaga.length > 0 && v.omraden.length === svaga.length && svaga.every((k) => v.omraden.includes(k));
+    $('#sv-snabbval').innerHTML = '';
+    $('#sv-snabbval').append(
+      chip('Alla områden', !v.omraden.length, () => uppdatera({ omraden: [] })),
+      chip(svaga.length === 3 || !svaga.length ? 'Mina 3 svagaste' : `Mina ${svaga.length} svagaste`, arSvaga, () => uppdatera({ omraden: svaga }), { disabled: !svaga.length })
+    );
+    const omr = HP.adaptiv.omradesVikter([], filter);
+    const grupper = [...new Set(omr.map((o) => o.delprov))];
+    $('#sv-omraden').innerHTML = '';
+    for (const d of grupper) {
+      const grupp = document.createElement('div');
+      grupp.className = 'sv-grupp';
+      if (grupper.length > 1) {
+        const h = document.createElement('p');
+        h.className = 'sv-grupp-namn';
+        h.textContent = d;
+        grupp.append(h);
+      }
+      const rad = document.createElement('div');
+      rad.className = 'chips';
+      for (const o of omr.filter((x) => x.delprov === d)) {
+        rad.append(chip(HP.OMRADEN[o.omrade], v.omraden.includes(o.nyckel), () => {
+          const ny = toggla(v.omraden, o.nyckel);
+          uppdatera({ omraden: ny.length === omr.length ? [] : ny });
+        }, { data: o.nyckel }));
+      }
+      grupp.append(rad);
+      $('#sv-omraden').append(grupp);
+    }
+    $('#sv-omraden-info').textContent = svaga.length
+      ? `Dina svagaste just nu: ${svaga.map((k) => HP.OMRADEN[k.split('|')[1]]).join(', ')}.`
+      : 'Gör några uppgifter först, så kan du välja dina svagaste områden.';
+
+    // 2. Nivå
+    $('#sv-nivalage').innerHTML = '';
+    $('#sv-nivalage').append(
+      ...[['bana', 'Följ banan'], ['fast', 'Fast nivå'], ['intervall', 'Intervall']].map(([l, namn]) => chip(namn, v.nivaLage === l, () => uppdatera({ nivaLage: l }), { data: l }))
+    );
+    const nivaChips = (el, vald, onPick) => {
+      el.innerHTML = '';
+      for (let k = 1; k <= HP.banor.REGLER.nivaer; k++) el.append(chip(String(k), k === vald, () => onPick(k), { data: String(k) }));
+    };
+    $('#sv-fast').hidden = v.nivaLage !== 'fast';
+    $('#sv-intervall').hidden = v.nivaLage !== 'intervall';
+    nivaChips($('#sv-niva'), v.niva, (k) => uppdatera({ niva: k }));
+    nivaChips($('#sv-min'), v.nivaMin, (k) => uppdatera({ nivaMin: k, nivaMax: Math.max(k, v.nivaMax) }));
+    nivaChips($('#sv-max'), v.nivaMax, (k) => uppdatera({ nivaMax: k, nivaMin: Math.min(k, v.nivaMin) }));
+    $('#sv-niva-info').textContent = {
+      bana: 'Som vanligt: oftast din nivå i varje område, ibland en nivå över (20 %) eller under (10 %).',
+      fast: `Alla uppgifter på nivå ${v.niva} (${HP.banor.NAMN[v.niva].toLowerCase()}), oavsett var du är i banan.`,
+      intervall: `Följer din bana men håller sig inom nivå ${v.nivaMin}–${v.nivaMax}.`,
+    }[v.nivaLage];
+
+    // 3. Antal
+    $('#sv-antal').innerHTML = '';
+    $('#sv-antal').append(...HP.adaptiv.ANTAL_VAL.map((n) => chip(n ? String(n) : 'Obegränsat', v.antal === n, () => uppdatera({ antal: n }), { data: String(n) })));
+
+    const antalMallar = HP.templates.filter((t) => HP.adaptiv.matchar(t, HP.adaptiv.filterFranVal(v, state.del))).length;
+    $('#sv-sammanfattning').textContent = HP.adaptiv.beskrivVal(v, state.del);
+    $('#sv-starta').disabled = antalMallar === 0;
+  }
+
   function startaSmart() {
-    state.smart = { delprov: state.smartDelprov || undefined, del: state.del };
+    state.smartVal = HP.adaptiv.normaliseraVal(state.smartVal, state.del);
+    sparaSmartVal();
+    state.smart = { ...HP.adaptiv.filterFranVal(state.smartVal, state.del), antal: state.smartVal.antal, text: HP.adaptiv.beskrivVal(state.smartVal, state.del) };
     state.session = { antal: 0, ratt: 0 };
     state.kontroller = [];
     state.senasteMall = null;
@@ -334,7 +448,29 @@
     renderTask();
   }
 
+  /** Smart träning med valt antal: passet är klart. */
+  function passKlart() {
+    const s = state.session;
+    $('#uppgift').hidden = true;
+    $('#traning-knappar').hidden = true;
+    const el = $('#pass-klart');
+    el.hidden = false;
+    el.innerHTML = `<h2>Passet är klart!</h2>
+      <p class="pass-klart-tal">${s.ratt} av ${s.antal} rätt <span class="hint">(${pct(s.antal ? s.ratt / s.antal : 0)})</span></p>
+      <p class="hint">${state.smart.text}</p>
+      <div class="knapprad">
+        <button type="button" class="btn btn-primary" id="pass-igen">Ett pass till</button>
+        <button type="button" class="btn" data-goto="smart-val">Ändra val</button>
+        <button type="button" class="btn btn-ghost" data-goto="start">Till start</button>
+      </div>`;
+    $('#pass-igen').addEventListener('click', startaSmart);
+    window.scrollTo(0, 0);
+  }
+
+  const passetSlut = () => state.smart && state.smart.antal && state.session.antal >= state.smart.antal;
+
   function nextTask() {
+    if (passetSlut()) return passKlart();
     if (kontrollPaTur()) return;
     if (state.smart) return nextSmart();
     state.skal = null;
@@ -362,6 +498,7 @@
   function nextSmart() {
     const val = HP.adaptiv.valj(HP.progress.all(), HP.createRng(), state.smart);
     state.task = HP.generateTask(val.template, { niva: val.niva });
+    state.task.banaNiva = val.bana && val.bana.niva; // nivån i banan (1–5), som valen i smart träning
     state.skal = val.skal;
     state.senasteMall = val.template.id;
     state.svarat = false;
@@ -371,13 +508,19 @@
 
   function renderTask() {
     const t = state.task;
+    $('#uppgift').hidden = false;
+    $('#traning-knappar').hidden = false;
+    $('#pass-klart').hidden = true;
+    $('#nasta').textContent = 'Nästa uppgift';
+    $('#smart-rad').hidden = !state.smart;
+    if (state.smart) $('#smart-rad-text').textContent = state.smart.text;
     const skal = $('#uppgift-skal');
     skal.hidden = !state.skal;
     if (state.skal) skal.innerHTML = `<span class="skal-ikon" aria-hidden="true">${state.skal.bana === 'utmaning' ? '▲' : state.skal.typ === 'repetition' || state.skal.bana === 'repetition' ? '↻' : '◎'}</span> ${state.skal.text}`;
     const OMTAG_ETIKETT = { liknande: 'Liknande uppgift', lattare: 'Lättare variant', kontroll: 'Kontroll' };
     $('#uppgift-meta').innerHTML =
       (t.omtagTyp ? `<span class="tag tag-omtag">${OMTAG_ETIKETT[t.omtagTyp]}</span>` : '') +
-      [t.delprov, HP.OMRADEN[t.omrade], `Nivå ${t.niva} · ${NIVA_NAMN[t.niva]}`].map((s) => `<span class="tag">${s}</span>`).join('');
+      [t.delprov, HP.OMRADEN[t.omrade], t.banaNiva ? `Nivå ${t.banaNiva} · ${HP.banor.NAMN[t.banaNiva]}` : `Nivå ${t.niva} · ${NIVA_NAMN[t.niva]}`].map((s) => `<span class="tag">${s}</span>`).join('');
     if (t.params && t.params.id && HP.getTemplate(t.mall).verbal) state.sett.add(t.params.id);
 
     $('#uppgift-text').innerHTML = uppgiftHtml(t);
@@ -397,7 +540,9 @@
 
   function renderSession() {
     const s = state.session;
-    $('#session').textContent = s.antal ? `${s.ratt} av ${s.antal} rätt` : 'Ny omgång';
+    const max = state.smart && state.smart.antal;
+    if (max) $('#session').textContent = `${Math.min(s.antal, max)} av ${max} klara · ${s.ratt} rätt`;
+    else $('#session').textContent = s.antal ? `${s.ratt} av ${s.antal} rätt` : 'Ny omgång';
   }
 
   /** Kort markering när en nivå i banan klaras – ingen animation, försvinner av sig själv. */
@@ -474,6 +619,7 @@
     for (const b of fb.querySelectorAll('[data-omtag]')) b.addEventListener('click', () => omtag(b.dataset.omtag));
     if (t.lasText && HP.lasUI) HP.lasUI.kopplaBelagg($('#uppgift'));
     const nasta = $('#nasta');
+    if (passetSlut()) nasta.textContent = 'Visa resultat';
     nasta.hidden = false;
     nasta.focus({ preventScroll: true });
   }
@@ -601,7 +747,14 @@
   });
 
   $('#starta').addEventListener('click', startaTraning);
-  $('#starta-smart').addEventListener('click', startaSmart);
+  $('#starta-smart').addEventListener('click', () => show('smart-val'));
+  $('#sv-starta').addEventListener('click', startaSmart);
+  $('#sv-aterstall').addEventListener('click', () => {
+    state.smartVal = HP.adaptiv.standardVal();
+    sparaSmartVal();
+    renderSmartVal();
+  });
+  vyer['smart-val'] = renderSmartVal;
   $('#nasta').addEventListener('click', nextTask);
 
   document.addEventListener('keydown', (e) => {

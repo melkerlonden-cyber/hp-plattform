@@ -36,9 +36,9 @@
       <div class="card smart-kort">
         <h2>Smart träning</h2>
         <p class="hint">Väljer uppgifter utifrån din statistik: oftare svaga områden, nivån anpassas efter hur det går och uppgiftstyper du svarat fel på kommer tillbaka efter en stund.</p>
-        <div class="chips" id="smart-delprov"></div>
+        <p class="smart-val-text" id="smart-val-text"></p>
         <p class="hint" id="smart-info"></p>
-        <button type="button" class="btn btn-primary btn-block" id="starta-smart">Starta smart träning</button>
+        <button type="button" class="btn btn-primary btn-block" id="starta-smart">Välj och starta</button>
       </div>
 
       <div class="card ordkort-start" id="ordkort-start">
@@ -76,11 +76,63 @@
     </section>
 
     <!-- ============ Uppgift ============ -->
+    <!-- ============ Smart träning: val innan start ============ -->
+    <section data-view="smart-val" hidden>
+      <div class="task-bar">
+        <button type="button" class="btn btn-ghost" data-goto="start">← Tillbaka</button>
+      </div>
+      <h1 id="sv-rubrik">Smart träning</h1>
+      <p class="lead">Välj vad du vill öva på. Dina val sparas och är förvalda nästa gång.</p>
+
+      <div class="card sv-kort">
+        <h2>1. Uppgiftstyper</h2>
+        <p class="sv-etikett">Delprov</p>
+        <div class="chips" id="sv-delprov"></div>
+        <p class="sv-etikett">Områden</p>
+        <div class="chips" id="sv-snabbval"></div>
+        <div id="sv-omraden"></div>
+        <p class="hint" id="sv-omraden-info"></p>
+      </div>
+
+      <div class="card sv-kort">
+        <h2>2. Nivå</h2>
+        <div class="chips" id="sv-nivalage"></div>
+        <div id="sv-fast" hidden>
+          <p class="sv-etikett">Nivå</p>
+          <div class="chips" id="sv-niva"></div>
+        </div>
+        <div id="sv-intervall" hidden>
+          <p class="sv-etikett">Från nivå</p>
+          <div class="chips" id="sv-min"></div>
+          <p class="sv-etikett">Till nivå</p>
+          <div class="chips" id="sv-max"></div>
+        </div>
+        <p class="hint" id="sv-niva-info"></p>
+      </div>
+
+      <div class="card sv-kort">
+        <h2>3. Antal uppgifter</h2>
+        <div class="chips" id="sv-antal"></div>
+      </div>
+
+      <p class="center"><button type="button" class="btn btn-small btn-ghost" id="sv-aterstall">Återställ till standard</button></p>
+
+      <div class="sv-start">
+        <p class="sv-sammanfattning" id="sv-sammanfattning"></p>
+        <button type="button" class="btn btn-primary btn-block" id="sv-starta">Starta smart träning</button>
+      </div>
+    </section>
+
     <section data-view="traning" hidden>
       <div class="task-bar">
         <button type="button" class="btn btn-ghost" data-goto="start">← Avsluta</button>
         <span class="session" id="session"></span>
       </div>
+      <div class="smart-rad" id="smart-rad" hidden>
+        <span id="smart-rad-text"></span>
+        <button type="button" class="btn btn-small btn-ghost" data-goto="smart-val">Ändra</button>
+      </div>
+      <div class="card pass-klart" id="pass-klart" hidden></div>
 
       <article class="card task" id="uppgift" aria-live="polite">
         <p class="skal" id="uppgift-skal" hidden></p>
@@ -90,7 +142,7 @@
         <div class="feedback" id="uppgift-feedback" hidden></div>
       </article>
 
-      <div class="task-actions">
+      <div class="task-actions" id="traning-knappar">
         <button type="button" class="btn btn-primary btn-block" id="nasta" hidden>Nästa uppgift</button>
         <p class="hint center kbd-hint">Tangentbord: <kbd>1</kbd>–<kbd>4</kbd> eller <kbd>A</kbd>–<kbd>D</kbd> (NOG och ORD: till <kbd>5</kbd>/<kbd>E</kbd>) för att svara, <kbd>Enter</kbd> för nästa, <kbd>L</kbd> för en liknande efter fel.</p>
       </div>

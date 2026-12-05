@@ -51,6 +51,19 @@ i uppgiftstexten (figuren får inte avslöja svaret) och varje mått i texten
 Testet (`node test/run-tests.js adaptiv`) kontrollerar reglerna med egna
 värden och att urvalet statistiskt gynnar svaga områden.
 
+**Val innan start** ("Välj och starta"): delprov (ett eller flera), områden
+(eller "Mina 3 svagaste"), nivå och antal uppgifter (10, 20, 30 eller obegränsat).
+
+- **Följ banan** (standard): som ovan, 70/20/10 runt nivån per område.
+- **Fast nivå 1–5:** alla uppgifter på den nivån i banan, även repetitioner.
+- **Intervall, t.ex. 2–4:** banans nivå med variation, men hållen inom intervallet.
+
+Valen sparas per del (Matte/Svenska) och är förvalda nästa gång.
+"Återställ till standard" ger alla delprov, följ banan och obegränsat antal.
+Under passet visas valen kort överst, med en knapp för att ändra dem.
+Repetitioner, "Prova en liknande" och uppdateringar av banan fungerar som vanligt
+i alla lägen, men håller sig inom valen. Testet: `node test/run-tests.js smartval`.
+
 ## Genomgångar
 
 En genomgång per område (`js/genomgangar/`) plus strategi för KVA och NOG.
