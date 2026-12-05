@@ -124,6 +124,26 @@ function main() {
       rader.push('');
     });
     fs.writeFileSync(fil, rader.join('\n'));
+    // --isolerad (med --utan-text): dela upp i filer med högst en fråga per text,
+    // så att testaren inte kan sluta sig till svaret från andra frågor till samma text.
+    if (utan && flaggor.includes('--isolerad')) {
+      const plats = {};
+      const filer = [];
+      att.forEach((e, i) => {
+        const k = (plats[e.textId] = (plats[e.textId] ?? -1) + 1);
+        (filer[k] = filer[k] || []).push(i);
+      });
+      filer.forEach((idx, k) => {
+        const r = [];
+        for (const i of idx) {
+          r.push(`${i + 1}. ${att[i].fraga}`);
+          ordning(att[i]).forEach((a, j) => r.push(`   ${BOKSTAVER[j]}) ${a}`));
+          r.push('');
+        }
+        fs.writeFileSync(fil.replace(/(\.txt)?$/, `-${k + 1}.txt`), r.join('\n'));
+      });
+      console.log(`isolerat: ${filer.length} filer med högst en fråga per text`);
+    }
     // Nyckeln (nummer → id) innehåller inget facit.
     fs.writeFileSync(fil + '.nr.json', JSON.stringify(nyckel));
     console.log(`${att.length} uppgifter skrivna till ${fil}`);

@@ -54,12 +54,18 @@ function checkVerbalTask(HP, t, task) {
 }
 
 /** Datanivå: textbanken för LÄS. */
-const MIN_TEXTER = 15;
+const MIN_TEXTER = 30;
+// Mål: 80 frågor och 15 per typ (huvudbudskap, slutsats). 11 frågor som gick att lösa
+// utan texten togs bort; gränserna står på nuvarande nivå tills banken fylls på.
+const MIN_FRAGOR = 73;
+const MIN_PER_TYP = { huvudbudskap: 12, slutsats: 8 };
 const AMNEN = ['samhälle', 'historia', 'naturvetenskap', 'ekonomi', 'psykologi', 'kultur'];
 function testaLasbank(HP) {
   const fel = [];
   const L = HP.lasbank;
   if (L.texter.length < MIN_TEXTER) fel.push(`textbanken har ${L.texter.length} texter (minst ${MIN_TEXTER})`);
+  if (L.fragor.length < MIN_FRAGOR) fel.push(`textbanken har ${L.fragor.length} frågor (minst ${MIN_FRAGOR})`);
+  for (const [typ, min] of Object.entries(MIN_PER_TYP)) { const n = L.fragor.filter((q) => q.typ === typ).length; if (n < min) fel.push(`${n} frågor av typen ${typ} (minst ${min})`); }
   for (const a of AMNEN) if (!L.texter.some((t) => t.amne === a)) fel.push(`inga texter om ${a}`);
   for (const typ of Object.keys(L.TYPER)) if (!L.fragor.some((q) => q.typ === typ)) fel.push(`inga frågor av typen ${typ}`);
   for (const n of [1, 2, 3]) if (!L.texter.some((t) => t.svarighet === n)) fel.push(`inga texter på nivå ${n}`);

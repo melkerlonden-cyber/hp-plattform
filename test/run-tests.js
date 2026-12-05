@@ -388,7 +388,7 @@ function testaProv() {
     { id: 'mycket-ord', delar: { ORD: 40 }, minuter: 30 },
     { id: 'blandat', delar: { KVA: 3, ORD: 5 }, minuter: 8 },
     { id: 'las', delar: { 'LÄS': 10 }, minuter: 14 },
-    { id: 'las-max', delar: { 'LÄS': 30 }, minuter: 45 },
+    { id: 'las-max', delar: { 'LÄS': 40 }, minuter: 60 },
     { id: 'las-lite', delar: { 'LÄS': 3 }, minuter: 5 },
     { id: 'verbalt-utan-mek-elf', delar: { ORD: 10, 'LÄS': 10 }, minuter: 30 },
   ];

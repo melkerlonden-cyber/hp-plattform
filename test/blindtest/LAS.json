@@ -1,4 +1,34 @@
 {
+ "allemansratten-1": {
+  "hash": "6kzcps",
+  "svar": "Att rätten bör förvaltas med kunskap snarare än fler förbud",
+  "saker": true,
+  "utanText": {
+   "hash": "6kzcps",
+   "svar": "Att rätten bör förvaltas med kunskap snarare än fler förbud",
+   "saker": false
+  }
+ },
+ "allemansratten-2": {
+  "hash": "15oosmi",
+  "svar": "Att inte elda på berghällar och inte tälta på åkermark",
+  "saker": true,
+  "utanText": {
+   "hash": "15oosmi",
+   "svar": "Att inte elda på berghällar och inte tälta på åkermark",
+   "saker": false
+  }
+ },
+ "allemansratten-3": {
+  "hash": "1f6gk6d",
+  "svar": "Markägare",
+  "saker": true,
+  "utanText": {
+   "hash": "1f6gk6d",
+   "svar": "Markägare",
+   "saker": false
+  }
+ },
  "biblioteket-1": {
   "hash": "1dttp8w",
   "svar": "Att posten flyttat in i mataffären och banken finns i telefonen",
@@ -49,6 +79,36 @@
    "saker": false
   }
  },
+ "brevet-4": {
+  "hash": "psxan3",
+  "svar": "Att framtidens historiker får färre källor om hur vi tänkte",
+  "saker": true,
+  "utanText": {
+   "hash": "psxan3",
+   "svar": "Att framtidens historiker får färre källor om hur vi tänkte",
+   "saker": false
+  }
+ },
+ "cykelstaden-1": {
+  "hash": "1fr7buv",
+  "svar": "Att bygga cykelbanor i bitar",
+  "saker": true,
+  "utanText": {
+   "hash": "1fr7buv",
+   "svar": "Att bygga cykelbanor i bitar",
+   "saker": false
+  }
+ },
+ "cykelstaden-2": {
+  "hash": "fetdb",
+  "svar": "Att lånecyklar kan locka nya cyklister",
+  "saker": true,
+  "utanText": {
+   "hash": "fetdb",
+   "svar": "Att lånecyklar kan locka nya cyklister",
+   "saker": false
+  }
+ },
  "dialekter-1": {
   "hash": "1qiajo9",
   "svar": "Början av 1900-talet",
@@ -66,6 +126,36 @@
   "utanText": {
    "hash": "7og41",
    "svar": "En mindre ort i Norrland",
+   "saker": false
+  }
+ },
+ "frimarket-1": {
+  "hash": "1criv7",
+  "svar": "Att frimärket bara var ett hjälpmedel för den egentliga reformen",
+  "saker": true,
+  "utanText": {
+   "hash": "1criv7",
+   "svar": "Att frimärket bara var ett hjälpmedel för den egentliga reformen",
+   "saker": false
+  }
+ },
+ "frimarket-2": {
+  "hash": "1w5ksfd",
+  "svar": "Att den synliga detaljen inte alltid är det viktigaste i en reform",
+  "saker": true,
+  "utanText": {
+   "hash": "1w5ksfd",
+   "svar": "Att den synliga detaljen inte alltid är det viktigaste i en reform",
+   "saker": false
+  }
+ },
+ "frimarket-3": {
+  "hash": "169b4al",
+  "svar": "Ett brev till en släkting på andra sidan landet",
+  "saker": true,
+  "utanText": {
+   "hash": "169b4al",
+   "svar": "Ett brev till en släkting på andra sidan landet",
    "saker": false
   }
  },
@@ -115,7 +205,7 @@
   "saker": true,
   "utanText": {
    "hash": "hriv40",
-   "svar": "En städning",
+   "svar": "En gallring",
    "saker": false
   }
  },
@@ -136,6 +226,106 @@
   "utanText": {
    "hash": "hvhizj",
    "svar": "Ett lockbete i en fälla",
+   "saker": false
+  }
+ },
+ "himlen-1": {
+  "hash": "14u627",
+  "svar": "Att himlen ser blekare ut nära horisonten",
+  "saker": true,
+  "utanText": {
+   "hash": "14u627",
+   "svar": "Att himlen ser blekare ut nära horisonten",
+   "saker": false
+  }
+ },
+ "himlen-2": {
+  "hash": "1es6aou",
+  "svar": "Felaktiga svar, spridningen, violett, solnedgången, ett försök",
+  "saker": true,
+  "utanText": {
+   "hash": "1es6aou",
+   "svar": "Felaktiga svar, spridningen, violett, solnedgången, ett försök",
+   "saker": false
+  }
+ },
+ "himlen-3": {
+  "hash": "c1obxz",
+  "svar": "Den ska också kunna förklara varför solnedgången är röd",
+  "saker": true,
+  "utanText": {
+   "hash": "c1obxz",
+   "svar": "Den ska också kunna förklara varför solnedgången är röd",
+   "saker": false
+  }
+ },
+ "hostlov-1": {
+  "hash": "1t2pxzo",
+  "svar": "Södersidan blev röd medan norrsidan blev gul",
+  "saker": true,
+  "utanText": {
+   "hash": "1t2pxzo",
+   "svar": "Södersidan blev röd medan norrsidan blev gul",
+   "saker": false
+  }
+ },
+ "hostlov-2": {
+  "hash": "ouoom3",
+  "svar": "Att torka kan få löven att falla tidigt",
+  "saker": true,
+  "utanText": {
+   "hash": "ouoom3",
+   "svar": "Att torka kan få löven att falla tidigt",
+   "saker": false
+  }
+ },
+ "hostlov-3": {
+  "hash": "1iuswe7",
+  "svar": "Varför samma träd kan få både gula och röda blad",
+  "saker": true,
+  "utanText": {
+   "hash": "1iuswe7",
+   "svar": "Varför samma träd kan få både gula och röda blad",
+   "saker": false
+  }
+ },
+ "inflationsmalet-1": {
+  "hash": "17kex7m",
+  "svar": "Att målet på två procent har flera ekonomiska skäl bakom sig",
+  "saker": true,
+  "utanText": {
+   "hash": "17kex7m",
+   "svar": "Att målet på två procent har flera ekonomiska skäl bakom sig",
+   "saker": false
+  }
+ },
+ "inflationsmalet-2": {
+  "hash": "l732cq",
+  "svar": "Att löner är svåra att sänka",
+  "saker": true,
+  "utanText": {
+   "hash": "l732cq",
+   "svar": "Att löner är svåra att sänka",
+   "saker": false
+  }
+ },
+ "inflationsmalet-3": {
+  "hash": "o4ivzq",
+  "svar": "En dator som kostar lika mycket som för fem år sedan",
+  "saker": true,
+  "utanText": {
+   "hash": "o4ivzq",
+   "svar": "En dator som kostar lika mycket som för fem år sedan",
+   "saker": false
+  }
+ },
+ "inflationsmalet-4": {
+  "hash": "admegd",
+  "svar": "Att både för hög och för låg inflation medför risker",
+  "saker": true,
+  "utanText": {
+   "hash": "admegd",
+   "svar": "Att både för hög och för låg inflation medför risker",
    "saker": false
   }
  },
@@ -160,12 +350,12 @@
   }
  },
  "kalendern-1": {
-  "hash": "1szn3r6",
-  "svar": "Hur svårt det är att hålla fast vid en långsam reform",
+  "hash": "1ppppc3",
+  "svar": "Att Finland följde samma kalender som Sverige",
   "saker": true,
   "utanText": {
-   "hash": "1szn3r6",
-   "svar": "Hur svårt det är att hålla fast vid en långsam reform",
+   "hash": "1ppppc3",
+   "svar": "Att Finland följde samma kalender som Sverige",
    "saker": false
   }
  },
@@ -185,7 +375,7 @@
   "saker": true,
   "utanText": {
    "hash": "1m95lxo",
-   "svar": "En gravid kvinna som får sitta på bussen",
+   "svar": "En ambulans som får köra före i trafiken",
    "saker": false
   }
  },
@@ -219,13 +409,133 @@
    "saker": false
   }
  },
+ "ljudboken-1": {
+  "hash": "p8b9or",
+  "svar": "Man kan stanna upp, gå tillbaka och jämföra med en tabell",
+  "saker": true,
+  "utanText": {
+   "hash": "p8b9or",
+   "svar": "Man kan stanna upp, gå tillbaka och jämföra med en tabell",
+   "saker": false
+  }
+ },
+ "ljudboken-2": {
+  "hash": "1i49806",
+  "svar": "Deckare i bilen och studielitteratur på papper",
+  "saker": true,
+  "utanText": {
+   "hash": "1i49806",
+   "svar": "Deckare i bilen och studielitteratur på papper",
+   "saker": false
+  }
+ },
+ "lokaltidningen-1": {
+  "hash": "122d3hc",
+  "svar": "Hos kommunens politiker och tjänstemän",
+  "saker": true,
+  "utanText": {
+   "hash": "122d3hc",
+   "svar": "Hos kommunens politiker och tjänstemän",
+   "saker": false
+  }
+ },
+ "lokaltidningen-2": {
+  "hash": "wfbhh7",
+  "svar": "Att mönstret bör tas på allvar trots att det är svårt att tolka",
+  "saker": true,
+  "utanText": {
+   "hash": "wfbhh7",
+   "svar": "Att mönstret bör tas på allvar trots att det är svårt att tolka",
+   "saker": false
+  }
+ },
+ "lokaltidningen-3": {
+  "hash": "q7yicj",
+  "svar": "Om skolan, idrottsklubben och vägbygget",
+  "saker": true,
+  "utanText": {
+   "hash": "q7yicj",
+   "svar": "Om kommunfullmäktige, polisen och vården",
+   "saker": false
+  }
+ },
+ "multitasking-1": {
+  "hash": "1f71gz4",
+  "svar": "Att vi sällan märker att vi förlorar på det",
+  "saker": true,
+  "utanText": {
+   "hash": "1f71gz4",
+   "svar": "Att vi sällan märker att vi förlorar på det",
+   "saker": false
+  }
+ },
+ "multitasking-2": {
+  "hash": "a115xx",
+  "svar": "Gör liknande uppgifter i block och läs mejl vid bestämda tider",
+  "saker": true,
+  "utanText": {
+   "hash": "a115xx",
+   "svar": "Gör liknande uppgifter i block och läs mejl vid bestämda tider",
+   "saker": false
+  }
+ },
+ "multitasking-3": {
+  "hash": "17mwe4y",
+  "svar": "Mejl under möten, nyheter under telefonsamtal och chatt under skrivande",
+  "saker": true,
+  "utanText": {
+   "hash": "17mwe4y",
+   "svar": "Mejl under möten, nyheter under telefonsamtal och chatt under skrivande",
+   "saker": false
+  }
+ },
+ "myren-1": {
+  "hash": "1gs3c7i",
+  "svar": "Att kolinlagring på land främst handlar om skog",
+  "saker": true,
+  "utanText": {
+   "hash": "1gs3c7i",
+   "svar": "Att kolinlagring på land främst handlar om skog",
+   "saker": false
+  }
+ },
+ "myren-2": {
+  "hash": "1e08im2",
+  "svar": "Att torv har använts som bränsle",
+  "saker": true,
+  "utanText": {
+   "hash": "1e08im2",
+   "svar": "Att torv växer omkring en millimeter per år",
+   "saker": false
+  }
+ },
+ "omlasning-1": {
+  "hash": "67boj0",
+  "svar": "Att omläsning ofta ger mer än en första läsning",
+  "saker": true,
+  "utanText": {
+   "hash": "67boj0",
+   "svar": "Att omläsning ofta ger mer än en första läsning",
+   "saker": false
+  }
+ },
+ "omlasning-2": {
+  "hash": "g4plhz",
+  "svar": "En person i romanen som först verkade löjlig",
+  "saker": true,
+  "utanText": {
+   "hash": "g4plhz",
+   "svar": "En person i romanen som först verkade löjlig",
+   "saker": false
+  }
+ },
  "oversattaren-1": {
   "hash": "hdr9ad",
   "svar": "Värmland",
   "saker": true,
   "utanText": {
    "hash": "hdr9ad",
-   "svar": "Skåne",
+   "svar": "Dalarna",
    "saker": false
   }
  },
@@ -249,6 +559,26 @@
    "saker": false
   }
  },
+ "planering-1": {
+  "hash": "1feqchz",
+  "svar": "Att arbetet tenderar att fylla ut den tid som finns",
+  "saker": true,
+  "utanText": {
+   "hash": "1feqchz",
+   "svar": "Att arbetet tenderar att fylla ut den tid som finns",
+   "saker": false
+  }
+ },
+ "planering-2": {
+  "hash": "y92zma",
+  "svar": "En köksrenovering som drar ut på tiden",
+  "saker": true,
+  "utanText": {
+   "hash": "y92zma",
+   "svar": "En köksrenovering som drar ut på tiden",
+   "saker": false
+  }
+ },
  "plogen-1": {
   "hash": "1afgsd2",
   "svar": "Det förklarar varför teorin var svår att tillämpa på fåglar",
@@ -269,6 +599,26 @@
    "saker": false
   }
  },
+ "prisslut-1": {
+  "hash": "1u28q2b",
+  "svar": "Att prisets slutsiffror också säger något om butiken",
+  "saker": true,
+  "utanText": {
+   "hash": "1u28q2b",
+   "svar": "Att prisets slutsiffror också säger något om butiken",
+   "saker": false
+  }
+ },
+ "prisslut-2": {
+  "hash": "o0at5j",
+  "svar": "En dyr restaurang som tar 350 kronor för en varmrätt",
+  "saker": true,
+  "utanText": {
+   "hash": "o0at5j",
+   "svar": "En dyr restaurang som tar 350 kronor för en varmrätt",
+   "saker": false
+  }
+ },
  "reparera-1": {
   "hash": "1w4dw1p",
   "svar": "Strumpor, cyklar och radioapparater",
@@ -286,6 +636,36 @@
   "utanText": {
    "hash": "1kz42dd",
    "svar": "Varför en kund inte ens får köpa en reservdel",
+   "saker": false
+  }
+ },
+ "spanskan-1": {
+  "hash": "romy2a",
+  "svar": "Att bilden av en kris kan spridas lika mycket som krisen",
+  "saker": true,
+  "utanText": {
+   "hash": "romy2a",
+   "svar": "Att bilden av en kris kan spridas lika mycket som krisen",
+   "saker": false
+  }
+ },
+ "spanskan-2": {
+  "hash": "2b8yf2",
+  "svar": "Att den orsakades av ett influensavirus av typen H1N1",
+  "saker": true,
+  "utanText": {
+   "hash": "2b8yf2",
+   "svar": "Att den orsakades av ett influensavirus av typen H1N1",
+   "saker": false
+  }
+ },
+ "spanskan-3": {
+  "hash": "d3fokg",
+  "svar": "Namnet, orsaken till namnet, vågorna, dödstalen, lärdomen",
+  "saker": true,
+  "utanText": {
+   "hash": "d3fokg",
+   "svar": "Namnet, orsaken till namnet, vågorna, dödstalen, lärdomen",
    "saker": false
   }
  },
@@ -326,6 +706,26 @@
   "utanText": {
    "hash": "vzcf2m",
    "svar": "Elavtal med rörligt eller fast pris",
+   "saker": false
+  }
+ },
+ "vasa-1": {
+  "hash": "1lzfvet",
+  "svar": "Som ett tecken på att felet inte låg hos någon enskild",
+  "saker": true,
+  "utanText": {
+   "hash": "1lzfvet",
+   "svar": "Som ett tecken på att felet inte låg hos någon enskild",
+   "saker": false
+  }
+ },
+ "vasa-2": {
+  "hash": "t2bdkd",
+  "svar": "Olyckan, förhöret, felen i bygget, en tolkning, bärgningen",
+  "saker": true,
+  "utanText": {
+   "hash": "t2bdkd",
+   "svar": "Olyckan, förhöret, felen i bygget, en tolkning, bärgningen",
    "saker": false
   }
  }

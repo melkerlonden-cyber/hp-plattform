@@ -14,15 +14,15 @@ HP.lasbank.lagg({
   ],
   fragor: [
     {
-      typ: 'syfte',
-      fraga: 'Vad anser författaren att kalenderhistorien främst visar?',
-      ratt: 'Hur svårt det är att hålla fast vid en långsam reform',
-      forklaring: 'Författaren menar att historien säger mer om svårigheten med långsamma reformer.',
-      belagg: 'den säger kanske mer om hur svårt det är att genomföra långsamma reformer',
+      typ: 'detalj',
+      fraga: 'Vilket av följande tar texten INTE upp?',
+      ratt: 'Att Finland följde samma kalender som Sverige',
+      forklaring: 'Finland nämns inte; de andra uppgifterna finns i texten.',
+      belagg: 'Både 1704 och 1708 blev ändå skottår',
       fel: [
-        ['Hur sårbara små länder var i tider av krig', 'Kriget nämns, men det är inte vad författaren menar att historien visar.'],
-        ['Hur viktig handeln var för synen på tid', 'Handeln nämns som skäl till reformen, inte som lärdom.'],
-        ['Hur svårt det var att räkna rätt utan moderna hjälpmedel', 'Planen började enligt beräkningarna; räknefel nämns inte.'],
+        ['Att 1704 och 1708 ändå blev skottår', 'Det tas upp i tredje stycket.'],
+        ['Att februari 1712 fick trettio dagar', 'Det tas upp i fjärde stycket.'],
+        ['Att den 17 februari 1753 följdes av den 1 mars', 'Det tas upp i femte stycket.'],
       ],
     },
     {

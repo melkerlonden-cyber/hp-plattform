@@ -103,7 +103,7 @@ nya ord är på gång samtidigt.
 
 ## Verbalt: LÄS
 
-Textbanken (`js/data/las/`) har 15 sakprosatexter på 300–900 ord inom samhälle,
+Textbanken (`js/data/las/`) har 30 sakprosatexter (73 frågor) på 300–900 ord inom samhälle,
 historia, naturvetenskap, ekonomi, psykologi och kultur, med 2–4 frågor per
 text. Frågetyperna är huvudbudskap, detaljer, slutsatser, syfte och hållning
 samt ord i sammanhanget. Varje fråga har en förklaring, ett ordagrant citat ur

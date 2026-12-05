@@ -208,5 +208,17 @@ HP.lasbank.lagg({
         ['En kort kvickhet', 'Det passar inte i sammanhanget.'],
       ],
     },
+    {
+      typ: 'huvudbudskap',
+      fraga: 'Vilken förlust lyfter författaren fram i slutet av texten?',
+      ratt: 'Att framtidens historiker får färre källor om hur vi tänkte',
+      forklaring: 'Texten slutar med att det snabba skrivandet är en förlust för framtidens historiker.',
+      belagg: 'Det är en stor förlust för framtidens historiker.',
+      fel: [
+        ['Att handstilen håller på att försvinna', 'Handstil tas inte upp.'],
+        ['Att människor har slutat skriva långa texter', 'Texten säger att vi skriver fler ord än någonsin.'],
+        ['Att postens betydelse i samhället har minskat', 'Det tas inte upp.'],
+      ],
+    },
   ],
 });
