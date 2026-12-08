@@ -14,6 +14,7 @@
     for (let i = 1; i <= k; i++) r = (r * (nn - k + i)) / i;
     return Math.round(r);
   }
+  const fak = (k) => (k <= 1 ? 1 : k * fak(k - 1));
   function Pn(nn, k) {
     let r = 1;
     for (let i = 0; i < k; i++) r *= nn - i;
@@ -22,13 +23,19 @@
 
   function allaMotAlla(rng) {
     const N = rng.int(4, 12);
-    const ctx = rng.pick([
-      `${N} personer träffas och alla skakar hand med alla andra exakt en gång. Hur många handskakningar blir det?`,
-      `I en serie med ${N} lag möter varje lag alla andra lag exakt en gång. Hur många matcher spelas?`,
-    ]);
+    const hand = rng.pick([true, false]); // samma slumpförbrukning som tidigare rng.pick av två texter
+    const ctx = hand
+      ? `${N} personer träffas och alla skakar hand med alla andra exakt en gång. Hur många handskakningar blir det?`
+      : `I en serie med ${N} lag möter varje lag alla andra lag exakt en gång. Hur många matcher spelas?`;
     const ratt = C(N, 2);
     return {
       fraga: ctx,
+      kannaIgen: {
+        ordning: false,
+        text: hand
+          ? `Byt plats-testet: Ali skakar hand med Bea är samma handskakning som Bea med Ali. Samma utfall betyder att ordningen inte spelar roll, så dela med antalet ordningar, ${fak(2)}.`
+          : `Byt plats-testet: lag A mot lag B är samma match som lag B mot lag A. Samma utfall betyder att ordningen inte spelar roll, så dela med antalet ordningar, ${fak(2)}.`,
+      },
       ratt,
       distraktorer: [
         { varde: N * (N - 1), misstag: 'Varje par räknas då två gånger (A–B och B–A) – dela med 2.' },
@@ -36,7 +43,7 @@
         { varde: N - 1, misstag: 'Det är antalet för en enda person/ett enda lag.' },
       ],
       losning: [`Var och en av de ${N} möter ${N - 1} andra: ${N} · ${N - 1} = ${N * (N - 1)}.`, `Varje par har då räknats två gånger: ${N * (N - 1)} / 2 = ${ratt}`],
-      params: { typ: 'allaMotAlla', N },
+      params: { typ: 'allaMotAlla', N, hand },
     };
   }
 
@@ -52,7 +59,7 @@
         : `Av ${N} personer ska ${k === 2 ? 'två' : 'tre'} väljas till en arbetsgrupp. På hur många sätt kan gruppen väljas?`,
       ratt,
       distraktorer: [
-        { varde: ordnad ? C(N, k) : Pn(N, k), misstag: ordnad ? 'Posterna är olika, så ordningen spelar roll – dela inte med antalet ordningar.' : `I en grupp spelar ordningen ingen roll – dela med ${k}! = ${k === 2 ? 2 : 6}.` },
+        { varde: ordnad ? C(N, k) : Pn(N, k), misstag: ordnad ? 'Posterna är olika, så ordningen spelar roll – dela inte med antalet ordningar.' : `I en grupp spelar ordningen ingen roll – dela med ${k}! = ${fak(k)}.` },
         { varde: N * k, misstag: 'Antalet val minskar för varje person som väljs – multiplicera inte bara N med k.' },
         { varde: N ** k, misstag: 'Samma person kan inte väljas flera gånger.' },
       ],
@@ -60,8 +67,17 @@
         ? [`Första posten: ${N} val, andra: ${N - 1}${k === 3 ? `, tredje: ${N - 2}` : ''}.`, `${Array.from({ length: k }, (_, i) => N - i).join(' · ')} = ${ratt}`]
         : [
             `Om ordningen spelade roll: ${Array.from({ length: k }, (_, i) => N - i).join(' · ')} = ${Pn(N, k)}.`,
-            `Varje grupp har räknats ${k}! = ${k === 2 ? 2 : 6} gånger: ${Pn(N, k)} / ${k === 2 ? 2 : 6} = ${ratt}`,
+            `Varje grupp har räknats ${k}! = ${fak(k)} gånger: ${Pn(N, k)} / ${fak(k)} = ${ratt}`,
           ],
+      kannaIgen: ordnad
+        ? {
+            ordning: true,
+            text: `Byt plats-testet: om Ali är ${poster[0]} och Bea ${poster[1]}, och de byter plats, blir det ett annat utfall. Ordningen spelar roll, så dela inte.`,
+          }
+        : {
+            ordning: false,
+            text: `Byt plats-testet: Ali och Bea i arbetsgruppen är samma grupp som Bea och Ali. Samma utfall betyder att ordningen inte spelar roll, så dela med antalet ordningar, ${k}! = ${fak(k)}.`,
+          },
       params: { typ: 'kommitte', N, k, ordnad },
     };
   }
@@ -77,6 +93,10 @@
         { varde: C(b + g, 3), misstag: 'Det är antalet grupper om tre utan krav på två tjejer och en kille.' },
         { varde: b * (b - 1) * g, misstag: 'Ordningen mellan de två tjejerna spelar ingen roll – dela med 2.' },
       ],
+      kannaIgen: {
+        ordning: false,
+        text: `Byt plats-testet: byt plats på de två tjejerna i gruppen – det är fortfarande samma grupp. Ordningen spelar ingen roll, så dela med antalet ordningar, ${fak(2)}.`,
+      },
       losning: [`Två tjejer av ${b}: ${fmt.fracHtml(`${b} · ${b - 1}`, 2)} = ${C(b, 2)} sätt.`, `En kille av ${g}: ${g} sätt.`, `Totalt: ${C(b, 2)} · ${g} = ${n(ratt)}`],
       params: { typ: 'tvaGrupper', b, g },
     };

@@ -56,7 +56,21 @@
       else if (egen) misstag = `Du valde ${v}: ${utanHtml(egen).replace(/^./, (c) => c.toLowerCase())}`;
       else misstag = `Du valde ${v}, men rätt svar är ${r}.`;
     }
-    return { steg, misstag };
+    return { kannaIgen: task.kannaIgen ? task.kannaIgen.text : null, snabbvag: task.snabbvag ? task.snabbvag.steg : null, steg, misstag };
+  }
+
+  /** "Känn igen typen" och "Snabbväg (HP)" – visas före den fullständiga uträkningen. */
+  function fore(task) {
+    let h = '';
+    if (task.kannaIgen) h += `<div class="kanna-igen"><h4>Känn igen typen</h4><p>${task.kannaIgen.text}</p></div>`;
+    if (task.snabbvag) h += `<div class="snabbvag"><h4>Snabbväg (HP)</h4><ol>${task.snabbvag.steg.map((x) => `<li>${x}</li>`).join('')}</ol></div>`;
+    if (task.snabbvag) h += '<h4 class="full-rubrik">Fullständig uträkning</h4>';
+    return h;
+  }
+
+  /** Hela lösningen som HTML: känn igen typen, snabbväg och sedan den fullständiga uträkningen. */
+  function losningHtml(task, stegLista = task.losning, klass = 'losning') {
+    return `${fore(task)}<ol class="${klass}">${stegLista.map((x) => `<li>${x}</li>`).join('')}</ol>`;
   }
 
   /** Närmaste tillåtna nivå för mallen, högst "mal". */
@@ -120,5 +134,5 @@
     return { kontroll: lista[i], lista: lista.filter((_, j) => j !== i) };
   }
 
-  HP.omtag = { REGLER, NOG_RATT, KVA_RATT, saHarLoser, tvilling, lattare, planeraKontroll, nastaKontroll, textNyckel, nivaFor };
+  HP.omtag = { REGLER, NOG_RATT, KVA_RATT, saHarLoser, fore, losningHtml, tvilling, lattare, planeraKontroll, nastaKontroll, textNyckel, nivaFor };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

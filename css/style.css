@@ -2305,3 +2305,43 @@ body[data-vy='las'] .del-rad {
   justify-content: center;
   margin-top: 1rem;
 }
+
+/* ---------- Känn igen typen / Snabbväg (HP) ---------- */
+.kanna-igen,
+.snabbvag {
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 10px 10px 0;
+  padding: 0.5rem 0.8rem;
+  margin: 0.4rem 0 0.6rem;
+}
+
+.snabbvag {
+  border-left-color: var(--warn);
+}
+
+.kanna-igen h4,
+.snabbvag h4,
+.full-rubrik {
+  margin: 0 0 0.25rem;
+  font-size: 0.9rem;
+}
+
+.full-rubrik {
+  color: var(--muted);
+  margin-top: 0.4rem;
+}
+
+.kanna-igen p {
+  margin: 0;
+}
+
+.snabbvag ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.snabbvag li {
+  margin: 0.2rem 0;
+  font-variant-numeric: lining-nums;
+}

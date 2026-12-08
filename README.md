@@ -91,6 +91,13 @@ uppgiftstypen kommer tillbaka som kontroll om ca 10 uppgifter. Fel igen → en
 lättare variant (nivå −1, om den finns) och en tydlig länk till genomgången.
 Logiken finns i `js/omtag.js`, testerna i `test/omtag-tester.js`.
 
+**Känn igen typen.** Kombinatorikuppgifter visar först byt plats-testet, före
+uträkningen och med uppgiftens egna exempel: byt plats på två av de valda – blir det
+ett annat utfall (kod, ordförande/sekreterare) spelar ordningen roll och man delar
+inte; blir det samma utfall (grupp, handskakning) delar man med antalet ordningar.
+Testet (`node test/run-tests.js losning`) har en egen tabell över vilka typer som
+är ordnade och vad man delar med, och kontrollerar att exemplet kommer ur uppgiften.
+
 ## Nivåbanor
 
 Varje område har en bana med nivå 1–5 (`js/banor.js`). En nivå är klar vid minst

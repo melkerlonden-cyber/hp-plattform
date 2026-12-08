@@ -26,6 +26,10 @@
         { varde: (a + b) * c, misstag: 'Alla tre antalen ska multipliceras.' },
       ],
       losning: ['Multiplikationsprincipen: för varje val av det första finns alla val av det andra, och så vidare.', `${a} · ${b} · ${c} = ${ratt}`],
+      kannaIgen: {
+        ordning: null,
+        text: `Byt plats-testet: ett val ur ${ctx.namn[0]} och ett ur ${ctx.namn[1]} kan inte byta plats – de är olika slags val. Det finns ingen ordning att dela bort, så multiplicera bara antalen.`,
+      },
       params: { typ: 'kombinera', a, b, c },
     };
   }
@@ -44,6 +48,10 @@
     const ratt = upprepning ? med : utan;
     const ord = L === 3 ? 'tre' : 'fyra';
     const faktorer = upprepning ? Array(L).fill(sym.N) : Array.from({ length: L }, (_, i) => sym.N - i);
+    // Exempelkod ur uppgiftens egna tecken, och samma kod med de två första tecknen bytta.
+    const tecken = sym.N === 6 ? 'ABCDEF' : sym.N === 10 ? '0123456789' : '12345';
+    const kod = tecken.slice(0, L);
+    const bytt = kod[1] + kod[0] + kod.slice(2);
     return {
       fraga: `En kod består av ${ord} tecken som väljs bland ${sym.text}. ${upprepning ? 'Samma tecken får användas flera gånger.' : 'Varje tecken får bara användas en gång.'} Hur många olika koder finns det?`,
       ratt,
@@ -53,6 +61,10 @@
         { varde: fak(L), misstag: `Det är antalet sätt att ordna ${L} givna tecken.` },
       ],
       losning: [`Antal val för varje position: ${faktorer.join(' · ')}`, `= ${n(ratt)}`],
+      kannaIgen: {
+        ordning: true,
+        text: `Byt plats-testet: byt plats på två tecken i en kod – ${kod} blir ${bytt}, en annan kod. Ett annat utfall betyder att ordningen spelar roll, så dela inte.`,
+      },
       params: { typ: 'koder', L, N: sym.N, upprepning },
     };
   }
@@ -81,6 +93,10 @@
         `Bredvid varandra: 2 · ${fak(antal - 1)} = ${tillsammans}`,
         ihop ? `Svar: ${ratt}` : `Alla köer: ${antal}! = ${fak(antal)}. Inte bredvid varandra: ${fak(antal)} − ${tillsammans} = ${ratt}`,
       ],
+      kannaIgen: {
+        ordning: true,
+        text: `Byt plats-testet: byt plats på Anna och Bo – då blir det en annan kö. Ordningen spelar roll, så dela inte, och paret Anna–Bo och Bo–Anna räknas som ${fak(2)} olika.`,
+      },
       params: { typ: 'ko', antal, ihop },
     };
   }

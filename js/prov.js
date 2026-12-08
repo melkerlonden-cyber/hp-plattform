@@ -511,7 +511,7 @@
             <p class="g-svar">Ditt svar: <strong>${u.svar === null ? 'inget' : B[u.svar]}</strong> · Rätt svar: <strong>${B[t.rattIndex]}</strong></p>
             ${status === 'fel' && vald.misstag ? `<p class="misstag"><strong>Vanligt misstag:</strong> ${vald.misstag}</p>` : ''}
             <h3>Lösning</h3>
-            <ol class="losning">${t.losning.map((x) => `<li>${x}</li>`).join('')}</ol>
+            ${HP.omtag.losningHtml(t)}
             ${status === 'ratt' ? '' : A.genomgangLankar(t)}
           </div>
         </details>`;

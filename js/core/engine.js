@@ -3,7 +3,13 @@
  *
  * XYZ-mallar returnerar från generate(rng, niva):
  *   { fraga, ratt, distraktorer: [{ varde, misstag }], fyllnad?, losning: [],
- *     params, enhet?, maxDecimaler?, min?, max? }
+ *     params, enhet?, maxDecimaler?, min?, max?, kannaIgen?, snabbvag? }
+ *
+ * Valfritt för alla mallar:
+ *   kannaIgen: { text, ordning }  – hur man känner igen typen (visas före uträkningen);
+ *                                    ordning: true/false/null = spelar ordningen roll
+ *   snabbvag:  { metod, steg: [] } – den snabba HP-vägen, visas före den fullständiga
+ *                                    uträkningen; varje metod verifieras i test/snabbvag-kontroller.js
  *
  * KVA-mallar returnerar:
  *   { info, kvantitetI, kvantitetII, ratt: 'A'|'B'|'C'|'D', losning: [], params }
@@ -228,6 +234,10 @@
       grupp: raw.grupp != null ? `${template.id}:${seed}` : null,
       fragaIndex: raw.grupp != null ? raw.grupp : null,
       losning: raw.losning || [],
+      // Känn igen typen (t.ex. byt plats-testet i kombinatorik): { text, ordning }
+      kannaIgen: raw.kannaIgen || null,
+      // Snabbväg (HP): { metod, steg: [...] } – verifieras av testet med samma tal
+      snabbvag: raw.snabbvag || null,
       params: raw.params || {},
     };
   };

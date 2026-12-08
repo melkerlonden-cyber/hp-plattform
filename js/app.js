@@ -572,7 +572,7 @@
     return `<p class="fb-rubrik bad">Fel – rätt svar är ${BOKSTAV[t.rattIndex]}.</p>
       <div class="sa-har">
         <h3>Så här löser du</h3>
-        <ol class="sa-har-steg">${s.steg.map((x) => `<li>${x}</li>`).join('')}</ol>
+        ${HP.omtag.losningHtml(t, s.steg, 'sa-har-steg')}
         ${s.misstag ? `<p class="sa-har-misstag">${s.misstag}</p>` : ''}
       </div>
       ${andraFelet && lankar ? `<div class="omtag-genomgang">${lankar.replace('Se genomgången:', 'Gå igenom området:')}</div>` : ''}
@@ -612,7 +612,7 @@
     fb.innerHTML = ok
       ? `<p class="fb-rubrik ok">Rätt!</p>${kontrollInfo}
         <h3>Lösning</h3>
-        <ol class="losning">${t.losning.map((s) => `<li>${s}</li>`).join('')}</ol>
+        ${HP.omtag.losningHtml(t)}
         <p class="tid">Tid: ${Math.round(tid / 1000)} s</p>`
       : felHtml(t, i, tid);
     fb.hidden = false;

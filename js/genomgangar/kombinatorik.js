@@ -78,8 +78,16 @@
             rubrik: 'Ordningen spelar ingen roll: en grupp',
             text: [`Välj ${d.grupp.valj} av ${d.grupp.av} personer till en grupp. Med ordning: ${v.gruppOrdnad} sätt.`, `Men varje grupp har räknats ${v.gruppOrdningar} gånger: ${v.gruppOrdnad} / ${v.gruppOrdningar} = ${h.b(v.grupp)}.`],
           },
+          {
+            rubrik: 'Känn igen typen: byt plats-testet',
+            text: [
+              `Byt plats på två av de valda. Blir det ett ${h.m('annat utfall')} spelar ordningen roll – dela inte. Blir det ${h.m('samma utfall')} spelar ordningen ingen roll – dela med antalet ordningar.`,
+              'Kod: ABC blir BAC, en annan kod – dela inte. Ali som ordförande och Bea som sekreterare som byter poster ger också ett annat utfall.',
+              `Grupp: Ali och Bea blir Bea och Ali, samma grupp – dela med ${v.gruppOrdningar}.`,
+            ],
+          },
         ],
-        regel: ['Oberoende val: multiplicera antalen.', 'Spelar ordningen ingen roll? Dela med antalet ordningar.'],
+        regel: ['Oberoende val: multiplicera antalen.', 'Byt plats på två valda: samma utfall? Då spelar ordningen ingen roll – dela med antalet ordningar.'],
         fallor: [
           { rubrik: 'Addera inte', text: [`${d.trojor} tröjor och ${d.byxor} byxor ger inte ${v.fel} utan ${v.outfits} outfits.`] },
           { rubrik: 'Handskakningar räknas dubbelt', text: [`${d.hand} personer skakar hand: ${d.hand} · ${v.handAndra} = ${v.handOrdnad} räknar varje handslag ${v.handDubbel} gånger.`, `Rätt: ${v.handOrdnad} / ${v.handDubbel} = ${v.hand}.`] },
