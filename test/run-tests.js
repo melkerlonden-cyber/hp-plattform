@@ -1044,6 +1044,13 @@ if (!FILTER || 'losning'.includes(FILTER) || 'aritmetik'.includes(FILTER)) {
   failed += fel.length;
 }
 
+// ---------- Mallversioner: gamla prov återskapas exakt ----------
+if (!FILTER || 'version'.includes(FILTER)) {
+  const fel = require('./mallversioner.js').testa(HP);
+  rows.push({ id: 'mallversion 1 oförändrad', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
 // ---------- Externa källor ----------
 if (!FILTER || 'kallor'.includes(FILTER) || 'riktiga'.includes(FILTER)) {
   const fel = kallor.testaRiktigaProv(ROOT);

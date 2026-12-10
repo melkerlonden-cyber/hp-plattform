@@ -205,14 +205,17 @@
   /**
    * Skapar en uppgift. Samma (mall, nivå, seed) ger alltid samma uppgift.
    * @param {object} template
-   * @param {{niva?: number, seed?: number, fraga?: number}} opt
+   * @param {{niva?: number, seed?: number, fraga?: number, version?: number}} opt
    *   fraga: för DTK – vilken av diagrammets frågor (samma seed ger samma diagram)
+   *   version: mallens version. Nya uppgifter får den senaste (template.version), sparade
+   *   prov sin egen, så att ett gammalt prov återskapas exakt även när mallen ändrats.
    */
   HP.generateTask = function (template, opt = {}) {
     const niva = opt.niva ?? template.nivaer[0];
     const seed = opt.seed ?? HP.randomSeed();
+    const version = opt.version ?? template.version ?? 1;
     const rng = HP.createRng(seed);
-    const raw = template.generate(rng, niva, { fraga: opt.fraga });
+    const raw = template.generate(rng, niva, { fraga: opt.fraga, version });
     let built;
     try {
       built =
@@ -230,6 +233,7 @@
       omrade: template.omrade,
       niva,
       seed,
+      version,
       ...built,
       figur: raw.figur ? HP.figur.render(raw.figur) : '',
       diagram: raw.diagram ? HP.diagram.render(raw.diagram) : '',

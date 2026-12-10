@@ -19,8 +19,9 @@
     fonster: 6,
     minGodkanda: 5,
     minIRad: 2,
-    // Uppgifternas svårighet (mallens nivå 1–3) som krävs på varje nivå i banan.
-    mallNiva: { 1: 1, 2: 2, 3: 2, 4: 3, 5: 3 },
+    // Uppgifternas svårighet (mallens nivå 1–4) som krävs på varje nivå i banan.
+    // Nivå 4–5 kräver svåra HP-uppgifter (mallnivå 4); mallar utan nivå 4 ger sin högsta.
+    mallNiva: { 1: 1, 2: 2, 3: 2, 4: 4, 5: 4 },
     // Andel av delprovets tidsbudget (HP.adaptiv.REF_TID) som ett svar får ta.
     tidsfaktor: { 1: 1, 2: 1, 3: 0.75, 4: 1, 5: 0.75 },
   };
@@ -98,7 +99,7 @@
     const k = st.niva;
     const godk = st.fonster.slice(-REGLER.fonster).filter(Boolean).length;
     const sek = Math.round(tidsgrans(k, delprov) / 1000);
-    return `Nivå ${k} (${NAMN[k]}): ${godk} av ${REGLER.minGodkanda} – rätt på ${['', 'lätta', 'medelsvåra', 'medelsvåra', 'svåra', 'svåra'][k]} uppgifter inom ${sek} s.`;
+    return `Nivå ${k} (${NAMN[k]}): ${godk} av ${REGLER.minGodkanda} – rätt på ${['', 'lätta uppgifter', 'medelsvåra uppgifter', 'medelsvåra uppgifter', 'svåra HP-uppgifter', 'svåra HP-uppgifter'][k]} inom ${sek} s.`;
   }
 
   /** Banan som steg/stjärnor (HTML). */

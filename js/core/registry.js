@@ -71,9 +71,11 @@
     if (HP.templates.some((x) => x.id === t.id)) fel('id finns redan');
     if (!HP.DELPROV[t.delprov]) fel(`okänt delprov ${t.delprov}`);
     if (!HP.OMRADEN[t.omrade]) fel(`okänt område ${t.omrade}`);
-    if (!Array.isArray(t.nivaer) || !t.nivaer.length || t.nivaer.some((n) => ![1, 2, 3].includes(n))) {
-      fel('nivaer måste vara en lista med 1, 2 och/eller 3');
+    if (!Array.isArray(t.nivaer) || !t.nivaer.length || t.nivaer.some((n) => ![1, 2, 3, 4].includes(n))) {
+      fel('nivaer måste vara en lista med 1, 2, 3 och/eller 4');
     }
+    // Nivå 4 (svår HP-uppgift) kom med version 2: äldre versioner har den inte.
+    if (t.nivaer.includes(4) && !(t.version >= 2)) fel('nivå 4 kräver version 2 eller senare');
     if (typeof t.generate !== 'function') fel('saknar generate()');
     HP.templates.push(t);
     return t;

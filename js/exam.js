@@ -128,7 +128,7 @@
           if (!texter.has(textNyckel(task))) break;
         }
         texter.add(textNyckel(task));
-        uppgifter.push({ mall: t.id, niva, seed: s, delprov, omrade: t.omrade });
+        uppgifter.push({ mall: t.id, niva, seed: s, v: task.version, delprov, omrade: t.omrade });
         tasks.push(task);
       }
     }
@@ -187,7 +187,7 @@
         const mall = HP.textMall(bank, q);
         const task = HP.generateTask(mall, { niva: t.svarighet, seed: s, fraga: q.id });
         texter.add(textNyckel(task));
-        uppgifter.push({ mall: mall.id, niva: t.svarighet, seed: s, fraga: q.id, grupp: `${bank.prefix}:${t.id}`, delprov: bank.delprov, omrade: mall.omrade });
+        uppgifter.push({ mall: mall.id, niva: t.svarighet, seed: s, v: task.version, fraga: q.id, grupp: `${bank.prefix}:${t.id}`, delprov: bank.delprov, omrade: mall.omrade });
         tasks.push(task);
       }
     }
@@ -230,7 +230,7 @@
       }
       gruppTasks.forEach((task, j) => {
         texter.add(textNyckel(task));
-        uppgifter.push({ mall: g.t.id, niva: g.t.fragor[g.index[j]], seed: s, fraga: g.index[j], grupp: `${g.t.id}:${s}`, delprov: 'DTK', omrade: g.t.omrade });
+        uppgifter.push({ mall: g.t.id, niva: g.t.fragor[g.index[j]], seed: s, v: task.version, fraga: g.index[j], grupp: `${g.t.id}:${s}`, delprov: 'DTK', omrade: g.t.omrade });
         tasks.push(task);
       });
     }
@@ -240,7 +240,8 @@
   function bygg(ref) {
     const t = HP.getTemplate(ref.mall);
     if (!t) throw new Error(`Mallen ${ref.mall} finns inte längre`);
-    return HP.generateTask(t, { niva: ref.niva, seed: ref.seed, fraga: ref.fraga });
+    // Referenser från före mallversionerna saknar v och är version 1.
+    return HP.generateTask(t, { niva: ref.niva, seed: ref.seed, fraga: ref.fraga, version: ref.v ?? 1 });
   }
 
   /**

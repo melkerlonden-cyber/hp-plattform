@@ -3,6 +3,12 @@
  * Nivå 2: rektangel mot kvadrat med samma omkrets, cirkel mot kvadrat,
  *         triangelns tredje vinkel.
  * Nivå 3: triangelolikheten och rektangel med känd omkrets (ofta D).
+ *
+ * Version 2 (kalibrerad mot riktiga HP, version 1 behålls för gamla prov):
+ * Nivå 3: dessutom likbent triangel med två kända sidor – vilken sida som finns två
+ *         gånger avgörs av triangelolikheten (ibland går det inte, D).
+ * Nivå 4: minimal information – bara ett förhållande mellan två sidor (AB = k · BC)
+ *         eller en likbent triangel med sidorna x och kx.
  */
 (function (root) {
   'use strict';
@@ -132,15 +138,96 @@
     };
   }
 
+  // ---------- Version 2 ----------
+  const OLIKHET = 'Triangelolikheten: varje sida är kortare än summan av de två andra och längre än deras skillnad.';
+
+  /** Likbent triangel med sidorna s och t (s < t): är den tredje sidan s eller t? */
+  function likbent(rng) {
+    const s = rng.int(2, 9);
+    const entydig = rng.chance(0.6);
+    // t ≥ 2s: s, s, t går inte (s + s ≤ t). s < t < 2s: båda går.
+    const t = entydig ? 2 * s + rng.int(0, 4) : rng.int(s + 1, 2 * s - 1);
+    const stor = s + 2 * t, liten = 2 * s + t;
+    const varde = rng.pick([stor, liten]);
+    // Möjliga omkretsar: s + 2t alltid; 2s + t bara om 2s > t.
+    const mojliga = entydig ? [stor] : [stor, liten];
+    const grund = mojliga.length === 1 ? jmf(stor, varde) : 'D';
+    const v = vand(rng, 'Triangelns omkrets', `${varde} cm`, grund);
+    return {
+      info: `En likbent triangel har en sida som är ${s} cm och en sida som är ${t} cm.`,
+      figur: { typ: 'triangel', vinklar: [rng.int(50, 70), rng.int(45, 65)], sidor: { vanster: `${s} cm`, hoger: `${t} cm`, bas: '?' }, bildtext: 'Figuren är inte skalenlig.' },
+      ...v,
+      losning: [
+        `Den tredje sidan är antingen ${s} cm eller ${t} cm. ${OLIKHET}`,
+        entydig
+          ? `Sidorna ${s}, ${s} och ${t} går inte: ${s} + ${s} = ${2 * s}, som inte är större än ${t}. Alltså är sidorna ${s}, ${t} och ${t} cm och omkretsen ${s} + ${t} + ${t} = ${stor} cm.`
+          : `Båda går: ${s} + ${s} = ${2 * s} > ${t}. Omkretsen kan vara ${s} + ${s} + ${t} = ${liten} cm eller ${s} + ${t} + ${t} = ${stor} cm.`,
+        SLUT[v.ratt],
+      ],
+      params: { variant: 'likbent', s, t, varde, swapped: v.swapped },
+    };
+  }
+
+  // Jämförelser när bara AB = k · BC är känt. f(k) ger kvantitet II som HTML; facit kontrolleras i testet.
+  const FORHALLANDE = [
+    { id: 'AC-BC', I: 'AC', II: () => 'BC', why: (k) => `AC > AB ${fmt.MINUS} BC = ${k}BC ${fmt.MINUS} BC = ${k === 2 ? '' : k - 1}BC${k === 2 ? '' : ', som är större än BC'}.` },
+    { id: 'AC-AB', I: 'AC', II: () => 'AB', why: (k) => `AC ligger mellan ${k - 1 === 1 ? '' : k - 1}BC och ${k + 1}BC, medan AB = ${k}BC – AC kan vara både kortare och längre än AB.` },
+    { id: 'ACBC-AB', I: 'AC + BC', II: () => 'AB', why: () => 'Triangelolikheten direkt: summan av två sidor är alltid större än den tredje.' },
+    { id: 'AC-k1BC', I: 'AC', II: (k) => `${k + 1} · BC`, why: (k) => `AC < AB + BC = ${k}BC + BC = ${k + 1}BC.` },
+    { id: 'omkrets-2AB', I: 'Triangelns omkrets', II: () => '2 · AB', why: (k) => `Omkretsen är AB + BC + AC, och AC > AB ${fmt.MINUS} BC. Alltså är omkretsen > AB + BC + AB ${fmt.MINUS} BC = 2 · AB.` },
+  ];
+
+  function forhallande(rng) {
+    const k = rng.int(2, 4);
+    const par = rng.pick(FORHALLANDE);
+    const grund = { 'AC-BC': 'A', 'AC-AB': 'D', 'ACBC-AB': 'A', 'AC-k1BC': 'B', 'omkrets-2AB': 'A' }[par.id];
+    const v = vand(rng, par.I, par.II(k), grund);
+    return {
+      info: `I triangeln ABC är sidan AB ${k} gånger så lång som sidan BC.`,
+      figur: { typ: 'triangel', vinklar: [rng.int(25, 35), rng.int(95, 115)], horn: { vanster: 'A', hoger: 'B', topp: 'C' }, bildtext: 'Figuren är inte skalenlig.' },
+      ...v,
+      losning: [
+        `Bara förhållandet är känt, så räkna med BC som enhet: AB = ${k}BC. ${OLIKHET}`,
+        `Alltså ${k}BC ${fmt.MINUS} BC < AC < ${k}BC + BC, dvs. ${k - 1 === 1 ? '' : k - 1}BC < AC < ${k + 1}BC.`,
+        par.why(k),
+        SLUT[v.ratt],
+      ],
+      params: { variant: 'forhallande', id: par.id, k, swapped: v.swapped },
+    };
+  }
+
+  /** Likbent triangel med sidorna x och kx: omkretsen är (2k + 1)x, inte (k + 2)x. */
+  function likbentX(rng) {
+    const k = rng.int(2, 5);
+    const ar = rng.chance(0.5) ? 2 * k + 1 : k + 2;
+    const grund = ar === 2 * k + 1 ? 'C' : 'A';
+    const v = vand(rng, 'Triangelns omkrets', `${ar}x`, grund);
+    return {
+      info: `En likbent triangel har en sida som är x och en sida som är ${k}x, där x > 0.`,
+      figur: { typ: 'triangel', vinklar: [rng.int(50, 70), rng.int(45, 65)], sidor: { vanster: 'x', hoger: `${k}x`, bas: '?' }, bildtext: 'Figuren är inte skalenlig.' },
+      ...v,
+      losning: [
+        `Den tredje sidan är x eller ${k}x. ${OLIKHET}`,
+        `Sidorna x, x och ${k}x går inte: x + x = 2x, som inte är större än ${k}x. Alltså är sidorna x, ${k}x och ${k}x.`,
+        `Omkretsen är x + ${k}x + ${k}x = ${2 * k + 1}x.`,
+        SLUT[v.ratt],
+      ],
+      params: { variant: 'likbentX', k, ar, swapped: v.swapped },
+    };
+  }
+
   HP.registerTemplate({
     id: 'kva-geometri',
     delprov: 'KVA',
     omrade: 'geometri',
     titel: 'Jämför i geometri',
-    nivaer: [2, 3],
-    generate(rng, niva) {
+    nivaer: [2, 3, 4],
+    version: 2,
+    generate(rng, niva, { version = 1 } = {}) {
       if (niva === 2) return rng.pick([rektKvadrat, cirkelKvadrat, tredjeVinkel])(rng);
-      return rng.chance(0.5) ? triangelolikhet(rng) : rektOmkrets(rng);
+      if (version < 2) return rng.chance(0.5) ? triangelolikhet(rng) : rektOmkrets(rng);
+      if (niva === 3) return rng.pick([triangelolikhet, rektOmkrets, likbent])(rng);
+      return rng.chance(0.6) ? forhallande(rng) : likbentX(rng);
     },
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

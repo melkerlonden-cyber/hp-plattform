@@ -599,6 +599,40 @@ module.exports = {
   },
 
   'kva-potenser'(p) {
+    if (p.variant === 'fallor') {
+      // Räkna med vanliga tal: −aᵉ är −(aᵉ), (−a)ᵉ har basen −a.
+      const { a, e } = p;
+      const v = {
+        negExpMotNegBas: [Math.pow(a, -e), Math.pow(-a, e)],
+        minusPotens: [-Math.pow(a, e), Math.pow(-a, e)],
+        negBasNegExp: [Math.pow(-a, -e), Math.pow(a, -e)],
+        minusNegExp: [-Math.pow(a, -e), Math.pow(-a, -e)],
+      }[p.typ];
+      const d = v[0] - v[1];
+      return maybeSwap(Math.abs(d) < 1e-12 ? 'C' : d > 0 ? 'A' : 'B', p.swapped);
+    }
+    if (p.variant === 'villkor') {
+      // Prova många a i intervallet: samma utfall överallt, annars D.
+      const DEF = {
+        'inv-a01': [(a) => 1 / a, (a) => a, [0, 1]],
+        'inv2-inv01': [(a) => 1 / (a * a), (a) => 1 / a, [0, 1]],
+        'kvadrat-a01': [(a) => a * a, (a) => a, [0, 1]],
+        'inv-inv2neg': [(a) => 1 / a, (a) => 1 / (a * a), [-50, 0]],
+        'inv-apos': [(a) => 1 / a, (a) => a, [0, 50]],
+        'kub-a-m10': [(a) => a * a * a, (a) => a, [-1, 0]],
+        'kub-a-mm1': [(a) => a * a * a, (a) => a, [-50, -1]],
+        kvadratneg: [(a) => (-a) * (-a), (a) => -(a * a), [-50, 50]],
+      }[p.id];
+      const [fI, fII, [lo, hi]] = DEF;
+      const utfall = new Set();
+      for (let i = 1; i < 400; i++) {
+        const a = lo + ((hi - lo) * i) / 400;
+        if (a === 0) continue;
+        const d = fI(a) - fII(a);
+        utfall.add(Math.abs(d) < 1e-12 ? 'C' : d > 0 ? 'A' : 'B');
+      }
+      return maybeSwap(utfall.size === 1 ? [...utfall][0] : 'D', p.swapped);
+    }
     if (p.variant === 'olikaBaser') {
       const I = BigInt(p.a) ** BigInt(p.ea);
       const II = BigInt(p.b) ** BigInt(p.eb);
@@ -643,6 +677,29 @@ module.exports = {
       pairs = [];
       for (let i = 1; i < 2000; i++) pairs.push([lo + ((hi - lo) * i) / 2000, p.varde]);
       pairs.push([lo + 1e-7, p.varde], [hi - 1e-7, p.varde]);
+    } else if (p.variant === 'likbent') {
+      // Tredje sidan är s eller t; behåll de trianglar som uppfyller triangelolikheten.
+      pairs = [];
+      for (const tredje of [p.s, p.t]) {
+        const sid = [p.s, p.t, tredje].sort((x, y) => x - y);
+        if (sid[0] + sid[1] > sid[2]) pairs.push([sid[0] + sid[1] + sid[2], p.varde]);
+      }
+    } else if (p.variant === 'forhallande') {
+      // BC = 1, AB = k, AC genom alla tillåtna längder (skillnad < AC < summa).
+      pairs = [];
+      for (let i = 1; i < 2000; i++) {
+        const BC = 1, AB = p.k, AC = AB - BC + (2 * BC * i) / 2000;
+        if (!(AC < AB + BC && AC > AB - BC && AB < AC + BC)) continue;
+        const v = { 'AC-BC': [AC, BC], 'AC-AB': [AC, AB], 'ACBC-AB': [AC + BC, AB], 'AC-k1BC': [AC, (p.k + 1) * BC], 'omkrets-2AB': [AB + BC + AC, 2 * AB] }[p.id];
+        pairs.push(v);
+      }
+    } else if (p.variant === 'likbentX') {
+      // x = 1: sidorna 1 och k, tredje sidan 1 eller k.
+      pairs = [];
+      for (const tredje of [1, p.k]) {
+        const sid = [1, p.k, tredje].sort((x, y) => x - y);
+        if (sid[0] + sid[1] > sid[2]) pairs.push([sid[0] + sid[1] + sid[2], p.ar]);
+      }
     } else if (p.variant === 'rektOmkrets') {
       // Prova sidor x i (0, P/2), inklusive kvadraten.
       const half = p.P / 2;
@@ -898,6 +955,33 @@ module.exports = {
   },
 
   'xyz-potenser'(p, niva) {
+    // Version 2: räknas numeriskt (x och a sätts in som tal, exponenter läses av).
+    if (p.typ === 'negSumma') return p.c1 / p.b + p.c2 / (p.b * p.b);
+    if (p.typ === 'teckenFalla') return Math.pow(-p.a, p.m) * Math.pow(p.a, -p.n);
+    if (p.typ === 'minusMinus') {
+      const x = 2;
+      const v = (Math.pow(x, -p.m) * Math.pow(x, p.n)) / Math.pow(x, -p.k);
+      return `x:${Math.round(Math.log2(v))}`;
+    }
+    if (p.typ === 'sammaBasNeg') {
+      const v = (Math.pow(p.B * p.B, -p.a) * Math.pow(p.B ** 3, p.b)) / Math.pow(p.B, -p.c);
+      return `pow:${p.B}:${Math.round(Math.log(v) / Math.log(p.B))}`;
+    }
+    if (p.typ === 'ordning01') {
+      // Jämför uttrycken för flera a mellan 0 och 1; svaret måste vara samma för alla.
+      const F = { negInv: (a) => -1 / a, kub: (a) => a ** 3, kvadrat: (a) => a * a, a: (a) => a, rot: (a) => Math.sqrt(a), inv: (a) => 1 / a, inv2: (a) => 1 / (a * a) };
+      const svar = new Set([0.01, 0.2, 0.5, 0.9, 0.999].map((a) => {
+        const v = p.val.map((id) => [id, F[id](a)]).sort((x, y) => x[1] - y[1]);
+        return (p.storst ? v[v.length - 1] : v[0])[0];
+      }));
+      if (svar.size !== 1) throw new Error('svaret beror på a');
+      return `u:${[...svar][0]}`;
+    }
+    if (p.typ === 'exponentEkv') {
+      // Aˣ · B⁻ᑫ = Cˢ  ⇔  x = (s · ln C + q · ln B) / ln A, med talen som de står i frågan.
+      const A = Math.pow(p.B, p.alfa), C = Math.pow(p.B, p.gamma);
+      return Math.round(((p.s * Math.log(C) + p.q * Math.log(p.B)) / Math.log(A)) * 1e9) / 1e9;
+    }
     if (niva === 1) return p.op === 'mul' ? Math.pow(p.a, p.m) * Math.pow(p.a, p.n) : Math.pow(p.a, p.m) / Math.pow(p.a, p.n);
     if (niva === 2) {
       // Sätt in x = 2 och läs av exponenten.
@@ -955,6 +1039,76 @@ module.exports = {
 
   'xyz-brak-addsub'(p) {
     return p.termer.reduce((acc, t) => acc + (t.s * t.n) / t.d, 0);
+  },
+
+  'xyz-valj-graf'(p) {
+    // Räkna fram lutning och skärning med y-axeln som förkortade bråk "n/d" (eller "n").
+    const g = (x, y) => (y ? g(y, x % y) : Math.abs(x));
+    const br = (n, d) => {
+      if (d < 0) [n, d] = [-n, -d];
+      const t = g(n, d) || 1;
+      return d / t === 1 ? String(n / t + 0) : `${n / t}/${d / t}`;
+    };
+    const [kn, kd] = p.k || [0, 1];
+    let k, m;
+    if (p.typ === 'parallell') [k, m] = [[kn, kd], p.b]; // samma lutning, genom (0, b)
+    else if (p.typ === 'skalad') [k, m] = [[kn * p.a[0], kd * p.a[1]], [p.m[0] * p.a[0], p.m[1] * p.a[1]]];
+    else if (p.typ === 'vinkelrat') [k, m] = [[-kd, kn], [p.c * kd, kn]]; // k' = −1/k, 0 = k'·c + m ⇒ m = c/k
+    else if (p.typ === 'omskriven') [k, m] = [[-p.b, p.a], [p.c, p.a]]; // ay + bx = c ⇒ y = −(b/a)x + c/a
+    return `linje:${br(k[0], k[1])}|${br(m[0], m[1])}`;
+  },
+
+  'xyz-brak-variabler'(p) {
+    // Egen tolkning av alternativens id. Varje id blir en funktion av variablerna (v),
+    // som jämförs med ursprungsuttrycket i flera slumpade punkter.
+    const tolka = (id) => {
+      const t = id.replace(/^e:/, '');
+      let m;
+      if ((m = t.match(/^kx:(-?\d+)\/(\d+)$/))) return (v) => (v.x * Number(m[1])) / Number(m[2]);
+      if (t === 'kx:0' || t === '0') return () => 0;
+      if ((m = t.match(/^(?:lin:|x\+)(-?\d+)$/))) return (v) => v.x + Number(m[1]);
+      if ((m = t.match(/^xm(\d+)$/))) return (v) => v.x * v.x - Number(m[1]);
+      if ((m = t.match(/^inv_a\+(\d+)_ab$/))) return (v) => 1 / v.a + Number(m[1]) / (v.a * v.b);
+      if ((m = t.match(/^inv_a\+(\d+)_b$/))) return (v) => 1 / v.a + Number(m[1]) / v.b;
+      if ((m = t.match(/^(\d+)_a\+inv_ab$/))) return (v) => Number(m[1]) / v.a + 1 / (v.a * v.b);
+      if ((m = t.match(/^(\d+)_a$/))) return (v) => Number(m[1]) / v.a;
+      if ((m = t.match(/^(\d+)_xm1$/))) return (v) => Number(m[1]) / (v.x - 1);
+      if ((m = t.match(/^(\d+)_xp1$/))) return (v) => Number(m[1]) / (v.x + 1);
+      if ((m = t.match(/^xm1_(\d+)$/))) return (v) => (v.x - 1) / Number(m[1]);
+      if ((m = t.match(/^(\d+)x$/))) return (v) => Number(m[1]) * v.x;
+      const fast = {
+        inv_xy: (v) => 1 / (v.x * v.y), xy: (v) => v.x * v.y, 1: () => 1, 2: () => 2,
+        inv_xpy2: (v) => 1 / (v.x + v.y) ** 2, 'x+y': (v) => v.x + v.y, 'y-x': (v) => v.y - v.x, 'x-y': (v) => v.x - v.y,
+        'inv_y-x': (v) => 1 / (v.y - v.x), 'inv_x+y': (v) => 1 / (v.x + v.y), 'x+y_xy2': (v) => (v.x + v.y) / (v.x * v.y) ** 2,
+        ab_apb: (v) => (v.a * v.b) / (v.a + v.b), 'a+b': (v) => v.a + v.b, apb_ab: (v) => (v.a + v.b) / (v.a * v.b), inv_apb: (v) => 1 / (v.a + v.b),
+      };
+      if (fast[t]) return fast[t];
+      throw new Error(`okänt id ${id}`);
+    };
+    // Ursprungsuttrycket (eller det sökta värdet) för slumpade v.
+    const mal = {
+      delaUpp: (v) => (v.b + p.k) / (v.a * v.b),
+      xAdd: (v) => v.x / p.p + (p.s * v.x) / p.q,
+      konjPlus: (v) => (v.x * v.x - p.c * p.c) / (v.x + p.c),
+      konjMinus: (v) => (v.x * v.x - p.c * p.c) / (v.x - p.c),
+      kvadrat: (v) => (v.x * v.x + 2 * p.s * p.c * v.x + p.c * p.c) / (v.x + p.s * p.c),
+      diff: (v) => (1 / v.x - 1 / v.y) / (1 / (v.x * v.y)),
+      summa: (v) => (1 / v.x + 1 / v.y) / (1 / (v.x * v.y)),
+      summaDelat: (v) => (1 / v.x + 1 / v.y) / (v.x + v.y),
+      losUtC: (v) => 1 / (1 / v.a + 1 / v.b), // c ur 1/a + 1/b = 1/c
+    }[p.typ];
+    const punkter = [1.7, 2.3, 3.1, 4.9, 7.3].map((t, i) => ({ x: t + 10, y: 2 * t + 1 + i, a: t, b: 3 * t + 2 }));
+    const stammer = (id) => {
+      const f = tolka(id);
+      if (p.typ === 'losUtY') {
+        // y = f(x) där x = (y + k)/y: välj y, räkna ut x, kontrollera att f(x) ger y tillbaka.
+        return punkter.every((v) => Math.abs(f({ x: (v.a + p.k) / v.a }) - v.a) < 1e-9);
+      }
+      return punkter.every((v) => Math.abs(f(v) - mal(v)) < 1e-9);
+    };
+    const ratta = [...new Set(p.ids)].filter(stammer);
+    if (ratta.length !== 1) throw new Error(`${ratta.length} alternativ stämmer`);
+    return ratta[0];
   },
 
   'xyz-brak-multdiv'(p) {

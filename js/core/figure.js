@@ -108,7 +108,8 @@
   /**
    * Triangel. vinklar = [vänster basvinkel, höger basvinkel] styr formen.
    * sidor: { bas, vanster, hoger }, vinkelEtiketter: { vanster, hoger, topp },
-   * hojd: etikett för streckad höjd, lika: markera lika ben, ratvinkel: 'vanster' | 'hoger'.
+   * hojd: etikett för streckad höjd, lika: markera lika ben, ratvinkel: 'vanster' | 'hoger',
+   * horn: { vanster, hoger, topp } – hörnens namn (t.ex. A, B, C), utanför triangeln.
    */
   function triangel(o) {
     let [a, b] = o.vinklar || [55, 68];
@@ -145,6 +146,12 @@
     body += sideLabel(A, C, B, s.vanster);
     body += sideLabel(B, C, A, s.hoger);
     if (o.lika) body += tick(A, C) + tick(B, C);
+    if (o.horn) {
+      const G = centroid([A, B, C]);
+      [[A, o.horn.vanster], [B, o.horn.hoger], [C, o.horn.topp]].forEach(([P, namn]) => {
+        if (namn) body += text(add(P, mul(unit(sub(P, G)), 14)), namn);
+      });
+    }
     return svg(body + caption(o.bildtext));
   }
 
@@ -242,10 +249,14 @@
     return svg(body);
   }
 
-  /** Koordinatsystem med rutnät och linjer genom givna punkter. */
+  /**
+   * Koordinatsystem med rutnät och linjer genom givna punkter.
+   * mini: liten variant för svarsalternativ (kvadratisk, färre siffror på axlarna).
+   */
   function koordinatsystem(o) {
     const { xmin, xmax, ymin, ymax } = o;
-    const w = W, h = 300;
+    const w = o.mini ? 200 : W, h = o.mini ? 200 : 300;
+    const fs = o.mini ? 20 : 10;
     const pad = 16;
     const s = Math.min((w - 2 * pad) / (xmax - xmin), (h - 2 * pad) / (ymax - ymin));
     const ox = (w - s * (xmax - xmin)) / 2, oy = (h - s * (ymax - ymin)) / 2;
@@ -256,8 +267,8 @@
     body += line(T([xmin, 0]), T([xmax, 0]), 'axis') + line(T([0, ymin]), T([0, ymax]), 'axis');
     body += text(add(T([xmax, 0]), [-6, -9]), 'x', { cls: 'tick' });
     body += text(add(T([0, ymax]), [9, 6]), 'y', { cls: 'tick' });
-    for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % (o.steg || 1) === 0) body += text(add(T([x, 0]), [0, 10]), String(x).replace('-', '−'), { cls: 'tick', size: 10 });
-    for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % (o.steg || 1) === 0) body += text(add(T([0, y]), [-8, 0]), String(y).replace('-', '−'), { cls: 'tick', anchor: 'end', size: 10 });
+    for (let x = xmin; x <= xmax; x++) if (x !== 0 && x % (o.steg || 1) === 0) body += text(add(T([x, 0]), [0, fs]), String(x).replace('-', '−'), { cls: 'tick', size: fs });
+    for (let y = ymin; y <= ymax; y++) if (y !== 0 && y % (o.steg || 1) === 0) body += text(add(T([0, y]), [-8, 0]), String(y).replace('-', '−'), { cls: 'tick', anchor: 'end', size: fs });
     for (const l of o.linjer || []) {
       // Förläng linjen genom punkterna till rutans kanter.
       const [x1, y1] = l.p1, [x2, y2] = l.p2;
@@ -286,6 +297,12 @@
         return f(s);
       });
       return `<div class="figurer">${svgs.join('')}</div>`;
+    },
+    /** Bara SVG:n för en figur, t.ex. en graf som svarsalternativ. */
+    svg(spec) {
+      const f = TYPER[spec.typ];
+      if (!f) throw new Error(`okänd figurtyp ${spec.typ}`);
+      return f(spec);
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

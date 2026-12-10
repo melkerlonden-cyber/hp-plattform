@@ -128,12 +128,29 @@ tillräckligt svår uppgift och inom delprovets tidsbudget.
 | 1 | lätt | inom tidsbudgeten |
 | 2 | medel | inom tidsbudgeten |
 | 3 | medel | inom 75 % av budgeten |
-| 4 | svår (svåra HP-uppgifter) | inom tidsbudgeten |
-| 5 | svår | inom 75 % av budgeten |
+| 4 | svår HP-uppgift (mallnivå 4) | inom tidsbudgeten |
+| 5 | svår HP-uppgift (mallnivå 4) | inom 75 % av budgeten |
 
 Banan räknas fram ur den sparade historiken, så befintlig statistik ger
 startnivån och inget sparat ändras. Den visas vid områdesvalet, i statistiken och
 på genomgångens sista kort; "Nivå klar!" visas kort när en nivå klaras.
+Mallar utan nivå 4 kräver sin högsta nivå på banans nivå 4–5.
+
+## Kalibrering mot riktiga HP
+
+Mallarnas nivåer motsvarar: 1 = lätt, 2 = medel, 3 = medelsvår HP-uppgift,
+4 = svår HP-uppgift. Nivå 3 och 4 i de kalibrerade mallarna kombinerar 2–3 begrepp
+och har fällor i skrivsättet (10⁻³ mot (−10)³, −2⁴ mot (−2)⁴, a⁻¹ när 0 < a < 1,
+bråk med variabler), KVA-geometri med minimal information (bara ett förhållande
+mellan sidor → triangelolikheten) och XYZ-uppgifter där svarsalternativen är grafer.
+
+**Mallversioner.** Sparade prov återskapas från (mall, nivå, seed). En mall som
+ändras får `version: 2` och läser `version` i `generate(rng, niva, { version })`;
+provreferenser sparar versionen (`v`), och referenser utan `v` är version 1.
+`test/fixtures/mall-v1.json` har fingeravtryck av version 1 för alla kvantitativa
+mallar, och `test/mallversioner.js` kräver att version 1 är oförändrad och att gamla
+prov återskapas som version 1. Kör `node test/mallversioner.js spara` bara när en ny
+mall läggs till – aldrig för att få en ändrad mall att passera.
 
 ## Matte och Svenska
 

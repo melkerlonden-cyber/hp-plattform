@@ -2,6 +2,12 @@
  * KVA – Potenser.
  * Nivå 2: stora potenser med olika baser (2³⁰ mot 3²⁰) och potenslagar.
  * Nivå 3: uttryck i n där n är ett positivt heltal.
+ *
+ * Version 2 (kalibrerad mot riktiga HP, version 1 behålls för gamla prov):
+ * Nivå 3: dessutom fällor i skrivsätt – 10⁻³ mot (−10)³, −2⁴ mot (−2)⁴ och
+ *         negativ exponent på negativ bas.
+ * Nivå 4: uttryck i a med ett villkor (0 < a < 1, a < 0, −1 < a < 0, a > 0):
+ *         a⁻¹, a⁻², a³ och (−a)². Testet provar många a i intervallet.
  */
 (function (root) {
   'use strict';
@@ -114,15 +120,91 @@
     };
   }
 
+  // ---------- Version 2 ----------
+  const F = HP.Frac;
+  const jmfF = (x, y) => ['B', 'C', 'A'][x.compare(y) + 1];
+  const negBas = (a) => `(${M}${a})`;
+
+  // Fällor i skrivsätt: { I, II } som HTML och som exakta värden.
+  const FALLOR = {
+    negExpMotNegBas: (a, e) => ({ I: P(a, `${M}${e}`), vI: new F(a).pow(-e), II: P(negBas(a), e), vII: new F(-a).pow(e),
+      why: `En negativ exponent ger ett positivt bråk, men en negativ bas med ${e % 2 ? 'udda' : 'jämn'} exponent blir ${e % 2 ? 'negativ' : 'positiv'}.` }),
+    minusPotens: (a, e) => ({ I: `${M}${P(a, e)}`, vI: new F(a).pow(e).neg(), II: P(negBas(a), e), vII: new F(-a).pow(e),
+      why: `${M}${P(a, e)} betyder ${M}(${P(a, e)}) – potensen räknas före minustecknet. I (${M}${a})<sup>${e}</sup> ingår minustecknet i basen.` }),
+    negBasNegExp: (a, e) => ({ I: P(negBas(a), `${M}${e}`), vI: new F(-a).pow(-e), II: P(a, `${M}${e}`), vII: new F(a).pow(-e),
+      why: `(${M}${a})<sup>${M}${e}</sup> = ${fmt.fracHtml('1', P(negBas(a), e))}: tecknet avgörs av om ${e} är jämnt eller udda.` }),
+    minusNegExp: (a, e) => ({ I: `${M}${P(a, `${M}${e}`)}`, vI: new F(a).pow(-e).neg(), II: P(negBas(a), `${M}${e}`), vII: new F(-a).pow(-e),
+      why: `${M}${P(a, `${M}${e}`)} = ${M}${fmt.fracHtml('1', P(a, e))}, och (${M}${a})<sup>${M}${e}</sup> = ${fmt.fracHtml('1', P(negBas(a), e))}.` }),
+  };
+
+  function fallor(rng) {
+    const typ = rng.pick(Object.keys(FALLOR));
+    const a = rng.pick([2, 3, 10]);
+    const e = a === 10 ? rng.int(2, 3) : rng.int(2, 4);
+    const f = FALLOR[typ](a, e);
+    const grund = jmfF(f.vI, f.vII);
+    const swapped = rng.chance(0.5);
+    const ratt = swapped ? SWAP[grund] : grund;
+    return {
+      info: '',
+      kvantitetI: swapped ? f.II : f.I,
+      kvantitetII: swapped ? f.I : f.II,
+      ratt,
+      losning: [f.why, `${f.I} = ${fmt.frac(f.vI)} och ${f.II} = ${fmt.frac(f.vII)}`, SLUT[ratt]],
+      params: { variant: 'fallor', typ, a, e, swapped },
+    };
+  }
+
+  // Uttryck i a med villkor. r = facit (kontrolleras i testet med många a i intervallet).
+  const fr = (n, d = 1) => new F(n, d);
+  const UTTR = {
+    inv: { html: P('a', `${M}1`), f: (a) => a.inv() },
+    inv2: { html: P('a', `${M}2`), f: (a) => a.pow(-2) },
+    a: { html: 'a', f: (a) => a },
+    kvadrat: { html: P('a', 2), f: (a) => a.pow(2) },
+    kub: { html: P('a', 3), f: (a) => a.pow(3) },
+    negKvadrat: { html: `${M}${P('a', 2)}`, f: (a) => a.pow(2).neg() },
+    kvadratNeg: { html: `(${M}a)<sup>2</sup>`, f: (a) => a.neg().pow(2) },
+  };
+  const VAR_PAR = [
+    { id: 'inv-a01', info: '0 < a < 1', I: 'inv', II: 'a', r: 'A', ex: [fr(1, 2)], why: `${UTTR.inv.html} = ${fmt.fracHtml('1', 'a')} är större än 1 när 0 < a < 1, medan a är mindre än 1.` },
+    { id: 'inv2-inv01', info: '0 < a < 1', I: 'inv2', II: 'inv', r: 'A', ex: [fr(1, 2), fr(1, 4)], why: `${UTTR.inv2.html} = ${UTTR.inv.html} · ${UTTR.inv.html}, och ${UTTR.inv.html} > 1, så ${UTTR.inv2.html} > ${UTTR.inv.html}.` },
+    { id: 'kvadrat-a01', info: '0 < a < 1', I: 'kvadrat', II: 'a', r: 'B', ex: [fr(1, 2)], why: `${UTTR.kvadrat.html} = a · a, och att multiplicera med ett tal mellan 0 och 1 gör talet mindre.` },
+    { id: 'inv-inv2neg', info: 'a < 0', I: 'inv', II: 'inv2', r: 'B', ex: [fr(-2), fr(-1, 2)], why: `${UTTR.inv.html} har samma tecken som a och är negativt, men ${UTTR.inv2.html} = ${fmt.fracHtml('1', P('a', 2))} är alltid positivt.` },
+    { id: 'inv-apos', info: 'a > 0', I: 'inv', II: 'a', r: 'D', ex: [fr(1, 2), fr(2)], why: `Om a < 1 är ${UTTR.inv.html} störst, men om a > 1 är a störst.` },
+    { id: 'kub-a-m10', info: `${M}1 < a < 0`, I: 'kub', II: 'a', r: 'A', ex: [fr(-1, 2)], why: `Båda är negativa, men ${UTTR.kub.html} ligger närmare 0 än a när ${M}1 < a < 0.` },
+    { id: 'kub-a-mm1', info: `a < ${M}1`, I: 'kub', II: 'a', r: 'B', ex: [fr(-2)], why: `När a < ${M}1 blir ${UTTR.kub.html} mer negativt än a.` },
+    { id: 'kvadratneg', info: 'a ≠ 0', I: 'kvadratNeg', II: 'negKvadrat', r: 'A', ex: [fr(-3), fr(2)], why: `(${M}a)<sup>2</sup> = ${P('a', 2)} är positivt, medan ${M}${P('a', 2)} = ${M}(${P('a', 2)}) är negativt.` },
+  ];
+
+  function medVillkor(rng) {
+    const par = rng.pick(VAR_PAR);
+    const swapped = rng.chance(0.5);
+    const ratt = swapped ? SWAP[par.r] : par.r;
+    const I = UTTR[par.I], II = UTTR[par.II];
+    const test = par.ex.map((a) => `a = ${fmt.frac(a)}: ${I.html} = ${fmt.frac(I.f(a))} och ${II.html} = ${fmt.frac(II.f(a))}`);
+    return {
+      info: `${par.info}`,
+      kvantitetI: swapped ? II.html : I.html,
+      kvantitetII: swapped ? I.html : II.html,
+      ratt,
+      losning: [`Testa med ${test.length > 1 ? 'tal' : 'ett tal'} i intervallet: ${test.join('; ')}.`, par.why, SLUT[ratt]],
+      params: { variant: 'villkor', id: par.id, swapped },
+    };
+  }
+
   HP.registerTemplate({
     id: 'kva-potenser',
     delprov: 'KVA',
     omrade: 'potenser',
     titel: 'Jämför potenser',
-    nivaer: [2, 3],
-    generate(rng, niva) {
+    nivaer: [2, 3, 4],
+    version: 2,
+    generate(rng, niva, { version = 1 } = {}) {
       if (niva === 2) return rng.chance(0.5) ? olikaBaser(rng) : lagar(rng);
-      return medN(rng);
+      if (version < 2) return medN(rng);
+      if (niva === 3) return rng.chance(0.5) ? medN(rng) : fallor(rng);
+      return medVillkor(rng);
     },
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

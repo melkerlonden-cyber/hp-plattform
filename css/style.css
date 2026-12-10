@@ -2410,3 +2410,33 @@ body[data-vy='las'] .del-rad {
 .kalla-raknare {
   display: block;
 }
+
+/* Grafer som svarsalternativ (XYZ: välj rätt graf) */
+.alt-text .figur {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  margin: 0.2rem 0;
+}
+
+/* Fyra grafer: två och två i bredd, så att de syns samtidigt även i mobilen. */
+.alternativ:has(.alt-text .figur) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.alternativ:has(.alt-text .figur) .alt {
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 0.5rem 0.3rem;
+}
+
+.alternativ:has(.alt-text .figur) .alt-text {
+  width: 100%;
+}
+
+.alternativ:has(.alt-text .figur) .alt-text .figur {
+  width: 100%;
+}

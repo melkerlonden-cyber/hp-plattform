@@ -1,0 +1,195 @@
+{
+ "xyz-procent-forandring": {
+  "1": "11h6my3",
+  "2": "ln3x62",
+  "3": "fv91bm"
+ },
+ "xyz-procent-andel": {
+  "1": "i13xeu",
+  "2": "8xa2x2",
+  "3": "lodfzr"
+ },
+ "xyz-brak-addsub": {
+  "1": "137m50b",
+  "2": "1qu55u4"
+ },
+ "xyz-brak-multdiv": {
+  "2": "o1urez",
+  "3": "2p0y5z"
+ },
+ "xyz-ekvation-linjar": {
+  "1": "aq1yz1"
+ },
+ "xyz-ekvation-parentes": {
+  "2": "gxipzi",
+  "3": "o2ria7"
+ },
+ "xyz-potenser": {
+  "1": "1jjfw13",
+  "2": "1ieenzh",
+  "3": "1ivbsh4"
+ },
+ "xyz-geometri-area": {
+  "1": "19x33y8",
+  "2": "15y7i5g",
+  "3": "1gdjcte"
+ },
+ "xyz-geometri-vinklar": {
+  "1": "autf57",
+  "2": "18roo4s",
+  "3": "tegut0"
+ },
+ "xyz-medelvarde": {
+  "1": "v2jxup",
+  "2": "80ybyp",
+  "3": "1bkcn3b"
+ },
+ "xyz-funktion-linjar": {
+  "1": "88odcf",
+  "2": "k9qrn9",
+  "3": "1e6aqu4"
+ },
+ "xyz-rata-linjen": {
+  "1": "j4n932",
+  "2": "vn88hy",
+  "3": "1lfokta"
+ },
+ "xyz-funktion-graf": {
+  "1": "yd2xgz",
+  "2": "a3191p",
+  "3": "1kagyfi"
+ },
+ "xyz-olikheter": {
+  "1": "1ll9rzg",
+  "2": "32ypd3",
+  "3": "1yl60e3"
+ },
+ "xyz-sannolikhet-kulor": {
+  "1": "1aj304d",
+  "2": "13yp9eq",
+  "3": "1jarkz2"
+ },
+ "xyz-sannolikhet-tarning": {
+  "1": "je9mgh",
+  "2": "ujhhfc",
+  "3": "n1z143"
+ },
+ "xyz-kombinatorik-grund": {
+  "1": "6v8053",
+  "2": "1hl3rbu",
+  "3": "2rv54z"
+ },
+ "xyz-kombinatorik-urval": {
+  "1": "11bg7be",
+  "2": "1ish1ik",
+  "3": "lx69bp"
+ },
+ "xyz-kvadreringsregler": {
+  "1": "xj7li0",
+  "2": "f0es29",
+  "3": "1u43azl"
+ },
+ "xyz-kvadrering-ekvation": {
+  "1": "1ef87qm",
+  "2": "5o0677",
+  "3": "513s4o"
+ },
+ "xyz-hastighet": {
+  "1": "1nva3zz",
+  "2": "bwx9l1",
+  "3": "bbwgg0"
+ },
+ "xyz-hastighet-mote": {
+  "1": "i165qb",
+  "2": "1pga0w7",
+  "3": "1egooq4"
+ },
+ "xyz-blandningar": {
+  "1": "18tj9tz",
+  "2": "1wrea3d",
+  "3": "16hmjo4"
+ },
+ "xyz-pris-rabatt": {
+  "1": "b1ulzr",
+  "2": "ngddqz",
+  "3": "lfnnuj"
+ },
+ "xyz-proportionalitet": {
+  "1": "156zirj",
+  "2": "1inyg83",
+  "3": "3hnsl"
+ },
+ "kva-algebra-x": {
+  "2": "1pkn3r3",
+  "3": "ha92uy"
+ },
+ "kva-procent": {
+  "1": "1tu2mqt",
+  "2": "ymya5b",
+  "3": "1o9pdap"
+ },
+ "kva-potenser": {
+  "2": "8rs6ja",
+  "3": "1c12rbq"
+ },
+ "kva-geometri": {
+  "2": "1uegewb",
+  "3": "1trt5zj"
+ },
+ "kva-statistik": {
+  "2": "b7rt64",
+  "3": "1betc0n"
+ },
+ "kva-funktioner": {
+  "2": "1qpaz5j",
+  "3": "gy3qz1"
+ },
+ "kva-olikheter": {
+  "2": "1q56sch",
+  "3": "1dykia9"
+ },
+ "kva-sannolikhet": {
+  "2": "14fa0on",
+  "3": "wkrp6l"
+ },
+ "kva-kvadreringsregler": {
+  "2": "ucr8qe",
+  "3": "u1on2k"
+ },
+ "kva-hastighet": {
+  "2": "1771bb3",
+  "3": "1yz8lqt"
+ },
+ "nog-alder": {
+  "2": "1sv3poj",
+  "3": "1sv3poj"
+ },
+ "nog-pris": {
+  "2": "1kgsqt",
+  "3": "1kgsqt"
+ },
+ "nog-ekvationssystem": {
+  "2": "gebxth",
+  "3": "gebxth"
+ },
+ "nog-delbarhet": {
+  "2": "ypmzau",
+  "3": "ypmzau"
+ },
+ "nog-procent": {
+  "2": "1lorwyl",
+  "3": "1lorwyl"
+ },
+ "nog-geometri": {
+  "2": "1vf0cy7",
+  "3": "1vf0cy7"
+ },
+ "nog-medelvarde": {
+  "2": "1ujyt8x",
+  "3": "1ujyt8x"
+ },
+ "nog-hastighet": {
+  "2": "1nlfzkv",
+  "3": "1nlfzkv"
+ }
+}

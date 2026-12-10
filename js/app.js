@@ -6,7 +6,7 @@
   const HP = window.HP;
   const $ = (s) => document.querySelector(s);
   const BOKSTAV = ['A', 'B', 'C', 'D', 'E'];
-  const NIVA_NAMN = { 1: 'Lätt', 2: 'Medel', 3: 'Svår' };
+  const NIVA_NAMN = { 1: 'Lätt', 2: 'Medel', 3: 'HP-medel', 4: 'HP-svår' };
   const SETTINGS_KEY = 'hp-plattform:installningar';
   const SMART_KEY = 'hp-plattform:smart-val'; // valen inför smart träning, per del
   const DEL_KEY = 'hp-plattform:del'; // vald del: 'kvant' (Matte) eller 'verbal' (Svenska)
@@ -176,7 +176,7 @@
 
     renderValdBana();
 
-    const nivaer = [1, 2, 3].map((n) => ({
+    const nivaer = [1, 2, 3, 4].map((n) => ({
       value: n,
       label: `${n} · ${NIVA_NAMN[n]}`,
       disabled: HP.findVariants({ delprov: f.delprov || undefined, omrade: f.omrade || undefined, niva: n, del: state.del }).length === 0,
