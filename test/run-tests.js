@@ -212,7 +212,9 @@ function checkNogAntaganden(t, task, korning) {
   const text = [task.fraga, task.info].join(' ').replace(/<[^>]+>/g, ' ');
   if (/heltal/i.test(text)) return [];
   if (t.heltalAvSammanhang) {
-    return text.includes(t.heltalAvSammanhang) ? [] : [`mallen hänvisar till sammanhanget "${t.heltalAvSammanhang}", men det står inte i texten`];
+    // En fras eller en lista med fraser (t.ex. en per scenario) – någon av dem måste stå i texten.
+    const fraser = [].concat(t.heltalAvSammanhang);
+    return fraser.some((s) => text.includes(s)) ? [] : [`mallen hänvisar till sammanhanget "${fraser.join('" / "')}", men det står inte i texten`];
   }
   if (korning >= DECIMAL_KORNINGAR) return [];
   const dec = checkers._nogDecimal[t.id];

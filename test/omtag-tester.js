@@ -64,7 +64,13 @@ function testaOmtag(HP, korningar = 6) {
           }
           // Tvillingens steg bygger på tvillingens tal, inte originalets.
           const tvS = O.saHarLoser(tv, tv.alternativ.findIndex((_, j) => j !== tv.rattIndex));
-          if (tal(tvS.steg.join(' ')).join() === stegtal.join()) sammaTal[t.id] = (sammaTal[t.id] || 0) + 1;
+          // Uppgifter utan egna tal (t.ex. NOG-logik, där bara markörerna (1) och (2) är siffror)
+          // jämförs på hela texten: tvillingen ska ha andra namn och villkor.
+          const innehall = (steg) => {
+            const t2 = tal(steg.join(' '));
+            return t2.every((x) => x === '1' || x === '2') ? utanHtml(steg.join(' ')) : t2.join();
+          };
+          if (innehall(tvS.steg) === innehall(s.steg)) sammaTal[t.id] = (sammaTal[t.id] || 0) + 1;
           korn[t.id] = (korn[t.id] || 0) + 1;
         }
       }

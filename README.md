@@ -143,6 +143,13 @@ Mallarnas nivåer motsvarar: 1 = lätt, 2 = medel, 3 = medelsvår HP-uppgift,
 och har fällor i skrivsättet (10⁻³ mot (−10)³, −2⁴ mot (−2)⁴, a⁻¹ när 0 < a < 1,
 bråk med variabler), KVA-geometri med minimal information (bara ett förhållande
 mellan sidor → triangelolikheten) och XYZ-uppgifter där svarsalternativen är grafer.
+NOG har ett område för logik (vem fick vilken post, vilka tre av fem fick medalj) –
+2–3 av 6 NOG-uppgifter i riktiga prov är sådana. Facit räknas fram genom att gå
+igenom alla möjliga fördelningar, och testet gör samma uppräkning med egen kod.
+
+Mallar med nivå 4: XYZ potenser, bråk med variabler och välj rätt graf; KVA
+potenser, geometri och algebra; NOG logik. Övriga områden har ännu sin nivå 3 som
+högsta nivå.
 
 **Mallversioner.** Sparade prov återskapas från (mall, nivå, seed). En mall som
 ändras får `version: 2` och läser `version` i `generate(rng, niva, { version })`;

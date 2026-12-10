@@ -615,6 +615,18 @@ Object.assign(module.exports, {
     };
   },
 
+  logik(d) {
+    // Räkna upp: alla ordningar av personerna, och alla delmängder med rätt antal medaljörer.
+    const perm = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perm([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
+    let medaljsatt = 0;
+    for (let m = 0; m < 1 << d.deltagare; m++) {
+      let antal = 0;
+      for (let i = 0; i < d.deltagare; i++) antal += (m >> i) & 1;
+      if (antal === d.medaljer) medaljsatt++;
+    }
+    return { ordningar: perm([...Array(d.personer).keys()]).length, medaljsatt };
+  },
+
   alder(d) {
     // Hitta åldrarna genom prövning
     const par = (summa, skillnad) => steg(0, 200).map((y) => [y + skillnad, y]).find(([x, y]) => x + y === summa);

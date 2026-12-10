@@ -34,6 +34,7 @@
     proportionalitet: 'Proportionalitet',
     alder: 'Ålder',
     heltal: 'Delbarhet och heltal',
+    logik: 'Logik',
     tabeller: 'Tabeller',
     stapeldiagram: 'Stapeldiagram',
     linjediagram: 'Linjediagram',

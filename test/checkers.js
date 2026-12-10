@@ -420,7 +420,68 @@ module.exports = {
 
   // ---------------- KVA ----------------
 
+  'nog-logik'(p) {
+    // Räkna upp alla världar med egen kod: permutationer av tre roller, eller vilka tre av fem
+    // som fick medalj. Ett påstående räcker om alla världar som uppfyller det ger samma svar.
+    const perm = (xs) => (xs.length <= 1 ? [xs] : xs.flatMap((x, i) => perm([...xs.slice(0, i), ...xs.slice(i + 1)]).map((r) => [x, ...r])));
+    let varldar, sant, svar;
+    if (p.variant === 'tilldelning') {
+      varldar = perm([0, 1, 2]); // varld[person] = roll (0 = först/ordförande)
+      sant = (c, v) => ({
+        eq: v[c.p] === c.r,
+        neq: v[c.p] !== c.r,
+        varken: v[c.p] !== c.r && v[c.q] !== c.r,
+        antingen: v[c.p] === c.r || v[c.q] === c.r,
+        fore: v[c.p] < v[c.q],
+      })[c.typ];
+      svar = (v) => (p.omRoll ? v.findIndex((r) => r === p.mal) : v[p.mal]);
+    } else {
+      varldar = [];
+      for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) for (let c = b + 1; c < 5; c++) varldar.push([0, 1, 2, 3, 4].map((i) => (i === a || i === b || i === c ? 1 : 0)));
+      sant = (c, v) => ({
+        fick: v[c.p] === 1,
+        ingen: v[c.p] === 0,
+        minstEn: v[c.p] === 1 || v[c.q] === 1,
+        hogstEn: !(v[c.p] === 1 && v[c.q] === 1),
+        bada: v[c.p] === 1 && v[c.q] === 1,
+      })[c.typ];
+      svar = (v) => v[p.vem];
+    }
+    const racker = (pst) => {
+      const kvar = varldar.filter((v) => pst.every((c) => sant(c, v)));
+      if (!kvar.length) throw new Error('påståendena motsäger varandra');
+      return new Set(kvar.map(svar)).size === 1;
+    };
+    const r1 = racker(p.p1), r2 = racker(p.p2);
+    return r1 && r2 ? 'D' : r1 ? 'A' : r2 ? 'B' : racker([...p.p1, ...p.p2]) ? 'C' : 'E';
+  },
+
   'kva-algebra-x'(p) {
+    if (p.variant === 'medelSystem') {
+      // (x + y)/2 = p och (x + q)/2 = y  ⇔  x + y = 2p, x − 2y = −q. Cramers regel.
+      const det = 1 * -2 - 1 * 1;
+      const x = (2 * p.p * -2 - 1 * -p.q) / det;
+      return maybeSwap(kvaFromSamples([[x, p.c]], 1e-9), p.swapped);
+    }
+    if (p.variant === 'tva') {
+      // Slumpade (x, y) som uppfyller villkoret, med egna formler.
+      const r = makeLcg(4242);
+      const tal = (lo, hi) => lo + (hi - lo) * r();
+      const DEF = {
+        'y-pos': [() => [tal(-10, 10), tal(0.01, 10)], (x, y) => x - y, (x, y) => 3 * x - 2 * y],
+        '0xy': [() => { const x = tal(0.01, 10); return [x, x + tal(0.01, 10)]; }, (x, y) => x + 2 * y, (x, y) => 2 * x + y],
+        'xy-1': [() => { const x = (r() < 0.5 ? -1 : 1) * tal(0.05, 10); return [x, -1 / x]; }, (x, y) => x - y, () => 0],
+        'xy-1pos': [() => { const x = tal(0.05, 10); return [x, -1 / x]; }, (x, y) => x - y, () => 0],
+        kvot: [() => { const y = tal(0.01, 10); return [y + tal(0.01, 10), y]; }, (x, y) => (x + 1) / (y + 1), (x, y) => x / y],
+        kvotInv: [() => { const y = tal(0.01, 10); return [y + tal(0.01, 10), y]; }, (x, y) => x / y, (x, y) => y / x],
+      }[p.id];
+      const pairs = [];
+      for (let i = 0; i < 2000; i++) {
+        const [x, y] = DEF[0]();
+        pairs.push([DEF[1](x, y), DEF[2](x, y)]);
+      }
+      return maybeSwap(kvaFromSamples(pairs, 1e-12), p.swapped);
+    }
     // Egen tabell över uttrycken, utvärderade med vanliga flyttal.
     const exprs = [
       [(x) => x, (x) => x * x],
