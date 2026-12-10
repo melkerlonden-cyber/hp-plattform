@@ -234,6 +234,15 @@ togs bort eller skrevs om.
   (eller tiden tar slut) och nästa del startar först på knapptryck; pausen sparas om
   sidan laddas om. Syns under både Matte och Svenska; resultatet visas per delprov.
 
+## Riktiga prov
+
+Provvyn har en sektion "Riktiga prov" med länkar till UHR:s gamla högskoleprov,
+facit och normering på studera.nu (översiktssidan, senaste provet och hur resultatet
+räknas fram), och en kort text om hur man jämför svårigheten: andel rätt per delprov
+på ett riktigt provpass mot samma provpass här. Bara länkar – inget provinnehåll
+kopieras in i appen. `test/kallor-tester.js` kräver att länkarna går till
+studera.nu/hogskoleprov, öppnas i ny flik och att sektionen inte innehåller provfrågor.
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`

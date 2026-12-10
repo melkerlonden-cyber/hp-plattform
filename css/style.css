@@ -2345,3 +2345,29 @@ body[data-vy='las'] .del-rad {
   margin: 0.2rem 0;
   font-variant-numeric: lining-nums;
 }
+
+/* ---------- Riktiga prov och källor ---------- */
+.riktiga-prov h2 {
+  margin-top: 0;
+}
+
+.riktiga-prov h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.kall-lankar,
+.jamfor-steg {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.kall-lankar li,
+.jamfor-steg li {
+  margin: 0.35rem 0;
+}
+
+.kall-lankar a,
+.kalla a {
+  overflow-wrap: anywhere;
+}
