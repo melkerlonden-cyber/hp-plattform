@@ -88,6 +88,17 @@
         `x = ${fmt.num(nytt)} / ${faktor(s * p)} = ${fmt.num(orig)}`,
         `Kontroll: ${fmt.num(orig)} · ${faktor(s * p)} = ${fmt.num(nytt)}. Svar: ${kr(orig)}`,
       ],
+      snabbvag: (built) =>
+        HP.snabbBakvant(
+          built,
+          `Räkna framåt från svarsalternativen: vilket pris blir ${kr(nytt)} efter ${upp ? 'höjningen' : 'sänkningen'}?`,
+          (x) => {
+            const vl = (x * (100 + s * p)) / 100;
+            if (!HP.engine.isNice(vl, 2)) return null; // mellanledet skulle behöva avrundas
+            return { vl, hl: nytt, text: `${fmt.num(x)} · ${faktor(s * p)} = ${fmt.num(vl)}${Math.abs(vl - nytt) < 1e-9 ? '' : `, inte ${fmt.num(nytt)}`}` };
+          },
+          { namn: 'priset' }
+        ),
       params: { typ: 'baklanges', nytt, p: s * p },
     };
   }

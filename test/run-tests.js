@@ -36,6 +36,7 @@ const lagring = require('./lagring-tester.js');
 const omtag = require('./omtag-tester.js');
 const banor = require('./banor-tester.js');
 const losning = require('./losning-tester.js');
+const snabbvag = require('./snabbvag-kontroller.js');
 
 const problems = [];
 
@@ -66,6 +67,8 @@ function textsOf(task) {
     ...task.alternativ.map((a) => a.html),
     ...task.alternativ.map((a) => a.misstag || ''),
     ...task.losning,
+    ...(task.snabbvag ? task.snabbvag.steg : []),
+    task.kannaIgen ? task.kannaIgen.text : undefined,
   ].filter((t) => t !== undefined);
 }
 
@@ -1023,6 +1026,12 @@ if (!FILTER || 'omtag'.includes(FILTER)) {
 if (!FILTER || 'losning'.includes(FILTER) || 'kombinatorik'.includes(FILTER)) {
   const fel = losning.testaKannaIgen(HP);
   rows.push({ id: 'känn igen typen (kombinatorik)', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
+if (!FILTER || 'losning'.includes(FILTER) || 'snabbvag'.includes(FILTER)) {
+  const fel = snabbvag.testaSnabbvagar(HP);
+  rows.push({ id: 'snabbväg (HP)', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
   failed += fel.length;
 }
 

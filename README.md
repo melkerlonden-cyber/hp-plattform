@@ -98,6 +98,18 @@ inte; blir det samma utfall (grupp, handskakning) delar man med antalet ordninga
 Testet (`node test/run-tests.js losning`) har en egen tabell över vilka typer som
 är ordnade och vad man delar med, och kontrollerar att exemplet kommer ur uppgiften.
 
+**Snabbväg (HP).** När en snabb HP-väg finns visas den först, märkt "Snabbväg (HP)",
+och den fullständiga uträkningen efteråt: testa svarsalternativen bakvänt (linjära
+ekvationer, parentesekvationer, pris före en procentförändring), balansmetoden för
+medelvärde och saknat tal, överslag och uteslutning (sammanvägt medelvärde) och för
+KVA att förenkla båda sidor lika (kvadrerings-/konjugatregeln med tal, procent av).
+En snabbväg visas bara om den fungerar för just den uppgiften – t.ex. inte om ett
+alternativ är ett bråk som inte går att pröva i huvudet, om ett mellanled skulle
+behöva avrundas, eller om överslaget lämnar mer än ett alternativ.
+`test/snabbvag-kontroller.js` räknar om varje snabbväg med samma tal (sätter själv in
+alternativen, räknar avvikelserna, gör uteslutningen), kontrollerar att varje tal i
+texten är ett omräknat tal och att typerna i `TACKNING` faktiskt får en snabbväg.
+
 ## Nivåbanor
 
 Varje område har en bana med nivå 1–5 (`js/banor.js`). En nivå är klar vid minst

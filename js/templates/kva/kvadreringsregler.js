@@ -44,9 +44,27 @@
     }
     const grund = jmf(vI, vII);
     const v = vand(rng, I, II, grund);
+    // Snabbväg: förenkla båda sidor lika – stryk det som är gemensamt.
+    const [s0, s1] = v.swapped ? ['II', 'I'] : ['I', 'II']; // s0 är sidan med ${N + d}…
+    const kvar0 = typ === 'kvadrat' ? 2 * N * d : typ === 'konjugat' ? 0 : -d * d;
+    const steg =
+      typ === 'kvadrat'
+        ? [
+            `Utveckla ${s0}: (${N} + ${d})² = ${N}² + 2 · ${N} · ${d} + ${d}².`,
+            `Stryk ${N}² + ${d}² på båda sidor. Kvar: ${s0}: 2 · ${N} · ${d} = ${n(kvar0)} och ${s1}: 0.`,
+          ]
+        : typ === 'konjugat'
+          ? [`Konjugatregeln på ${s0}: (${N} + ${d})(${N} ${M} ${d}) = ${N}² ${M} ${d}².`, `Båda sidor är ${N}² ${M} ${d}² – stryk lika på båda sidor. Kvar: 0 och 0.`]
+          : [
+              `Konjugatregeln på ${s0}: (${N} + ${d})(${N} ${M} ${d}) = ${N}² ${M} ${d}².`,
+              `Stryk ${N}² på båda sidor. Kvar: ${s0}: ${M}${d}² = ${n(kvar0)} och ${s1}: 0.`,
+            ];
+    steg.push(`Alltså ${{ A: 'är I större', B: 'är II större', C: 'är I lika med II' }[v.ratt]}.`);
+    const kvar = v.swapped ? { I: 0, II: kvar0 } : { I: kvar0, II: 0 };
     return {
       info: '',
       ...v,
+      snabbvag: { metod: 'forenkla', kvar, steg },
       losning: [why, `(I = ${n(v.swapped ? vII : vI)}, II = ${n(v.swapped ? vI : vII)} – men det går att avgöra utan att räkna ut talen.)`, SLUT[v.ratt]],
       params: { variant: 'medTal', N, d, typ, swapped: v.swapped },
     };

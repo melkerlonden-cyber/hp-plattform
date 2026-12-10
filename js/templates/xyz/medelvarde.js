@@ -18,6 +18,55 @@
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
   }
 
+  /** Balansmetoden: gissa ett av talen och räkna med avvikelserna från det. */
+  function balans(xs, g) {
+    const avv = xs.map((x) => x - g);
+    const summa = sum(avv);
+    const tillagg = summa / xs.length;
+    return {
+      metod: 'balans',
+      gissning: g,
+      avvikelser: avv,
+      summa,
+      svar: g + tillagg,
+      steg: [
+        `Gissa ${g} och räkna bara avvikelserna: ${avv.map(HP.medTecken).join(', ')}.`,
+        `Summan av avvikelserna är ${HP.medTecken(summa)}, delat på ${xs.length} tal: ${HP.medTecken(tillagg)}.`,
+        `Medelvärdet: ${g}${fmt.signed(tillagg)} = ${n(g + tillagg)}`,
+      ],
+    };
+  }
+
+  /**
+   * Överslag: det sammanvägda medelvärdet ligger mellan gruppernas medelvärden och
+   * närmare den större gruppens. Visas bara om det utesluter alla fel alternativ.
+   */
+  function overslag(built, n1, m1, n2, m2) {
+    const B = HP.engine.BOKSTAVER;
+    const lo = Math.min(m1, m2), hi = Math.max(m1, m2), mitt = (m1 + m2) / 2;
+    const [nStor, mStor, nLiten] = n1 > n2 ? [n1, m1, n2] : [n2, m2, n1];
+    const ovanfor = mStor > mitt;
+    const skal = [];
+    let kvar = null;
+    built.alternativ.forEach((a, i) => {
+      if (!(a.num > lo && a.num < hi)) skal.push(`${B[i]} (${n(a.num)}) ligger inte mellan ${lo} och ${hi}`);
+      else if (ovanfor ? !(a.num > mitt) : !(a.num < mitt)) skal.push(`${B[i]} (${n(a.num)}) ligger inte närmare ${mStor} än mittpunkten ${n(mitt)}`);
+      else if (kvar === null) kvar = i;
+      else kvar = -1;
+    });
+    if (kvar !== built.rattIndex) return null; // uteslutningen räcker inte – visa ingen snabbväg
+    return {
+      metod: 'overslag',
+      kvar: B[kvar],
+      uteslutna: skal.map((x) => x[0]),
+      steg: [
+        `Överslag: svaret ligger mellan ${lo} och ${hi}, närmare ${mStor} eftersom den gruppen är större (${nStor} mot ${nLiten}).`,
+        `Uteslut: ${skal.join('; ')}.`,
+        `Bara ${B[kvar]} är kvar.`,
+      ],
+    };
+  }
+
   function niva1(rng) {
     const antal = rng.pick([4, 5, 6]);
     let xs;
@@ -37,6 +86,7 @@
           { varde: (sorterad[0] + sorterad[antal - 1]) / 2, misstag: 'Medelvärdet av största och minsta talet är inte medelvärdet av alla tal.' },
         ],
         losning: [`Summan: ${xs.join(' + ')} = ${S}`, `Medelvärdet: ${S} / ${antal} = ${n(m)}`],
+        snabbvag: balans(xs, sorterad[Math.floor(antal / 2)]),
         params: { typ: 'medel', xs },
       };
     }
@@ -78,6 +128,22 @@
         { varde: (antal - 1) * M - sum(givna), misstag: `Summan av alla tal är ${antal} · ${M}, inte ${antal - 1} · ${M}.` },
         { varde: sum(givna) / (antal - 1), misstag: 'Det är medelvärdet av de givna talen.' },
       ],
+      snabbvag: (() => {
+        const avv = givna.map((x) => x - M);
+        const summa = sum(avv);
+        return {
+          metod: 'balans',
+          gissning: M,
+          avvikelser: avv,
+          summa,
+          svar: M - summa,
+          steg: [
+            `Jämför de givna talen med medelvärdet ${M}: ${avv.map(HP.medTecken).join(', ')}.`,
+            `Alla avvikelser ska ta ut varandra. Nu är summan ${HP.medTecken(summa)}, så det saknade talet ska avvika ${HP.medTecken(-summa)}.`,
+            `Det saknade talet: ${M}${fmt.signed(-summa)} = ${n(M - summa)}`,
+          ],
+        };
+      })(),
       losning: [
         `Summan av alla ${antal} tal = ${antal} · ${M} = ${antal * M}`,
         `Summan av de givna: ${givna.join(' + ')} = ${sum(givna)}`,
@@ -112,6 +178,7 @@
         { varde: (n1 * m2 + n2 * m1) / (n1 + n2), misstag: 'Du kopplade ihop antalet i den ena gruppen med medelvärdet i den andra.' },
       ],
       fyllnad: [Math.round(tot) !== tot ? Math.round(tot) : tot + 2, tot + 1, tot - 1],
+      snabbvag: (built) => overslag(built, n1, m1, n2, m2),
       losning: [
         `Totalsumma: ${n1} · ${m1} + ${n2} · ${m2} = ${n1 * m1} + ${n2 * m2} = ${n1 * m1 + n2 * m2}`,
         `Medelvärde: ${n1 * m1 + n2 * m2} / ${n1 + n2} = ${n(tot)}`,

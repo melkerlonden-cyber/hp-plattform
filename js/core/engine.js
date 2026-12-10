@@ -221,6 +221,8 @@
       e.message = `Mall ${template.id} (nivå ${niva}, seed ${seed}): ${e.message}`;
       throw e;
     }
+    // Snabbvägen kan bero på de färdiga alternativen (t.ex. bakvänt) – då är den en funktion.
+    const snabbvag = typeof raw.snabbvag === 'function' ? raw.snabbvag(built) : raw.snabbvag || null;
     return {
       mall: template.id,
       titel: template.titel,
@@ -237,10 +239,37 @@
       // Känn igen typen (t.ex. byt plats-testet i kombinatorik): { text, ordning }
       kannaIgen: raw.kannaIgen || null,
       // Snabbväg (HP): { metod, steg: [...] } – verifieras av testet med samma tal
-      snabbvag: raw.snabbvag || null,
+      snabbvag,
       params: raw.params || {},
     };
   };
+
+  /**
+   * Snabbväg "testa svarsalternativen bakvänt": sätt in alternativen i tur och ordning
+   * (A, B, …) tills ett stämmer. prova(x) → { vl, hl, text } eller null om alternativet inte
+   * går att pröva snabbt. Returnerar null om metoden inte fungerar för just den här uppgiften
+   * (ett alternativ går inte att pröva, eller fel alternativ råkar stämma).
+   */
+  HP.snabbBakvant = function (built, intro, prova, opt = {}) {
+    const steg = [intro];
+    const prov = [];
+    for (let i = 0; i < built.alternativ.length; i++) {
+      const x = built.alternativ[i].num;
+      if (!Number.isFinite(x) || (opt.heltal && !Number.isInteger(x))) return null;
+      const r = prova(x);
+      if (!r) return null;
+      const ok = Math.abs(r.vl - r.hl) < 1e-9;
+      if (ok !== (i === built.rattIndex)) return null;
+      steg.push(`${BOKSTAVER[i]}: ${opt.namn || 'x'} = ${fmt.num(x)} ger ${r.text} ${ok ? '✓' : '✗'}`);
+      prov.push({ bokstav: BOKSTAVER[i], x, vl: r.vl, hl: r.hl, ok });
+      if (ok) break;
+    }
+    steg.push(`Rätt svar: ${BOKSTAVER[built.rattIndex]}`);
+    return { metod: 'bakvant', prov, steg };
+  };
+
+  /** Tal med tecken framför: +3, −2, 0. */
+  HP.medTecken = (x) => (x > 0 ? '+' + fmt.num(x) : x < 0 ? fmt.MINUS + fmt.num(-x) : '0');
 
   HP.engine = { toOption, numKey, isNice, BOKSTAVER, NOG_BOKSTAVER };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

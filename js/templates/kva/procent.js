@@ -43,6 +43,15 @@
         `II: ${fmt.num(q / 100)} · ${b} = ${n(II)}`,
         ratt === 'C' && p === b ? `Bra att känna till: p % av a är alltid lika med a % av p, eftersom p · a / 100 = a · p / 100. ${slutsats(ratt)}` : slutsats(ratt),
       ],
+      snabbvag: {
+        metod: 'forenkla',
+        kvar: { I: p * a, II: q * b },
+        steg: [
+          `Förenkla båda sidor lika: dela båda med 100 och jämför ${p} · ${a} med ${q} · ${b}.`,
+          `I: ${p} · ${a} = ${n(p * a)}, II: ${q} · ${b} = ${n(q * b)}.`,
+          `Alltså ${{ A: 'är I större', B: 'är II större', C: 'är I lika med II' }[ratt]}.`,
+        ],
+      },
       params: { variant: 'procentAv', p, a, q, b },
     };
   }

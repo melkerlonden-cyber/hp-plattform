@@ -32,6 +32,16 @@
         `Samla x i vänsterledet och talen i högerledet: ${a}x ${M} ${c}x = ${n(d)}${fmt.signed(-ab)}`,
         `${fmt.linear(a - c, 'x', 0)} = ${n(d - ab)}  ⇒  x = ${n(x)}`,
       ],
+      snabbvag: (built) =>
+        HP.snabbBakvant(
+          built,
+          'Sätt in svarsalternativen i ekvationen i stället för att lösa den – det alternativ som stämmer är rätt.',
+          (x) => {
+            const vl = a * (x + b), hl = c * x + d;
+            return { vl, hl, text: `VL = ${a} · (${n(x)}${fmt.signed(b)}) = ${n(vl)} och HL = ${c} · ${fmt.paren(x)}${fmt.signed(d)} = ${n(hl)}` };
+          },
+          { heltal: true }
+        ),
       params: { typ: 'parentes', a, b, c, d },
     };
   }
