@@ -110,6 +110,9 @@
     };
   }
 
+  /** x² − 2x för ett visst x, utskrivet med uträkning. */
+  const skillnad = (x) => `x = ${x} ger ${x}² ${M} 2 · ${x} = ${fmt.num(x * x - 2 * x)}`;
+
   function kvadratMotLinje(rng) {
     const typ = rng.pick(['gt2', '0to2', 'pos', 'eq2']);
     const info = { gt2: 'x > 2', '0to2': '0 < x < 2', pos: 'x > 0', eq2: 'x = 2' }[typ];
@@ -120,7 +123,7 @@
       ...v,
       losning: [
         `x² ${M} 2x = x(x ${M} 2). Skillnaden är 0 när x = 0 eller x = 2.`,
-        { gt2: 'För x > 2 är båda faktorerna positiva, så x² > 2x.', '0to2': 'För 0 < x < 2 är x positivt och x − 2 negativt, så x² < 2x.', pos: 'För x > 0 kan skillnaden vara både positiv (x = 3) och negativ (x = 1).', eq2: 'x = 2 ger 4 = 4.' }[typ],
+        { gt2: 'För x > 2 är båda faktorerna positiva, så x² > 2x.', '0to2': 'För 0 < x < 2 är x positivt och x − 2 negativt, så x² < 2x.', pos: `För x > 0 kan skillnaden vara både positiv och negativ: ${skillnad(3)}, men ${skillnad(1)}.`, eq2: `x = 2 ger x² = 2² = ${2 ** 2} och 2x = 2 · 2 = ${2 * 2}.` }[typ],
         SLUT[v.ratt],
       ],
       params: { variant: 'kvadratMotLinje', typ, swapped: v.swapped },

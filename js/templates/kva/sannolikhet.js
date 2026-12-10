@@ -34,7 +34,7 @@
       info: 'Man kastar två vanliga tärningar.',
       ...v,
       losning: [
-        'Det finns 36 lika sannolika utfall.',
+        `Det finns 6 · 6 = ${6 * 6} lika sannolika utfall.`,
         `Summan ${s1} kan fås på ${antalSumma(s1)} sätt och summan ${s2} på ${antalSumma(s2)} sätt.`,
         SLUT[v.ratt],
       ],

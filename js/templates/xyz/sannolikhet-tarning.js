@@ -62,7 +62,7 @@
       fraga: `Man kastar två vanliga tärningar. Vad är sannolikheten att summan blir ${minst ? `minst ${s}` : s}?`,
       ratt,
       distraktorer: [
-        { varde: () => new Frac(minst ? 13 - s : 1, 11), misstag: 'De 11 möjliga summorna (2–12) är inte lika sannolika.' },
+        { varde: () => new Frac(minst ? 13 - s : 1, 11), misstag: `De ${12 - 2 + 1} möjliga summorna (2–12) är inte lika sannolika.` },
         { varde: () => new Frac(minst ? antal - 1 : Math.ceil(antal / 2), 36), misstag: minst ? 'Glöm inte att räkna med gränsvärdet.' : 'Ordningen spelar roll: (1, 2) och (2, 1) är olika utfall.' },
         { varde: () => new Frac(antal, 12), misstag: 'Det finns 6 · 6 = 36 möjliga utfall, inte 6 + 6 = 12.' },
       ],

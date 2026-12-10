@@ -72,7 +72,7 @@
       losning: [
         `Förändringsfaktorer: ${n((100 - p) / 100)} och ${n((100 - q) / 100)}.`,
         `${n((100 - p) / 100)} · ${n((100 - q) / 100)} = ${n(((100 - p) * (100 - q)) / 10000, 4)}, alltså betalar man ${n(((100 - p) * (100 - q)) / 100)} %.`,
-        `Total rabatt: 100 − ${n(((100 - p) * (100 - q)) / 100)} = ${n(tot)} %`,
+        `Total rabatt: 100 % − ${n(((100 - p) * (100 - q)) / 100)} % = ${n(tot)} %`,
       ],
       params: { typ: 'dubbel', p, q },
     };
@@ -87,10 +87,10 @@
         enhet: ' kr',
         distraktorer: [
           { varde: P / 4, misstag: 'Momsen är 25 % av priset utan moms, inte av priset med moms.' },
-          { varde: (P * 3) / 4, misstag: 'Det är inte priset utan moms – det är 100/125 av priset.' },
+          { varde: (P * 3) / 4, misstag: `Det är inte priset utan moms – det är 100 / 125 = ${n(100 / 125)} av priset.` },
           { varde: P / 1.25, misstag: 'Det är priset utan moms.' },
         ],
-        losning: [`Priset med moms är 125 % av priset utan moms: ${n(P)} / 1,25 = ${n(P / 1.25)} kr utan moms.`, `Moms: ${n(P)} − ${n(P / 1.25)} = ${n(P / 5)} kr (alltså 1/5 av priset med moms).`],
+        losning: [`Priset med moms är 125 % av priset utan moms: ${n(P)} / 1,25 = ${n(P / 1.25)} kr utan moms.`, `Moms: ${n(P)} − ${n(P / 1.25)} = ${n(P / 5)} kr. Momsen är alltså 25 / 125 = ${n(25 / 125)} av priset med moms.`],
         params: { typ: 'momsBelopp', P },
       };
     }

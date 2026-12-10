@@ -80,11 +80,16 @@
     };
   }
 
+  // Exempel för några n – värdena räknas ut, inget skrivs in för hand.
+  const tecknet = (a, b) => (a === b ? '=' : a > b ? '>' : '<');
+  const exempel = (ns, bI, eI, bII, eII) =>
+    ns.map((k) => `n = ${k}: ${P(bI(k), eI(k))} = ${bI(k) ** eI(k)} ${tecknet(bI(k) ** eI(k), bII(k) ** eII(k))} ${P(bII(k), eII(k))} = ${bII(k) ** eII(k)}`).join('. ') + '.';
+
   // Uttryck i n, där n är ett positivt heltal. Facit kontrolleras i testet.
   const N_PAR = [
     { id: 'minus1', I: `(${M}1)<sup>n</sup>`, II: '1', r: 'D', why: `Om n är jämnt är (${M}1)<sup>n</sup> = 1, men om n är udda är det ${M}1.` },
-    { id: 'n2-2n', I: P('n', 2), II: P(2, 'n'), r: 'D', why: 'n = 2: 4 = 4. n = 3: 9 > 8. n = 5: 25 < 32.' },
-    { id: 'n3-3n', I: P('n', 3), II: P(3, 'n'), r: 'D', why: 'n = 1: 1 < 3. n = 3: 27 = 27. Ibland lika, ibland är II större.' },
+    { id: 'n2-2n', I: P('n', 2), II: P(2, 'n'), r: 'D', why: exempel([2, 3, 5], (k) => k, () => 2, () => 2, (k) => k) },
+    { id: 'n3-3n', I: P('n', 3), II: P(3, 'n'), r: 'D', why: `${exempel([1, 3], (k) => k, () => 3, () => 3, (k) => k)} Ibland lika, ibland är II större.` },
     { id: '2n1-2n2n', I: P(2, 'n + 1'), II: `${P(2, 'n')} + ${P(2, 'n')}`, r: 'C', why: `${P(2, 'n')} + ${P(2, 'n')} = 2 · ${P(2, 'n')} = ${P(2, 'n + 1')}` },
     { id: '3x2n', I: `3 · ${P(2, 'n')}`, II: `${P(2, 'n + 1')} + ${P(2, 'n')}`, r: 'C', why: `${P(2, 'n + 1')} + ${P(2, 'n')} = 2 · ${P(2, 'n')} + ${P(2, 'n')} = 3 · ${P(2, 'n')}` },
     { id: '4n-22n', I: P(4, 'n'), II: P(2, '2n'), r: 'C', why: `${P(2, '2n')} = (${P(2, 2)})<sup>n</sup> = ${P(4, 'n')}` },

@@ -72,7 +72,11 @@
     'bo+dubbelt': (v) => `Anna är 2 · ${v.b} = ${v.a} år.`,
     'summa+framtidSumma': () => 'Båda påståendena säger samma sak (summan om några år är summan nu plus två gånger antalet år). Vi vet bara summan.',
     'skillnad+aldreAn': () => 'Med en känd skillnad och bara en nedre gräns finns många möjliga åldrar.',
-    'dubbelt+aldreAn': () => 'Anna kan vara t.ex. 40 eller 50 år (och Bo 20 eller 25) – en nedre gräns räcker inte.',
+    'dubbelt+aldreAn': (v) => {
+      // Två jämna åldrar över gränsen (Anna är dubbelt så gammal som Bo).
+      const a1 = v.g + 1 + ((v.g + 1) % 2), a2 = a1 + 2;
+      return `Anna kan vara t.ex. ${a1} eller ${a2} år (och Bo ${a1 / 2} eller ${a2 / 2}) – en nedre gräns räcker inte.`;
+    },
     'summa+aldreAn': () => 'Summan och en nedre gräns ger flera möjliga åldrar.',
   };
 

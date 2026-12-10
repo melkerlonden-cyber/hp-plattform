@@ -37,6 +37,7 @@ const omtag = require('./omtag-tester.js');
 const banor = require('./banor-tester.js');
 const losning = require('./losning-tester.js');
 const snabbvag = require('./snabbvag-kontroller.js');
+const aritmetik = require('./aritmetik-kontroll.js');
 
 const problems = [];
 
@@ -1032,6 +1033,13 @@ if (!FILTER || 'losning'.includes(FILTER) || 'kombinatorik'.includes(FILTER)) {
 if (!FILTER || 'losning'.includes(FILTER) || 'snabbvag'.includes(FILTER)) {
   const fel = snabbvag.testaSnabbvagar(HP);
   rows.push({ id: 'snabbväg (HP)', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  failed += fel.length;
+}
+
+if (!FILTER || 'losning'.includes(FILTER) || 'aritmetik'.includes(FILTER)) {
+  const fel = aritmetik.testaAritmetik(HP);
+  rows.push({ id: 'räknade värden i text', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
+  if (!fel.length) rows.push({ info: `${aritmetik.STAT.kontrollerade} uträkningar omräknade`, niva: '' });
   failed += fel.length;
 }
 

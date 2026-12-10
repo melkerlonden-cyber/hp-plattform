@@ -110,6 +110,13 @@ behöva avrundas, eller om överslaget lämnar mer än ett alternativ.
 alternativen, räknar avvikelserna, gör uteslutningen), kontrollerar att varje tal i
 texten är ett omräknat tal och att typerna i `TACKNING` faktiskt får en snabbväg.
 
+**Räknade värden i text.** `test/aritmetik-kontroll.js` räknar om varje talkedja
+("a · b + c = d", även med bråk, potenser och procent) i lösningar, snabbvägar,
+"Känn igen typen", felförklaringar och genomgångar – drygt 24 000 uträkningar per
+körning. Facitkontrollen ser bara rätt svar; den här ser varje mellanled. Motexempel
+i lösningar kontrolleras mot uppgiftens villkor. Inga räknade värden får skrivas in
+för hand i mallarna: exempel som "n = 3: 3² = 9 > 2³ = 8" räknas fram i koden.
+
 ## Nivåbanor
 
 Varje område har en bana med nivå 1–5 (`js/banor.js`). En nivå är klar vid minst
