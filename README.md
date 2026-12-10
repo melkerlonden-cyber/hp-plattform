@@ -243,6 +243,35 @@ på ett riktigt provpass mot samma provpass här. Bara länkar – inget provinn
 kopieras in i appen. `test/kallor-tester.js` kräver att länkarna går till
 studera.nu/hogskoleprov, öppnas i ny flik och att sektionen inte innehåller provfrågor.
 
+## Riktiga texter (extra)
+
+Läsläget har en extrasektion "Riktiga texter" under appens egna texter. Den ersätter
+ingenting: texterna ligger i egna banker (`HP.riktiga.las`, `HP.riktiga.elf`), ingår inte
+i träning, prov eller statistik och registrerar inga mallar. Frågorna är våra egna.
+
+- **The Conversation (ELF), CC BY-ND 4.0.** Tre hela artiklar, oförändrade och
+  oförkortade, med författare och institution, datum, länk till originalet, licenslänk,
+  raden "This article is republished from The Conversation …" och deras sidräknare
+  (en 1×1-bild som hämtas från The Conversation när texten visas, krav enligt
+  theconversation.com/republishing-guidelines). Bilderna ingår inte. Få artiklar, ingen
+  systematisk återpublicering och ingenting säljs separat.
+- **Wikipedia (LÄS), CC BY-SA 4.0.** Förkortade: utvalda stycken återges ordagrant i
+  ursprunglig ordning. Under texten står källan, en länk till exakt version (oldid) och
+  till historiken (författarna), att texten är bearbetad och hur, och att den bearbetade
+  texten har samma licens.
+
+Texterna importeras med `node verktyg/importera-riktiga-texter.js <katalog>`, som skriver
+`js/data/riktiga/texter.js` med en kontrollsumma över rubrik och text. Redigera aldrig
+texterna för hand: `test/kallor-tester.js` larmar om texten ändrats, om källa, licens,
+räknare eller bearbetningsnotis saknas, om mer än fem Conversation-artiklar används eller
+om texterna läckt in i appens egna banker. Frågorna blindtestas med och utan text
+(`LÄS-R`, `ELF-R` i `test/blindtest/`). Vid första blindtestet gick 6 av 19 frågor att
+besvara utan texten (2 Wikipedia, 4 The Conversation); de togs bort.
+
+> **Om appen någon gång blir betald måste licensvillkoren granskas igen.**
+> The Conversations villkor tillåter inte att artiklarna säljs separat, och både
+> CC BY-ND och CC BY-SA ska prövas mot den nya användningen innan något tas betalt.
+
 ## Lägga till en mall
 
 1. Skapa en fil i `js/templates/<delprov>/` som anropar `HP.registerTemplate({...})`

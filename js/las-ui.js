@@ -98,7 +98,11 @@
   }
 
   // ---------- Läsläget ----------
-  let las = null; // { text, tasks, svar: [], start: [] }
+  let las = null; // { text, bank, tasks, svar: [], start, riktig }
+
+  // Riktiga texter (extra): egna banker vid sidan av appens egna texter.
+  const riktigaBanker = () => (HP.riktiga ? [HP.riktiga.las, HP.riktiga.elf] : []);
+  const SPRAK = { sv: 'Svenska', en: 'Engelska' };
 
   function lasta() {
     try {
@@ -119,27 +123,43 @@
 
   const NIVA = { 1: 'Lätt', 2: 'Medel', 3: 'Svår' };
 
-  function renderLista() {
-    const l = lasta();
-    const texter = L.texter.slice().sort((a, b) => a.svarighet - b.svarighet || a.titel.localeCompare(b.titel, 'sv'));
-    $('#las-lista').innerHTML = texter
-      .map((t) => {
-        const r = l[t.id];
-        return `<button type="button" class="card las-val${r ? ' last' : ''}" data-las-text="${t.id}">
+  function valHtml(t, l, extra = '', bankNr = '') {
+    const r = l[t.id];
+    return `<button type="button" class="card las-val${r ? ' last' : ''}" data-las-text="${t.id}"${bankNr !== '' ? ` data-las-bank="${bankNr}"` : ''}>
           <span class="las-val-titel">${L.esc(t.titel)}</span>
-          <span class="hint">${t.amne[0].toUpperCase() + t.amne.slice(1)} · ${NIVA[t.svarighet]} · ${t.antalOrd} ord · ${t.fragor.length} frågor</span>
+          <span class="hint">${extra}${t.amne[0].toUpperCase() + t.amne.slice(1)} · ${NIVA[t.svarighet]} · ${t.antalOrd} ord · ${t.fragor.length} frågor</span>
           ${r ? `<span class="gg-last">✓ Senast ${r.ratt} av ${r.antal} rätt</span>` : ''}
         </button>`;
-      })
-      .join('');
-    for (const b of document.querySelectorAll('[data-las-text]')) b.addEventListener('click', () => oppna(b.dataset.lasText));
   }
 
-  function oppna(id) {
-    const text = L.hamtaText(id);
+  function renderLista() {
+    const l = lasta();
+    const sortera = (a, b) => a.svarighet - b.svarighet || a.titel.localeCompare(b.titel, 'sv');
+    $('#las-lista').innerHTML = L.texter.slice().sort(sortera).map((t) => valHtml(t, l)).join('');
+    const riktiga = $('#las-riktiga');
+    if (riktiga) {
+      riktiga.innerHTML = riktigaBanker()
+        .flatMap((bank, nr) =>
+          bank.texter
+            .slice()
+            .sort(sortera)
+            .map((t) => valHtml(t, l, `${bank.delprov} · ${SPRAK[t.sprak] || ''} · ${t.kalla.typ === 'wikipedia' ? 'Wikipedia (bearbetad)' : 'The Conversation'} · `, nr))
+        )
+        .join('');
+    }
+    for (const b of document.querySelectorAll('[data-las-text]'))
+      b.addEventListener('click', () => oppna(b.dataset.lasText, b.dataset.lasBank !== undefined ? riktigaBanker()[Number(b.dataset.lasBank)] : null));
+  }
+
+  /** Öppnar en text. bank = null för appens egna LÄS-texter, annars en bank med riktiga texter. */
+  function oppna(id, bank = null) {
+    const text = (bank || L).hamtaText(id);
+    const mall = (q) => (bank ? HP.riktigMall(bank, q) : HP.lasMall(q));
     las = {
       text,
-      tasks: text.fragor.map((q) => HP.generateTask(HP.lasMall(q), { niva: text.svarighet, fraga: q.id })),
+      bank,
+      riktig: !!bank,
+      tasks: text.fragor.map((q) => HP.generateTask(mall(q), { niva: text.svarighet, fraga: q.id })),
       svar: text.fragor.map(() => null),
       start: Date.now(),
     };
@@ -192,7 +212,8 @@
     const t = las.tasks[i];
     // Tiden räknas från förra svaret (eller från att texten öppnades).
     const nu = Date.now();
-    HP.progress.record(t, j === t.rattIndex, nu - las.start, 'las');
+    // Riktiga texter är ett extra: de räknas inte in i statistiken (bara "senast läst").
+    if (!las.riktig) HP.progress.record(t, j === t.rattIndex, nu - las.start, 'las');
     las.start = nu;
     const y = window.scrollY;
     renderLasare();
@@ -200,12 +221,15 @@
     if (las.svar.every((x) => x !== null)) sparaLast(las.text.id, las.svar.filter((s, k) => s === las.tasks[k].rattIndex).length, las.tasks.length);
   }
 
-  /** Nästa text: först olästa, sedan den som lästes för längst sedan. */
+  /** Nästa text i samma grupp: först olästa, sedan den som lästes för längst sedan. */
   function nastaText() {
     const l = lasta();
-    const kandidater = L.texter.filter((t) => t.id !== las.text.id);
-    kandidater.sort((a, b) => ((l[a.id] && l[a.id].t) || 0) - ((l[b.id] && l[b.id].t) || 0));
-    oppna(kandidater[0].id);
+    const bank = las.bank;
+    const alla = bank ? riktigaBanker().flatMap((b) => b.texter.map((t) => ({ t, b }))) : L.texter.map((t) => ({ t, b: null }));
+    const kandidater = alla.filter((x) => x.t.id !== las.text.id);
+    if (!kandidater.length) return A.show('las-lista');
+    kandidater.sort((a, b) => ((l[a.t.id] && l[a.t.id].t) || 0) - ((l[b.t.id] && l[b.t.id].t) || 0));
+    oppna(kandidater[0].t.id, kandidater[0].b);
   }
 
   // ---------- Koppling till resten av appen ----------

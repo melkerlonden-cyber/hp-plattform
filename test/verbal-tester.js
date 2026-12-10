@@ -142,9 +142,12 @@ function testaTextbank(HP, L, regler) {
   if (L.texter.length < MIN_TEXTER) fel.push(`textbanken har ${L.texter.length} texter (minst ${MIN_TEXTER})`);
   if (L.fragor.length < MIN_FRAGOR) fel.push(`textbanken har ${L.fragor.length} frågor (minst ${MIN_FRAGOR})`);
   for (const [typ, min] of Object.entries(MIN_PER_TYP)) { const n = L.fragor.filter((q) => q.typ === typ).length; if (n < min) fel.push(`${n} frågor av typen ${typ} (minst ${min})`); }
-  for (const a of AMNEN) if (!L.texter.some((t) => t.amne === a)) fel.push(`inga texter om ${a}`);
-  for (const typ of Object.keys(L.TYPER)) if (!L.fragor.some((q) => q.typ === typ)) fel.push(`inga frågor av typen ${typ}`);
-  for (const n of [1, 2, 3]) if (!L.texter.some((t) => t.svarighet === n)) fel.push(`inga texter på nivå ${n}`);
+  // Extrasektionen (riktiga texter) är liten – där krävs ingen täckning av alla ämnen, typer och nivåer.
+  if (!regler.extra) {
+    for (const a of AMNEN) if (!L.texter.some((t) => t.amne === a)) fel.push(`inga texter om ${a}`);
+    for (const typ of Object.keys(L.TYPER)) if (!L.fragor.some((q) => q.typ === typ)) fel.push(`inga frågor av typen ${typ}`);
+    for (const n of [1, 2, 3]) if (!L.texter.some((t) => t.svarighet === n)) fel.push(`inga texter på nivå ${n}`);
+  }
   const ids = new Set();
   for (const t of L.texter) {
     const f = (m) => fel.push(`${t.id}: ${m}`);
@@ -289,4 +292,4 @@ function testaBlindtest(HP, delprov) {
   return blind.granska(HP, delprov).map((f) => `blindtest ${delprov} – ${f.id}: ${f.orsak}`);
 }
 
-module.exports = { ANTAL_ALT, checkVerbalTask, testaLasbank, testaElfbank, testaMekbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };
+module.exports = { ANTAL_ALT, checkVerbalTask, testaTextbank, testaLasbank, testaElfbank, testaMekbank, testaOrdbank, testaSpridning, testaOrdkort, testaBlindtest };

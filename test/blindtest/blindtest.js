@@ -14,6 +14,7 @@
  *        svar.json: { "<nr>": { "svar": "A".."E", "saker": true|false } }
  *        Sparar svaren (som alternativtext) i test/blindtest/ORD.json.
  *   node test/blindtest/blindtest.js status ORD
+ *        (delprov: ORD, MEK, LÄS, ELF, och LÄS-R/ELF-R för de riktiga texterna)
  *        Visar vilka uppgifter som saknar blindsvar, är ändrade eller fel.
  */
 'use strict';
@@ -52,8 +53,9 @@ function enheter(HP, delprov) {
       ratt: HP.mekbank.altText(p.ratt),
     }));
   }
-  if (delprov === 'LÄS' || delprov === 'ELF') {
-    const bank = delprov === 'LÄS' ? HP.lasbank : HP.elfbank;
+  if (['LÄS', 'ELF', 'LÄS-R', 'ELF-R'].includes(delprov)) {
+    // -R: riktiga texter (extrasektionen i läsläget)
+    const bank = { 'LÄS': HP.lasbank, ELF: HP.elfbank, 'LÄS-R': HP.riktiga.las, 'ELF-R': HP.riktiga.elf }[delprov];
     return bank.fragor.map((q) => {
       const t = bank.hamtaText(q.textId);
       return {

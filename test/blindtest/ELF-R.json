@@ -1,0 +1,82 @@
+{
+ "tc-immun-1": {
+  "hash": "14bzxpe",
+  "svar": "To explain why they are interested in how the body fights infection",
+  "saker": true,
+  "utanText": {
+   "hash": "14bzxpe",
+   "svar": "To explain why they are interested in how the body fights infection",
+   "saker": false
+  }
+ },
+ "tc-immun-2": {
+  "hash": "fjnfm7",
+  "svar": "It may not stop a new infection but can still make the illness milder",
+  "saker": true,
+  "utanText": {
+   "hash": "fjnfm7",
+   "svar": "It may not stop a new infection but can still make the illness milder",
+   "saker": false
+  }
+ },
+ "tc-medicin-1": {
+  "hash": "1bk2wt1",
+  "svar": "Bitterness is hard to remove because it usually comes from the active ingredient",
+  "saker": true,
+  "utanText": {
+   "hash": "1bk2wt1",
+   "svar": "Bitterness is hard to remove because it usually comes from the active ingredient",
+   "saker": false
+  }
+ },
+ "tc-medicin-2": {
+  "hash": "19hbll0",
+  "svar": "They are often liquids, so the medicine touches the tongue directly",
+  "saker": true,
+  "utanText": {
+   "hash": "19hbll0",
+   "svar": "They are often liquids, so the medicine touches the tongue directly",
+   "saker": false
+  }
+ },
+ "tc-medicin-3": {
+  "hash": "1bch7t7",
+  "svar": "Medicines must also stay stable and release the right dose at the right speed",
+  "saker": true,
+  "utanText": {
+   "hash": "1bch7t7",
+   "svar": "Medicines must also stay stable and release the right dose at the right speed",
+   "saker": false
+  }
+ },
+ "tc-santa-1": {
+  "hash": "1ttpjtl",
+  "svar": "Disagreements about Santa can be used to build empathy and respect for other beliefs",
+  "saker": true,
+  "utanText": {
+   "hash": "1ttpjtl",
+   "svar": "Disagreements about Santa can be used to build empathy and respect for other beliefs",
+   "saker": false
+  }
+ },
+ "tc-santa-2": {
+  "hash": "ccy8pn",
+  "svar": "As an example of an instinctive reaction they advise against",
+  "saker": true,
+  "utanText": {
+   "hash": "ccy8pn",
+   "svar": "As an example of an instinctive reaction they advise against",
+   "saker": false
+  }
+ },
+ "tc-santa-3": {
+  "hash": "4b3n9k",
+  "svar": "Their value goes beyond the question of Santa and Christmas",
+  "saker": true,
+  "utanText": {
+   "hash": "4b3n9k",
+   "svar": "Their value goes beyond the question of Santa and Christmas",
+   "saker": false
+  }
+ }
+}

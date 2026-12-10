@@ -2371,3 +2371,42 @@ body[data-vy='las'] .del-rad {
 .kalla a {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Riktiga texter (extra) ---------- */
+.riktiga-rubrik {
+  margin: 2rem 0 0.3rem;
+  font-size: 1.15rem;
+}
+
+.kalla-byline {
+  margin: -0.2rem 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted, #667);
+}
+
+.las-text .las-mellanrubrik {
+  font-weight: 700;
+  margin-top: 1.2rem;
+}
+
+.las-text blockquote {
+  margin: 0.8rem 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--border, #ccd);
+}
+
+.kalla {
+  margin-top: 1.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border, #ccd);
+  font-size: 0.85rem;
+  color: var(--muted, #667);
+}
+
+.kalla p {
+  margin: 0.3rem 0;
+}
+
+.kalla-raknare {
+  display: block;
+}

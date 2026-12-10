@@ -9,8 +9,13 @@
   'use strict';
   const HP = root.HP;
 
-  /** Registrerar mallarna för en textbank (HP.lasbank eller HP.elfbank). */
-  function registreraTextMallar(bank) {
+  /**
+   * Registrerar mallarna för en textbank (HP.lasbank eller HP.elfbank).
+   * opt.registrera = false: mallarna skapas men registreras inte (riktiga texter –
+   * de ska inte ingå i träning, prov eller statistik). De finns då i uppgift.mallar.
+   */
+  function registreraTextMallar(bank, opt = {}) {
+    const mallar = {};
     const { esc } = bank;
 
     /** Bygger en uppgift av en fråga i textbanken. */
@@ -35,7 +40,7 @@
     }
 
     for (const typ of Object.keys(bank.TYPER)) {
-      HP.registerTemplate({
+      const mall = {
         id: `${bank.prefix}-${typ}`,
         delprov: bank.delprov,
         omrade: `${bank.prefix}-${typ}`,
@@ -52,10 +57,14 @@
           const niv = (q) => bank.hamtaText(q.textId).svarighet;
           let kandidater = alla.filter((q) => niv(q) === niva);
           for (let d = 1; !kandidater.length && d <= 2; d++) kandidater = alla.filter((q) => Math.abs(niv(q) - niva) === d);
+          if (!kandidater.length) throw new Error(`inga frågor av typen ${typ}`);
           return uppgift(rng.pick(kandidater));
         },
-      });
+      };
+      mallar[typ] = mall;
+      if (opt.registrera !== false) HP.registerTemplate(mall);
     }
+    uppgift.mallar = mallar;
     return uppgift;
   }
 
@@ -64,4 +73,11 @@
   /** Mallen för en fråga (för läsläget och provet). */
   HP.lasMall = (q) => HP.getTemplate(`las-${q.typ}`);
   HP.textMall = (bank, q) => HP.getTemplate(`${bank.prefix}-${q.typ}`);
+
+  // Riktiga texter (extrasektion i läsläget): mallar som inte registreras.
+  if (HP.riktiga) {
+    for (const bank of Object.values(HP.riktiga)) bank.mallar = registreraTextMallar(bank, { registrera: false }).mallar;
+    /** Mallen för en fråga i en riktig text. */
+    HP.riktigMall = (bank, q) => bank.mallar[q.typ];
+  }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1050,6 +1050,16 @@ if (!FILTER || 'kallor'.includes(FILTER) || 'riktiga'.includes(FILTER)) {
   rows.push({ id: 'riktiga prov (länkar)', niva: '-', fails: fel.map((e) => ({ seed: '-', errs: [e] })) });
   failed += fel.length;
 }
+if (!FILTER || 'kallor'.includes(FILTER) || 'riktiga'.includes(FILTER)) {
+  for (const [namn, f] of [
+    [`riktiga texter (${HP.riktiga.las.texter.length + HP.riktiga.elf.texter.length} texter, ${HP.riktiga.las.fragor.length + HP.riktiga.elf.fragor.length} frågor)`, kallor.testaRiktigaTexter(HP, verbal)],
+    ['blindtest LÄS-R (med och utan text)', verbal.testaBlindtest(HP, 'LÄS-R')],
+    ['blindtest ELF-R (med och utan text)', verbal.testaBlindtest(HP, 'ELF-R')],
+  ]) {
+    rows.push({ id: namn, niva: '-', fails: f.map((e) => ({ seed: '-', errs: [e] })) });
+    failed += f.length;
+  }
+}
 
 // ---------- Nivåbanor ----------
 if (!FILTER || 'banor'.includes(FILTER)) {

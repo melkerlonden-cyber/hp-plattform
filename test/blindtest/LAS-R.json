@@ -1,0 +1,52 @@
+{
+ "wp-flottning-1": {
+  "hash": "1s6wlyd",
+  "svar": "Flottningen var länge ett viktigt transportsätt men lämnade skadade vattendrag efter sig",
+  "saker": true,
+  "utanText": {
+   "hash": "1s6wlyd",
+   "svar": "Flottningen var länge ett viktigt transportsätt men lämnade skadade vattendrag efter sig",
+   "saker": false
+  }
+ },
+ "wp-flottning-2": {
+  "hash": "1ecy3c6",
+  "svar": "Klenare virke gjorde att mer timmer sjönk, och lastbil blev billigare",
+  "saker": true,
+  "utanText": {
+   "hash": "1ecy3c6",
+   "svar": "Klenare virke gjorde att mer timmer sjönk, och lastbil blev billigare",
+   "saker": false
+  }
+ },
+ "wp-flottning-3": {
+  "hash": "7dvkhb",
+  "svar": "Flottningens påverkan på vattendragen kostar fortfarande pengar i dag",
+  "saker": true,
+  "utanText": {
+   "hash": "7dvkhb",
+   "svar": "Flottningens påverkan på vattendragen kostar fortfarande pengar i dag",
+   "saker": false
+  }
+ },
+ "wp-kolmila-1": {
+  "hash": "l0o5vb",
+  "svar": "Den passade för klent virke och var enklare att bygga",
+  "saker": true,
+  "utanText": {
+   "hash": "l0o5vb",
+   "svar": "Den passade för klent virke och var enklare att bygga",
+   "saker": false
+  }
+ },
+ "wp-kolmila-2": {
+  "hash": "1n008ws",
+  "svar": "Genom att leta efter en smal ränna eller gropar runt den",
+  "saker": true,
+  "utanText": {
+   "hash": "1n008ws",
+   "svar": "Genom att leta efter en smal ränna eller gropar runt den",
+   "saker": false
+  }
+ }
+}
